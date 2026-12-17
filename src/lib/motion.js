@@ -9,16 +9,14 @@ export const VIEWPORT_ONCE = {
 };
 
 export const pageTransition = {
-  initial: { opacity: 0, y: 8 },
+  initial: { opacity: 0 },
   animate: {
     opacity: 1,
-    y: 0,
-    transition: { duration: 0.22, ease: EDITORIAL_EASE },
+    transition: { duration: 0.2, ease: EDITORIAL_EASE },
   },
   exit: {
     opacity: 0,
-    y: 4,
-    transition: { duration: 0.15, ease: EDITORIAL_EASE },
+    transition: { duration: 0.14, ease: EDITORIAL_EASE },
   },
 };
 

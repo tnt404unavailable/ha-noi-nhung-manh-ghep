@@ -5,6 +5,29 @@ import MapErrorBoundary from './MapErrorBoundary';
 import { assetUrl } from '../lib/assetUrl';
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const OSM_RASTER_FALLBACK_STYLE = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '&copy; OpenStreetMap contributors',
+    },
+  },
+  layers: [
+    {
+      id: 'osm-tiles',
+      type: 'raster',
+      source: 'osm',
+      paint: {
+        'raster-saturation': -0.25,
+        'raster-contrast': -0.05,
+        'raster-brightness-min': 0.03,
+      },
+    },
+  ],
+};
 const HOAN_KIEM_LNG_LAT = [105.8542, 21.0285];
 
 function escapeHtml(text = '') {
@@ -128,9 +151,36 @@ function HanoiMapInner({
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     }
 
+    let switchedToFallback = false;
+    map.on('load', () => {
+      map.resize();
+    });
+    map.on('error', (e) => {
+      if (switchedToFallback) return;
+      const msg = String(e?.error?.message || '');
+      if (
+        e?.sourceId === 'openmaptiles' ||
+        msg.includes('openfreemap') ||
+        msg.includes('Failed to fetch') ||
+        msg.includes('tile')
+      ) {
+        switchedToFallback = true;
+        map.setStyle(OSM_RASTER_FALLBACK_STYLE);
+      }
+    });
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => map.resize())
+        : null;
+    if (resizeObserver && containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
     mapRef.current = map;
 
     return () => {
+      if (resizeObserver) resizeObserver.disconnect();
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       if (searchMarkerRef.current) {
