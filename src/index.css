@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  :root {
+    --bg-main: #FFFFFF;
+    --bg-subtle: #F7F7F5;
+    --border-hairline: #E6E6E3;
+    --ink-primary: #1D1D1B;
+    --ink-muted: #666660;
+    --accent-crimson: #BD2333;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--ink-primary);
+  }
+
+  h1, h2, h3, blockquote, .font-serif-editorial {
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-accent-script {
+    font-family: 'Pacifico', cursive;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F7F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4CE;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9E9E96;
+}
+
+/* MapLibre GL Michelin Minimalist Overrides */
+.maplibregl-map {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  background: #F7F7F5;
+}
+
+.editorial-popup .maplibregl-popup-content {
+  background: #FFFFFF;
+  color: #1D1D1B;
+  border: 1px solid #E6E6E3;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(29, 29, 27, 0.08);
+  padding: 0;
+  overflow: hidden;
+  width: 260px;
+}
+
+.editorial-popup .maplibregl-popup-close-button {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1D1D1B;
+  font-size: 16px;
+  line-height: 22px;
+  top: 8px;
+  right: 8px;
+  border: 1px solid #E6E6E3;
+}
+
+.editorial-popup .maplibregl-popup-close-button:hover {
+  background: #FFFFFF;
+  color: #BD2333;
+}
