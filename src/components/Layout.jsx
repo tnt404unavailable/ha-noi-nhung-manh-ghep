@@ -136,7 +136,7 @@ export default function Layout({ children }) {
               isLightHeader ? 'text-[#1A1A1A]' : 'text-white'
             }`}
           >
-            Hà Nội Mảnh Ghép
+            Hanoi Pins
           </Link>
 
           {/* Center: 4 Navigation Items with sliding #BD2333 underline */}
@@ -304,7 +304,7 @@ export default function Layout({ children }) {
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#E6E6E3]">
                   <span className="font-accent-script text-lg text-[#1D1D1B]">
-                    Hà Nội Mảnh Ghép
+                    Hanoi Pins
                   </span>
                   <button
                     type="button"
@@ -389,10 +389,10 @@ export default function Layout({ children }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <p className="font-accent-script text-xl text-[#1D1D1B]">
-              Hà Nội Mảnh Ghép
+              Hanoi Pins
             </p>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#BD2333] mt-2">
-              Một thành phố, hàng triệu câu chuyện
+              Mỗi điểm ghim, một câu chuyện.
             </p>
             <p className="mt-2 text-sm text-[#666660] leading-relaxed">
               Ấn phẩm báo chí – kể chuyện đa phương tiện và cẩm nang khám phá Hà Nội từ góc nhìn
@@ -440,7 +440,7 @@ export default function Layout({ children }) {
           </div>
         </div>
         <div className="border-t border-[#E6E6E3] py-4 px-4 flex flex-wrap items-center justify-center gap-4 text-xs text-[#666660]">
-          <span>© 2026 Hà Nội – Những mảnh ghép chưa kể.</span>
+          <span>© 2026 Hanoi Pins.</span>
           <Link to="/admin" className="hover:text-[#1D1D1B] transition-colors">
             Quản trị
           </Link>

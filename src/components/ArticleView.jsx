@@ -580,7 +580,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
             {/* 3. Editorial Contribution Box */}
             <div className="bg-[#F7F7F5] border border-[#E5E5E5] p-4 space-y-2">
               <p className="text-sm font-semibold text-[#222222]">
-                Bạn cũng có một mảnh ghép Hà Nội?
+                Bạn cũng có một điểm ghim cho Hanoi Pins?
               </p>
               <p className="text-xs text-[#4F4F4F] leading-relaxed">
                 Hãy gửi câu chuyện và địa điểm quen thuộc của riêng bạn để tòa soạn biên tập và

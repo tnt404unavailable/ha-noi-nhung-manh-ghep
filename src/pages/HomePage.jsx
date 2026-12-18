@@ -94,10 +94,10 @@ export default function HomePage() {
 
         <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 flex flex-col items-center justify-center text-center">
           <p className="text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90 mb-3">
-            Một thành phố, hàng triệu câu chuyện
+            Mỗi điểm ghim, một câu chuyện.
           </p>
           <h1 className="font-accent-script text-3xl sm:text-5xl text-white leading-snug max-w-3xl">
-            Hà Nội – Những mảnh ghép chưa kể
+            Hanoi Pins
           </h1>
 
           {/* Compact Search & Gemini Itinerary Bar with layoutId Tabs */}

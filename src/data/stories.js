@@ -3,7 +3,7 @@ export const flagshipStory = {
   title: 'Hà Nội những ngày cuối năm – Một thành phố chậm lại?',
   subtitle:
     'Theo chân một ngày mùa đông từ sáu giờ sáng bên mặt hồ mù sương đến mười giờ đêm bên bếp than hồng góc phố.',
-  author: 'Nhóm biên tập Hà Nội Mảnh Ghép',
+  author: 'Nhóm biên tập Hanoi Pins',
   publishedAt: '17 Tháng 12, 2026',
   readTime: '7 phút đọc',
   coverImage: '/images/stock/hoan-kiem-lake.jpg',

@@ -412,7 +412,7 @@ export default function AdminPage() {
             <span>Khu vực biên tập</span>
           </div>
           <h1 className="font-serif-editorial text-2xl font-semibold text-[#1D1D1B]">
-            Quản trị Hà Nội Mảnh Ghép
+            Quản trị Hanoi Pins
           </h1>
           <p className="text-sm text-[#666660] mt-2 leading-relaxed">
             Nhập mã PIN quản trị để tải danh sách đóng góp từ Google Sheet, biên tập nội dung,
@@ -609,7 +609,7 @@ export default function AdminPage() {
                 <iframe
                   key={sheetReloadKey}
                   src={embedUrl}
-                  title="Bảng tính Google Sheets Hà Nội Mảnh Ghép"
+                  title="Bảng tính Google Sheets Hanoi Pins"
                   className="w-full h-[calc(100vh-180px)] min-h-[520px] rounded-md border border-[#E6E6E3] bg-white"
                 />
               </>

@@ -138,7 +138,7 @@ export default function MapPage() {
             Bản đồ số Hà Nội
           </p>
           <h1 className="font-serif-editorial text-3xl sm:text-4xl font-semibold mt-1">
-            Bản đồ các mảnh ghép Hà Nội
+            Bản đồ điểm ghim Hanoi Pins
           </h1>
           <p className="text-sm text-[#666660] mt-1">
             Tìm kiếm phố, ngõ Hà Nội hoặc bấm vào ghim trên bản đồ để xem câu chuyện địa điểm.

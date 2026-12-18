@@ -139,7 +139,7 @@ export default function ContributePage() {
             Cộng đồng cùng kể chuyện
           </p>
           <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold mt-2">
-            Gửi một mảnh ghép Hà Nội
+            Gửi một điểm ghim Hanoi Pins
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#666660] leading-relaxed">
             Đó có thể là quán ăn sinh viên bạn ghé suốt bốn năm đại học, một hàng cây bạn đi qua
@@ -438,7 +438,7 @@ export default function ContributePage() {
                 />
                 <span>
                   Tôi xác nhận câu chuyện và hình ảnh là do tôi thực hiện/sở hữu hợp pháp, đồng ý
-                  để nhóm biên tập <strong className="text-[#1D1D1B]">Hà Nội Mảnh Ghép</strong>{' '}
+                  để nhóm biên tập <strong className="text-[#1D1D1B]">Hanoi Pins</strong>{' '}
                   kiểm chứng và biên tập trước khi đăng tải.
                 </span>
               </label>

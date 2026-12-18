@@ -140,7 +140,7 @@ export default function ItineraryResultPanel({
                     )}
                     {stop.fromSite && stop.postId ? (
                       <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#BD2333]/10 text-[#BD2333]">
-                        Có bài trên Mảnh Ghép
+                        Có bài trên Hanoi Pins
                       </span>
                     ) : (
                       <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F7F7F5] border border-[#E6E6E3] text-[#666660]">
