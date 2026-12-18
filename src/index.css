@@ -18,13 +18,14 @@
     color: var(--ink-primary);
   }
 
-  h1, h2, h3, blockquote, .font-serif-editorial {
-    font-family: 'Playfair Display', Georgia, serif;
-    letter-spacing: -0.015em;
+  h1, h2, h3, .font-serif-editorial, .font-article-serif {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
-  .font-article-serif {
-    font-family: 'Lora', 'Playfair Display', Georgia, serif;
+  blockquote {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   }
 
   .font-accent-script {
