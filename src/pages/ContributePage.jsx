@@ -446,7 +446,7 @@ export default function ContributePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-7 py-3 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-7 py-3 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 {submitting ? 'Đang gửi...' : 'Gửi mảnh ghép'}

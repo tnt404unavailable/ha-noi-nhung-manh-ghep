@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Link2, MapPin, MessageSquare } from 'lucide-react';
 import HanoiMap from './HanoiMap';
 import CommentSection from './CommentSection';
+import ScrollReveal from './ScrollReveal';
 import { assetUrl } from '../lib/assetUrl';
 
 const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.jpg');
@@ -105,13 +106,14 @@ function renderStoryBlocks(storyText, fontSize) {
     }
     if (block.startsWith('> ')) {
       return (
-        <blockquote
-          key={idx}
-          style={{ fontSize: `${fontSize}px` }}
-          className="border-l-[3px] border-[#BD2333] bg-[#F7F7F5] px-4 py-3 italic text-[#222222] leading-[1.7]"
-        >
-          {renderInlineMarkdown(block.slice(2))}
-        </blockquote>
+        <ScrollReveal key={idx}>
+          <blockquote
+            style={{ fontSize: `${fontSize}px` }}
+            className="border-l-[3px] border-[#BD2333] bg-[#F7F7F5] px-4 py-3 italic text-[#222222] leading-[1.7]"
+          >
+            {renderInlineMarkdown(block.slice(2))}
+          </blockquote>
+        </ScrollReveal>
       );
     }
     return (
@@ -138,6 +140,34 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
   });
   const [copiedToast, setCopiedToast] = useState(false);
   const [liveCommentCount, setLiveCommentCount] = useState(post?.commentCount || 0);
+  const progressBarRef = useRef(null);
+
+  useEffect(() => {
+    if (previewMode) return;
+    let rafId = null;
+
+    const updateProgress = () => {
+      rafId = null;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const docEl = document.documentElement;
+      const scrollable = docEl.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [previewMode, post?.id]);
 
   const handleSetFontSize = useCallback((delta) => {
     setFontSize((curr) => {
@@ -216,6 +246,20 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
 
   return (
     <div className="bg-white text-[#222222]">
+      {/* 2px Crimson Reading Progress Bar under fixed Header (GPU scaleX via rAF) */}
+      {!previewMode && (
+        <div
+          aria-hidden="true"
+          className="fixed top-16 left-0 right-0 h-[2px] z-40 pointer-events-none"
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full bg-[#BD2333] origin-left"
+            style={{ transform: 'scaleX(0)' }}
+          />
+        </div>
+      )}
+
       {/* Subtle Copy Toast */}
       {copiedToast && (
         <div
@@ -333,27 +377,31 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
           )}
 
           {/* 4. Illustration Photo & Journalism Caption Box */}
-          <figure className="mt-6">
-            <div className="w-full overflow-hidden rounded-[2px] bg-[#F7F7F5]">
-              <img
-                src={imgSrc}
-                alt={title}
-                onError={(e) => {
-                  if (e.currentTarget.dataset.fallback) return;
-                  e.currentTarget.dataset.fallback = 'true';
-                  e.currentTarget.src = DEFAULT_FALLBACK_IMG;
-                }}
-                className="w-full aspect-[16/10] object-cover saturate-[0.94] block"
-              />
-            </div>
-            <figcaption className="bg-[#F7F7F5] px-3.5 py-2.5 text-[14px] text-[#4F4F4F] leading-relaxed border-b border-[#E5E5E5]">
-              {post.placeName || title}
-              {post.address ? ` (${post.address})` : ''}.{' '}
-              <span className="text-[#222222] font-medium">
-                Ảnh: {post.author || 'Cộng tác viên'}
-              </span>
-            </figcaption>
-          </figure>
+          <ScrollReveal>
+            <figure className="mt-6">
+              <div className="w-full overflow-hidden rounded-[2px] bg-[#F7F7F5]">
+                <img
+                  src={imgSrc}
+                  alt={title}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    if (e.currentTarget.dataset.fallback) return;
+                    e.currentTarget.dataset.fallback = 'true';
+                    e.currentTarget.src = DEFAULT_FALLBACK_IMG;
+                  }}
+                  className="w-full aspect-[16/10] object-cover saturate-[0.94] block"
+                />
+              </div>
+              <figcaption className="bg-[#F7F7F5] px-3.5 py-2.5 text-[14px] text-[#4F4F4F] leading-relaxed border-b border-[#E5E5E5]">
+                {post.placeName || title}
+                {post.address ? ` (${post.address})` : ''}.{' '}
+                <span className="text-[#222222] font-medium">
+                  Ảnh: {post.author || 'Cộng tác viên'}
+                </span>
+              </figcaption>
+            </figure>
+          </ScrollReveal>
 
           {/* 5. Story Body */}
           <div className="mt-6 space-y-5">{renderStoryBlocks(post.story, fontSize)}</div>
@@ -441,7 +489,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
         {!previewMode && (
           <aside className="w-full space-y-6 lg:sticky lg:top-24">
             {/* 1. Location & Mini Leaflet Map */}
-            <div className="border border-[#E5E5E5] bg-white p-4 space-y-3">
+            <ScrollReveal className="border border-[#E5E5E5] bg-white p-4 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
                 Địa điểm trong bài
               </p>
@@ -476,11 +524,11 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 Chỉ đường trên Google Maps
                 <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
-            </div>
+            </ScrollReveal>
 
             {/* 2. "Mảnh ghép khác" (Other Published Posts) */}
             {sidebarRelated.length > 0 && (
-              <div className="border border-[#E5E5E5] bg-white p-4">
+              <ScrollReveal delay={60} className="border border-[#E5E5E5] bg-white p-4">
                 <h3 className="font-article-serif text-lg font-bold text-[#222222] pb-2 border-b border-[#BD2333] inline-block">
                   Mảnh ghép khác
                 </h3>
@@ -501,6 +549,8 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                           <img
                             src={thumb}
                             alt={item.headline || item.placeName}
+                            loading="lazy"
+                            decoding="async"
                             onError={(e) => {
                               if (e.currentTarget.dataset.fallback) return;
                               e.currentTarget.dataset.fallback = 'true';
@@ -524,7 +574,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                     );
                   })}
                 </div>
-              </div>
+              </ScrollReveal>
             )}
 
             {/* 3. Editorial Contribution Box */}

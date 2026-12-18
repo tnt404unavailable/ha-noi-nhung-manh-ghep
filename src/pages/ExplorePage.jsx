@@ -6,6 +6,7 @@ import { journeys } from '../data/journeys';
 import { usePublishedPosts, publishedPostToPlace } from '../hooks/usePublishedPosts';
 import { suggestItinerary } from '../services/cmsApi';
 import ItineraryResultPanel from '../components/ItineraryResultPanel';
+import ScrollReveal from '../components/ScrollReveal';
 import { assetUrl } from '../lib/assetUrl';
 
 const QUICK_ITINERARY_PROMPTS = [
@@ -132,8 +133,13 @@ export default function ExplorePage() {
       {/* Clean 4-Column Michelin Selection Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-          {filteredPlaces.map((place) => (
-            <article key={place.id} className="group flex flex-col justify-between">
+          {filteredPlaces.map((place, idx) => (
+            <ScrollReveal
+              key={place.id}
+              as="article"
+              delay={Math.min((idx % 4) * 45, 240)}
+              className="group flex flex-col justify-between"
+            >
               <div>
                 <button
                   type="button"
@@ -144,6 +150,8 @@ export default function ExplorePage() {
                     <img
                       src={assetUrl(place.image)}
                       alt={place.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                     />
                   </div>
@@ -192,7 +200,7 @@ export default function ExplorePage() {
                   <Navigation className="w-3 h-3" strokeWidth={1.5} /> Bản đồ
                 </Link>
               </div>
-            </article>
+            </ScrollReveal>
           ))}
         </div>
       </section>
@@ -293,9 +301,10 @@ export default function ExplorePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {(filteredJourneys.length > 0 ? filteredJourneys : journeys).map((journey) => (
-              <div
+            {(filteredJourneys.length > 0 ? filteredJourneys : journeys).map((journey, idx) => (
+              <ScrollReveal
                 key={journey.id}
+                delay={Math.min(idx * 50, 240)}
                 className="rounded-md border border-[#E6E6E3] bg-white overflow-hidden flex flex-col justify-between"
               >
                 <div>
@@ -303,6 +312,8 @@ export default function ExplorePage() {
                     <img
                       src={assetUrl(journey.image)}
                       alt={journey.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover saturate-[0.94]"
                     />
                   </div>
@@ -361,7 +372,7 @@ export default function ExplorePage() {
                     Xem trên bản đồ →
                   </Link>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>

@@ -5,11 +5,12 @@ import { ArrowRight, MessageSquare, Search } from 'lucide-react';
 import { PLACE_CATEGORIES, places } from '../data/places';
 import { flagshipStory, communityStories } from '../data/stories';
 import { journeys } from '../data/journeys';
-import { EDITORIAL_EASE, VIEWPORT_ONCE, fadeUp, staggerContainer, staggerItem } from '../lib/motion';
+import { EDITORIAL_EASE } from '../lib/motion';
 import { usePublishedPosts, publishedPostToPlace } from '../hooks/usePublishedPosts';
 import { suggestItinerary } from '../services/cmsApi';
 import EditorialPostCard from '../components/EditorialPostCard';
 import ItineraryResultPanel from '../components/ItineraryResultPanel';
+import ScrollReveal from '../components/ScrollReveal';
 import { assetUrl } from '../lib/assetUrl';
 
 const QUICK_ITINERARY_PROMPTS = [
@@ -76,16 +77,22 @@ export default function HomePage() {
 
   return (
     <div className="bg-white text-[#1D1D1B]">
-      {/* HERO: Full-width (~68vh) */}
-      <section className="relative h-[68vh] min-h-[460px] max-h-[680px] w-full overflow-hidden bg-[#1D1D1B]">
+      {/* HERO: Full-bleed viewport-height, sharp corners, touches top: 0 under transparent Header */}
+      <section
+        data-nav-theme="dark"
+        className="relative w-full min-h-[92vh] md:min-h-screen rounded-none overflow-hidden bg-[#1D1D1B] flex flex-col justify-center pt-0"
+      >
         <img
           src={assetUrl('/images/stock/hoan-kiem-lake.jpg')}
           alt="Hồ Hoàn Kiếm và hàng cây Hà Nội mùa đông"
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
           className="absolute inset-0 w-full h-full object-cover saturate-[0.94]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/65" />
 
-        <div className="relative z-10 h-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center text-center">
+        <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 flex flex-col items-center justify-center text-center">
           <p className="text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90 mb-3">
             Một thành phố, hàng triệu câu chuyện
           </p>
@@ -150,7 +157,7 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={itineraryLoading}
-                className="px-5 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0"
+                className="px-5 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
               >
                 {searchMode === 'itinerary' ? 'Tạo lộ trình' : 'Tìm'}
               </button>
@@ -185,7 +192,7 @@ export default function HomePage() {
 
       {/* Itinerary Result Panel right below Hero */}
       {(itineraryLoading || itineraryError || itinerary) && (
-        <section ref={resultRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-2">
+        <section ref={resultRef} data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-2">
           <ItineraryResultPanel
             itinerary={itinerary}
             loading={itineraryLoading}
@@ -205,8 +212,8 @@ export default function HomePage() {
       )}
 
       {/* KHỐI 1 – "Hà Nội Qua Từng Nhịp Thở" (Editor's Picks) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
-        <div className="flex items-baseline justify-between gap-4 mb-8">
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+        <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
               Bài viết đinh
@@ -221,15 +228,10 @@ export default function HomePage() {
           >
             Đọc toàn bộ <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Large Horizontal Lead Card */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-        >
+        <ScrollReveal>
           <Link
             to="/cau-chuyen"
             className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 border-b border-[#E6E6E3]"
@@ -238,6 +240,8 @@ export default function HomePage() {
               <img
                 src={assetUrl('/images/stock/long-bien-dusk.jpg')}
                 alt={flagshipStory.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
               />
             </div>
@@ -256,23 +260,19 @@ export default function HomePage() {
               </span>
             </div>
           </Link>
-        </motion.div>
+        </ScrollReveal>
 
         {/* 3 Short Slices */}
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10"
-        >
-          {flagshipStory.slices.map((slice) => (
-            <motion.div key={slice.id} variants={staggerItem}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10">
+          {flagshipStory.slices.map((slice, idx) => (
+            <ScrollReveal key={slice.id} delay={Math.min(idx * 50, 240)}>
               <Link to="/cau-chuyen" className="group block">
                 <div className="aspect-[16/10] overflow-hidden rounded bg-[#F7F7F5] mb-3.5">
                   <img
                     src={assetUrl(slice.image)}
                     alt={slice.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                   />
                 </div>
@@ -284,14 +284,14 @@ export default function HomePage() {
                 </h4>
                 <p className="text-xs text-[#666660] mt-1.5 leading-relaxed">{slice.caption}</p>
               </Link>
-            </motion.div>
+            </ScrollReveal>
           ))}
-        </motion.div>
+        </div>
       </section>
 
       {/* KHỐI 2 – "Đi Đâu Ở Hà Nội?" (Michelin Selection: 4-col clean image grid) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
               Tuyển chọn địa điểm
@@ -326,23 +326,25 @@ export default function HomePage() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-          {filteredPlaces.map((place) => (
-            <Link
-              key={place.id}
-              to={
-                place.isCommunityPublished
-                  ? `/cau-chuyen/${encodeURIComponent(place.id)}`
-                  : `/kham-pha?place=${place.slug}`
-              }
-              className="group block"
-            >
+          {filteredPlaces.map((place, idx) => (
+            <ScrollReveal key={place.id} delay={Math.min((idx % 4) * 45, 240)}>
+              <Link
+                to={
+                  place.isCommunityPublished
+                    ? `/cau-chuyen/${encodeURIComponent(place.id)}`
+                    : `/kham-pha?place=${place.slug}`
+                }
+                className="group block"
+              >
               <div className="aspect-[4/3] overflow-hidden rounded bg-[#F7F7F5] mb-3">
                 <img
                   src={assetUrl(place.image)}
                   alt={place.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                 />
               </div>
@@ -361,7 +363,8 @@ export default function HomePage() {
                   </span>
                 )}
               </p>
-            </Link>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
 
@@ -376,9 +379,9 @@ export default function HomePage() {
       </section>
 
       {/* KHỐI 3 – "Những Hành Trình Nhỏ" (Best-Of Guides) */}
-      <section className="bg-[#F7F7F5] border-b border-[#E6E6E3] py-16">
+      <section data-nav-theme="light" className="bg-[#F7F7F5] border-b border-[#E6E6E3] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-baseline justify-between gap-4 mb-8">
+          <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
                 Gợi ý theo tâm trạng
@@ -393,19 +396,21 @@ export default function HomePage() {
             >
               Xem lịch trình <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {journeys.map((journey) => (
-              <Link
-                key={journey.id}
-                to="/kham-pha#hanh-trinh"
-                className="group block bg-white border border-[#E6E6E3] rounded-md overflow-hidden"
-              >
+            {journeys.map((journey, idx) => (
+              <ScrollReveal key={journey.id} delay={Math.min(idx * 50, 240)}>
+                <Link
+                  to="/kham-pha#hanh-trinh"
+                  className="group block bg-white border border-[#E6E6E3] rounded-md overflow-hidden"
+                >
                 <div className="aspect-[16/10] overflow-hidden bg-[#F7F7F5]">
                   <img
                     src={assetUrl(journey.image)}
                     alt={journey.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                   />
                 </div>
@@ -423,15 +428,16 @@ export default function HomePage() {
                     {journey.duration} | {journey.stops.length} điểm dừng
                   </p>
                 </div>
-              </Link>
+                </Link>
+              </ScrollReveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* KHỐI 4 – "Hà Nội Trong Mắt Tôi" (Magazine 3-col Grid) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
-        <div className="flex items-baseline justify-between gap-4 mb-8">
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+        <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
               Góc cộng đồng
@@ -446,22 +452,29 @@ export default function HomePage() {
           >
             Đọc tất cả <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {publishedPosts.slice(0, 3).map((post) => (
-            <EditorialPostCard key={post.id} post={post} />
+          {publishedPosts.slice(0, 3).map((post, idx) => (
+            <ScrollReveal key={post.id} delay={Math.min(idx * 50, 240)}>
+              <EditorialPostCard post={post} />
+            </ScrollReveal>
           ))}
-          {communityStories.slice(0, Math.max(0, 3 - publishedPosts.length)).map((story) => (
-            <Link
+          {communityStories.slice(0, Math.max(0, 3 - publishedPosts.length)).map((story, idx) => (
+            <ScrollReveal
               key={story.id}
-              to="/cau-chuyen#cong-dong"
-              className="group block"
+              delay={Math.min((publishedPosts.slice(0, 3).length + idx) * 50, 240)}
             >
+              <Link
+                to="/cau-chuyen#cong-dong"
+                className="group block"
+              >
               <div className="aspect-[16/10] overflow-hidden rounded bg-[#F7F7F5] mb-4">
                 <img
                   src={assetUrl(story.image)}
                   alt={story.placeName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                 />
               </div>
@@ -475,29 +488,32 @@ export default function HomePage() {
                 {story.excerpt}
               </p>
               <p className="text-xs text-[#1D1D1B] font-medium mt-3">{story.author}</p>
-            </Link>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
       </section>
 
       {/* CTA Strip Before Footer */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
-        <p className="font-accent-script text-lg text-[#BD2333]">
-          Hà Nội riêng của bạn
-        </p>
-        <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1.5">
-          Bạn có một góc Hà Nội muốn kể lại?
-        </h2>
-        <p className="text-sm text-[#666660] mt-2.5 max-w-xl mx-auto leading-relaxed">
-          Chia sẻ địa điểm quen thuộc và câu chuyện cá nhân của bạn. Nhóm biên tập sẽ xác minh thông
-          tin và đưa lên bản đồ chung của cộng đồng.
-        </p>
-        <Link
-          to="/dong-gop"
-          className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 rounded bg-[#BD2333] hover:bg-[#9E1C2A] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-all"
-        >
-          Gửi một mảnh ghép Hà Nội <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-        </Link>
+      <section data-nav-theme="light" className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
+        <ScrollReveal>
+          <p className="font-accent-script text-lg text-[#BD2333]">
+            Hà Nội riêng của bạn
+          </p>
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1.5">
+            Bạn có một góc Hà Nội muốn kể lại?
+          </h2>
+          <p className="text-sm text-[#666660] mt-2.5 max-w-xl mx-auto leading-relaxed">
+            Chia sẻ địa điểm quen thuộc và câu chuyện cá nhân của bạn. Nhóm biên tập sẽ xác minh thông
+            tin và đưa lên bản đồ chung của cộng đồng.
+          </p>
+          <Link
+            to="/dong-gop"
+            className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 rounded bg-[#BD2333] hover:bg-[#9E1C2A] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+          >
+            Gửi một mảnh ghép Hà Nội <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </Link>
+        </ScrollReveal>
       </section>
     </div>
   );

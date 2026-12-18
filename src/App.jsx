@@ -10,7 +10,7 @@ import ExplorePage from './pages/ExplorePage';
 import MapPage from './pages/MapPage';
 import ContributePage from './pages/ContributePage';
 import AdminPage from './pages/AdminPage';
-import { pageTransition } from './lib/motion';
+import { pageTransition, EDITORIAL_EASE } from './lib/motion';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -54,7 +54,10 @@ function AnimatedRoutes() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+    >
       <PostsProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <ScrollToTop />

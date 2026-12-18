@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink, MapPin, RotateCcw, X } from 'lucide-react';
 import HanoiMap from './HanoiMap';
+import ScrollReveal from './ScrollReveal';
 
 export default function ItineraryResultPanel({
   itinerary,
@@ -115,8 +116,9 @@ export default function ItineraryResultPanel({
                 : `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 
             return (
-              <div
+              <ScrollReveal
                 key={`${numLabel}-${stop.placeName}`}
+                delay={Math.min(idx * 50, 240)}
                 className="relative pl-10 pb-6 border-b border-[#E6E6E3] last:border-b-0 last:pb-0"
               >
                 {/* Vertical connector line */}
@@ -186,7 +188,7 @@ export default function ItineraryResultPanel({
                     </a>
                   )}
                 </div>
-              </div>
+              </ScrollReveal>
             );
           })}
         </div>

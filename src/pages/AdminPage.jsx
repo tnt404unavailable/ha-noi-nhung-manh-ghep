@@ -917,7 +917,7 @@ export default function AdminPage() {
       {activeTab === 'cms' && draft && (
         /* Split View (45% Left Editor / 55% Right Live UI Preview) */
         <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-          <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-sm border border-[#E6E6E3] rounded px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="sticky top-16 z-30 bg-white border border-[#E6E6E3] rounded px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-xs">
               <span className="font-mono font-semibold text-[#BD2333]">{draft.id}</span>
               <span

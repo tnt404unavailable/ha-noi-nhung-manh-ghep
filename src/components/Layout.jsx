@@ -12,9 +12,78 @@ const EXPLORE_SUBMENU = PLACE_CATEGORIES.filter((c) => c !== 'Tất cả').map((
 
 export default function Layout({ children }) {
   const { pathname, hash } = useLocation();
+  const isHome = pathname === '/';
+  const [navTheme, setNavTheme] = useState(isHome ? 'transparent' : 'light');
+  const navThemeRef = useRef(isHome ? 'transparent' : 'light');
   const [exploreOpen, setExploreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Track scroll theme on Home ('transparent' | 'light' | 'dark'), always 'light' on subpages
+  useEffect(() => {
+    if (!isHome) {
+      if (navThemeRef.current !== 'light') {
+        navThemeRef.current = 'light';
+        setNavTheme('light');
+      }
+      return;
+    }
+
+    let rafId = null;
+
+    const detectTheme = () => {
+      rafId = null;
+      const y = window.scrollY;
+      let nextTheme = 'light';
+
+      if (y < 40) {
+        nextTheme = 'transparent';
+      } else {
+        const probeY = 32;
+        const sections = document.querySelectorAll('[data-nav-theme]');
+        for (let i = 0; i < sections.length; i += 1) {
+          const rect = sections[i].getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom > probeY) {
+            nextTheme =
+              sections[i].getAttribute('data-nav-theme') === 'dark' ? 'dark' : 'light';
+            break;
+          }
+        }
+      }
+
+      if (nextTheme !== navThemeRef.current) {
+        navThemeRef.current = nextTheme;
+        setNavTheme(nextTheme);
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(detectTheme);
+    };
+
+    detectTheme();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [isHome]);
+
+  const isLightHeader = navTheme === 'light';
+  const headerSurfaceClass =
+    navTheme === 'transparent'
+      ? 'bg-transparent border-transparent text-white'
+      : navTheme === 'dark'
+        ? 'bg-[#141414] border-white/10 text-white'
+        : 'bg-white border-[#E6E6E3] text-[#1A1A1A]';
+
+  const navLinkClass = (isActive) => {
+    if (isLightHeader) {
+      return isActive ? 'text-[#BD2333]' : 'text-[#1A1A1A] hover:text-[#BD2333]';
+    }
+    return isActive ? 'text-white' : 'text-white/90 hover:text-white';
+  };
 
   const activeNav = (() => {
     if (pathname === '/kham-pha' && hash === '#hanh-trinh') return 'journeys';
@@ -55,13 +124,17 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1D1D1B]">
-      {/* Michelin Minimalist Sticky Header (1px bottom hairline) */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E6E6E3]">
+      {/* Dynamic 3-state Fixed Header (transparent / light / dark), sharp corners */}
+      <header
+        className={`fixed top-0 left-0 right-0 w-full z-50 rounded-none border-b transition-colors duration-[250ms] ease-out ${headerSurfaceClass}`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           {/* Left: Clean Editorial Text Logo */}
           <Link
             to="/"
-            className="font-accent-script text-xl sm:text-2xl text-[#1D1D1B] shrink-0 active:scale-[0.98] transition-transform"
+            className={`font-accent-script text-xl sm:text-2xl shrink-0 active:scale-[0.98] transition-[color,transform] duration-[250ms] ease-out ${
+              isLightHeader ? 'text-[#1A1A1A]' : 'text-white'
+            }`}
           >
             Hà Nội Mảnh Ghép
           </Link>
@@ -74,11 +147,9 @@ export default function Layout({ children }) {
                 type="button"
                 onClick={() => setExploreOpen((prev) => !prev)}
                 aria-expanded={exploreOpen}
-                className={`relative h-full inline-flex items-center gap-1 text-sm font-medium transition-colors active:scale-[0.98] cursor-pointer ${
+                className={`relative h-full inline-flex items-center gap-1 text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] cursor-pointer ${navLinkClass(
                   activeNav === 'explore'
-                    ? 'text-[#BD2333]'
-                    : 'text-[#1D1D1B] hover:text-[#BD2333]'
-                }`}
+                )}`}
               >
                 <span>Khám phá</span>
                 <ChevronDown
@@ -104,7 +175,7 @@ export default function Layout({ children }) {
                     animate="visible"
                     exit="exit"
                     style={{ transformOrigin: 'top left' }}
-                    className="absolute left-0 top-full mt-px w-48 bg-white border border-[#E6E6E3] py-1.5 z-50 overflow-hidden shadow-sm"
+                    className="absolute left-0 top-full mt-px w-48 bg-white text-[#1D1D1B] border border-[#E6E6E3] py-1.5 z-50 overflow-hidden shadow-sm"
                   >
                     <motion.div variants={dropdownItemVariants}>
                       <Link
@@ -134,11 +205,9 @@ export default function Layout({ children }) {
 
             <Link
               to="/cau-chuyen"
-              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors active:scale-[0.98] ${
+              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
                 activeNav === 'stories'
-                  ? 'text-[#BD2333]'
-                  : 'text-[#1D1D1B] hover:text-[#BD2333]'
-              }`}
+              )}`}
             >
               Câu chuyện
               {activeNav === 'stories' && (
@@ -152,11 +221,9 @@ export default function Layout({ children }) {
 
             <Link
               to="/kham-pha#hanh-trinh"
-              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors active:scale-[0.98] ${
+              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
                 activeNav === 'journeys'
-                  ? 'text-[#BD2333]'
-                  : 'text-[#1D1D1B] hover:text-[#BD2333]'
-              }`}
+              )}`}
             >
               Hành trình
               {activeNav === 'journeys' && (
@@ -170,11 +237,9 @@ export default function Layout({ children }) {
 
             <Link
               to="/ban-do"
-              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors active:scale-[0.98] ${
+              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
                 activeNav === 'map'
-                  ? 'text-[#BD2333]'
-                  : 'text-[#1D1D1B] hover:text-[#BD2333]'
-              }`}
+              )}`}
             >
               Bản đồ
               {activeNav === 'map' && (
@@ -191,7 +256,11 @@ export default function Layout({ children }) {
           <div className="flex items-center gap-3">
             <Link
               to="/dong-gop"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded border border-[#BD2333] text-[#BD2333] hover:bg-[#BD2333] hover:text-white active:scale-[0.98] text-xs font-semibold uppercase tracking-wider transition-colors"
+              className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded border active:scale-[0.98] text-xs font-semibold uppercase tracking-wider transition-colors duration-[250ms] ${
+                isLightHeader
+                  ? 'border-[#BD2333] text-[#BD2333] hover:bg-[#BD2333] hover:text-white'
+                  : 'border-white/75 text-white hover:bg-[#BD2333] hover:border-[#BD2333]'
+              }`}
             >
               Gửi mảnh ghép
             </Link>
@@ -199,7 +268,11 @@ export default function Layout({ children }) {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden p-2 rounded border border-[#E6E6E3] text-[#1D1D1B] hover:bg-[#F7F7F5]"
+              className={`md:hidden p-2 rounded border transition-colors duration-[250ms] ${
+                isLightHeader
+                  ? 'border-[#E6E6E3] text-[#1A1A1A] hover:bg-[#F7F7F5]'
+                  : 'border-white/30 text-white hover:bg-white/10'
+              }`}
               aria-label="Mở menu"
             >
               <Menu className="w-5 h-5" strokeWidth={1.5} />
@@ -309,7 +382,7 @@ export default function Layout({ children }) {
         )}
       </AnimatePresence>
 
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1 ${isHome ? 'pt-0' : 'pt-16'}`}>{children}</main>
 
       {/* Minimalist Editorial Footer */}
       <footer className="border-t border-[#E6E6E3] bg-[#F7F7F5]">

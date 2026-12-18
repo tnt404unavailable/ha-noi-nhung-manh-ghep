@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Film, MapPin, Quote, X } from 'lucide-react';
 import AudioPlayer from '../components/AudioPlayer';
 import HanoiMap from '../components/HanoiMap';
+import ScrollReveal from '../components/ScrollReveal';
 import { flagshipStory, communityStories } from '../data/stories';
 import { assetUrl } from '../lib/assetUrl';
 
@@ -46,7 +47,11 @@ export default function StoriesPage() {
 
         {/* Chapters */}
         {flagshipStory.chapters.map((chapter) => (
-          <section key={chapter.id} className="space-y-5 pt-4 border-t border-[#E6E6E3]">
+          <ScrollReveal
+            key={chapter.id}
+            as="section"
+            className="space-y-5 pt-4 border-t border-[#E6E6E3]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold uppercase tracking-wider text-[#BD2333]">
                 {chapter.label}
@@ -72,6 +77,8 @@ export default function StoriesPage() {
                 <img
                   src={assetUrl(chapter.image)}
                   alt={chapter.imageCaption}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover saturate-[0.94]"
                 />
               </div>
@@ -79,7 +86,7 @@ export default function StoriesPage() {
                 {chapter.imageCaption}
               </figcaption>
             </figure>
-          </section>
+          </ScrollReveal>
         ))}
 
         {/* Short Video Frame */}
@@ -89,6 +96,8 @@ export default function StoriesPage() {
               <img
                 src={assetUrl(flagshipStory.videoClip.poster)}
                 alt={flagshipStory.videoClip.title}
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-cover saturate-[0.94] transition-transform duration-[4000ms] ${
                   videoPlaying ? 'scale-105 opacity-90' : 'opacity-75'
                 }`}

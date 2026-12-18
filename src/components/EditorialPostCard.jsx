@@ -20,6 +20,8 @@ export default function EditorialPostCard({ post, isPreview = false }) {
         <img
           src={imgSrc}
           alt={title}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             if (e.currentTarget.dataset.fallback) return;
             e.currentTarget.dataset.fallback = 'true';

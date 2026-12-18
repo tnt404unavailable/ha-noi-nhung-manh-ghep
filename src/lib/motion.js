@@ -5,7 +5,7 @@ export const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.18,
+  amount: 0.12,
 };
 
 export const pageTransition = {
@@ -21,11 +21,11 @@ export const pageTransition = {
 };
 
 export const fadeUp = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: EDITORIAL_EASE },
+    transition: { duration: 0.38, ease: EDITORIAL_EASE },
   },
 };
 
@@ -33,16 +33,16 @@ export const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.06 },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
 export const staggerItem = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, ease: EDITORIAL_EASE },
+    transition: { duration: 0.32, ease: EDITORIAL_EASE },
   },
 };
 
@@ -52,14 +52,12 @@ export const dropdownVariants = {
     scaleY: 0.35,
     scaleX: 0.8,
     y: -10,
-    borderRadius: '24px',
   },
   visible: {
     opacity: 1,
     scaleY: 1,
     scaleX: 1,
     y: 0,
-    borderRadius: '6px',
     transition: {
       type: 'spring',
       stiffness: 420,
@@ -74,7 +72,6 @@ export const dropdownVariants = {
     scaleY: 0.55,
     scaleX: 0.88,
     y: -8,
-    borderRadius: '18px',
     transition: {
       duration: 0.16,
       ease: EDITORIAL_EASE,
