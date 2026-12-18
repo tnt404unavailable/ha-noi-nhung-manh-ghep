@@ -116,6 +116,8 @@ function HanoiMapInner({
       attributionControl: true,
     });
 
+    map.attributionControl.setPrefix(false);
+
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
