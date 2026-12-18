@@ -283,8 +283,16 @@ export default function ContributePage() {
                       places={[]}
                       searchPin={geoPin}
                       mode="preview"
+                      draggablePin={true}
+                      onPinMove={({ lat, lng }) => {
+                        setForm((prev) => ({ ...prev, coords: { lat, lon: lng } }));
+                        setGeoPin((prev) => (prev ? { ...prev, lat, lon: lng } : prev));
+                      }}
                       heightClass="h-[190px]"
                     />
+                    <p className="text-[11px] text-[#666660]">
+                      Có thể kéo ghim hoặc bấm trực tiếp lên bản đồ để tinh chỉnh tọa độ.
+                    </p>
                   </div>
                 )}
               </div>

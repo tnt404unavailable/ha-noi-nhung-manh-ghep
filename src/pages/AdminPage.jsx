@@ -30,6 +30,7 @@ import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { usePublishedPosts } from '../hooks/usePublishedPosts';
 import EditorialPostView from '../components/EditorialPostView';
 import EditorialPostCard from '../components/EditorialPostCard';
+import HanoiMap from '../components/HanoiMap';
 
 const ADMIN_PIN_STORAGE_KEY = 'hn_admin_pin_v1';
 const STATUS_FILTERS = ['Tất cả', 'Chờ duyệt', 'Đã xác minh', 'Đã lên web', 'Từ chối'];
@@ -1075,9 +1076,26 @@ export default function AdminPage() {
                 </div>
                 {geoError && <p className="text-xs text-[#BD2333] mt-1">{geoError}</p>}
                 {typeof draft.lat === 'number' && typeof draft.lng === 'number' && (
-                  <p className="text-[11px] font-mono text-[#666660] mt-1">
-                    Tọa độ: {draft.lat.toFixed(5)}, {draft.lng.toFixed(5)}
-                  </p>
+                  <div className="mt-2 space-y-2">
+                    <p className="text-[11px] font-mono text-[#666660]">
+                      Tọa độ: {draft.lat.toFixed(5)}, {draft.lng.toFixed(5)} (kéo ghim hoặc bấm bản đồ để chỉnh)
+                    </p>
+                    <HanoiMap
+                      places={[]}
+                      searchPin={{
+                        lat: draft.lat,
+                        lon: draft.lng,
+                        name: draft.placeName,
+                        address: draft.address,
+                      }}
+                      mode="preview"
+                      draggablePin={true}
+                      onPinMove={({ lat, lng }) =>
+                        setDraft((prev) => (prev ? { ...prev, lat, lng } : prev))
+                      }
+                      heightClass="h-[170px]"
+                    />
+                  </div>
                 )}
               </div>
 

@@ -5,9 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? '/ha-noi-nhung-manh-ghep/' : '/',
   plugins: [react(), tailwindcss()],
-  optimizeDeps: {
-    exclude: ['maplibre-gl'],
-  },
   server: {
     allowedHosts: true,
     proxy: {

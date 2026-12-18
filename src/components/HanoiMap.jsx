@@ -1,34 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import * as maplibregl from 'maplibre-gl';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { CATEGORY_META } from '../data/places';
-import MapErrorBoundary from './MapErrorBoundary';
 import { assetUrl } from '../lib/assetUrl';
+import MapErrorBoundary from './MapErrorBoundary';
 
-const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
-const OSM_RASTER_FALLBACK_STYLE = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    {
-      id: 'osm-tiles',
-      type: 'raster',
-      source: 'osm',
-      paint: {
-        'raster-saturation': -0.25,
-        'raster-contrast': -0.05,
-        'raster-brightness-min': 0.03,
-      },
-    },
-  ],
-};
-const HOAN_KIEM_LNG_LAT = [105.8542, 21.0285];
+const HOAN_KIEM_LAT_LNG = [21.0285, 105.8542];
+const HANOI_MAX_BOUNDS = [
+  [20.85, 105.65],
+  [21.2, 106.05],
+];
 
 function escapeHtml(text = '') {
   return String(text)
@@ -38,78 +19,65 @@ function escapeHtml(text = '') {
     .replace(/"/g, '&quot;');
 }
 
-function createPinElement(color, isActive = false) {
-  const el = document.createElement('button');
-  el.type = 'button';
+function createEditorialPinIcon(color, isActive = false) {
   const size = isActive ? 18 : 13;
-  el.style.width = `${size}px`;
-  el.style.height = `${size}px`;
-  el.style.borderRadius = '9999px';
-  el.style.backgroundColor = isActive ? '#BD2333' : color;
-  el.style.border = '2px solid #FFFFFF';
-  el.style.boxShadow = isActive
-    ? '0 0 0 3px rgba(189, 35, 51, 0.25), 0 1px 4px rgba(0,0,0,0.2)'
-    : '0 1px 3px rgba(0,0,0,0.25)';
-  el.style.cursor = 'pointer';
-  el.setAttribute('aria-label', 'Ghim địa điểm');
-  return el;
+  const bg = isActive ? '#BD2333' : color;
+  const ring = isActive
+    ? 'box-shadow:0 0 0 4px rgba(189,35,51,0.25),0 1px 4px rgba(0,0,0,0.25);'
+    : 'box-shadow:0 1px 3px rgba(0,0,0,0.25);';
+  return L.divIcon({
+    className: 'hanoi-div-pin',
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${bg};border:2px solid #FFFFFF;${ring}"></div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2 - 4],
+  });
 }
 
-function createSearchPinElement() {
-  const el = document.createElement('div');
-  el.style.width = '20px';
-  el.style.height = '20px';
-  el.style.borderRadius = '9999px';
-  el.style.backgroundColor = '#BD2333';
-  el.style.border = '2.5px solid #FFFFFF';
-  el.style.boxShadow = '0 0 0 4px rgba(189, 35, 51, 0.25), 0 2px 6px rgba(0,0,0,0.25)';
-  el.style.cursor = 'pointer';
-  return el;
+function createSearchPinIcon() {
+  return L.divIcon({
+    className: 'hanoi-search-pin',
+    html: `<div style="width:20px;height:20px;border-radius:9999px;background:#BD2333;border:2.5px solid #FFFFFF;box-shadow:0 0 0 4px rgba(189,35,51,0.25),0 2px 6px rgba(0,0,0,0.25);"></div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+    popupAnchor: [0, -14],
+  });
 }
 
-function createNumberedPinElement(num) {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.textContent = String(num);
-  el.style.width = '24px';
-  el.style.height = '24px';
-  el.style.borderRadius = '9999px';
-  el.style.backgroundColor = '#BD2333';
-  el.style.color = '#FFFFFF';
-  el.style.fontFamily = "'Be Vietnam Pro', system-ui, sans-serif";
-  el.style.fontSize = '11px';
-  el.style.fontWeight = '700';
-  el.style.border = '2px solid #FFFFFF';
-  el.style.boxShadow = '0 2px 6px rgba(0,0,0,0.28)';
-  el.style.display = 'flex';
-  el.style.alignItems = 'center';
-  el.style.justifyContent = 'center';
-  el.style.cursor = 'pointer';
-  return el;
+function createNumberedPinIcon(num) {
+  const label = String(num).padStart(2, '0');
+  return L.divIcon({
+    className: 'hanoi-route-pin',
+    html: `<div style="width:24px;height:24px;border-radius:9999px;background:#BD2333;color:#FFFFFF;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:10px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">${escapeHtml(label)}</div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+    popupAnchor: [0, -14],
+  });
 }
 
 function HanoiMapInner({
   places = [],
   activePlaceId = null,
-  focusCoords = null,
-  searchPin = null,
+  focusCoords = null, // [lat, lng]
+  searchPin = null, // { lat, lon|lng, name, address }
   routeStops = [],
-  mode = 'full',
+  mode = 'full', // 'preview' | 'story' | 'full'
   lazy = false,
+  draggablePin = false,
   heightClass = 'h-[420px]',
   onSelectPlace,
   onOpenDetail,
+  onPinMove,
 }) {
   const wrapperRef = useRef(null);
   const containerRef = useRef(null);
   const mapRef = useRef(null);
-  const markersRef = useRef([]);
+  const placesLayerRef = useRef(null);
   const markerByIdRef = useRef({});
-  const searchMarkerRef = useRef(null);
-  const routeMarkersRef = useRef([]);
+  const searchLayerRef = useRef(null);
+  const routeLayerRef = useRef(null);
   const [shouldMount, setShouldMount] = useState(!lazy);
 
-  // Lazy-mount heavy WebGL map via IntersectionObserver when requested
   useEffect(() => {
     if (!lazy || shouldMount) return;
     const target = wrapperRef.current;
@@ -130,175 +98,196 @@ function HanoiMapInner({
     return () => observer.disconnect();
   }, [lazy, shouldMount]);
 
+  // Initialize Leaflet map once
   useEffect(() => {
     if (!shouldMount || !containerRef.current || mapRef.current) return;
 
-    const initialCenter = focusCoords
-      ? [focusCoords[1], focusCoords[0]]
-      : HOAN_KIEM_LNG_LAT;
+    const initialCenter =
+      Array.isArray(focusCoords) && focusCoords.length === 2
+        ? [Number(focusCoords[0]), Number(focusCoords[1])]
+        : HOAN_KIEM_LAT_LNG;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: OPENFREEMAP_STYLE,
+    const map = L.map(containerRef.current, {
       center: initialCenter,
-      zoom: mode === 'story' ? 13.5 : mode === 'preview' ? 13 : 13.5,
+      zoom: mode === 'story' ? 14 : mode === 'preview' ? 14 : 13.5,
+      maxBounds: HANOI_MAX_BOUNDS,
+      maxBoundsViscosity: 0.8,
+      scrollWheelZoom: mode === 'full',
       attributionControl: true,
     });
 
-    if (mode !== 'full') {
-      map.scrollZoom.disable();
-    } else {
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    }
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
 
-    let switchedToFallback = false;
-    map.on('load', () => {
-      map.resize();
-    });
-    map.on('error', (e) => {
-      if (switchedToFallback) return;
-      const msg = String(e?.error?.message || '');
-      if (
-        e?.sourceId === 'openmaptiles' ||
-        msg.includes('openfreemap') ||
-        msg.includes('Failed to fetch') ||
-        msg.includes('tile')
-      ) {
-        switchedToFallback = true;
-        map.setStyle(OSM_RASTER_FALLBACK_STYLE);
-      }
-    });
+    placesLayerRef.current = L.layerGroup().addTo(map);
+    searchLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+    }, 150);
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => map.resize())
+        ? new ResizeObserver(() => map.invalidateSize())
         : null;
     if (resizeObserver && containerRef.current) {
       resizeObserver.observe(containerRef.current);
     }
 
-    mapRef.current = map;
-
     return () => {
+      clearTimeout(timer);
       if (resizeObserver) resizeObserver.disconnect();
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current = [];
-      if (searchMarkerRef.current) {
-        searchMarkerRef.current.remove();
-        searchMarkerRef.current = null;
-      }
-      routeMarkersRef.current.forEach((m) => m.remove());
-      routeMarkersRef.current = [];
       map.remove();
       mapRef.current = null;
+      placesLayerRef.current = null;
+      searchLayerRef.current = null;
+      routeLayerRef.current = null;
     };
   }, [shouldMount]);
+
+  // Allow clicking on map to adjust pin when draggablePin is enabled
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !draggablePin || !onPinMove) return;
+
+    const handleClick = (e) => {
+      onPinMove({ lat: e.latlng.lat, lng: e.latlng.lng });
+    };
+    map.on('click', handleClick);
+    return () => {
+      map.off('click', handleClick);
+    };
+  }, [draggablePin, onPinMove, shouldMount]);
 
   // Render editorial place markers
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    const layer = placesLayerRef.current;
+    if (!map || !layer) return;
 
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
+    layer.clearLayers();
     markerByIdRef.current = {};
 
     places.forEach((place) => {
+      if (!Array.isArray(place.coords) || place.coords.length !== 2) return;
+      const lat = Number(place.coords[0]);
+      const lng = Number(place.coords[1]);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+
       const color = CATEGORY_META[place.category]?.color || '#1D1D1B';
       const isActive = place.id === activePlaceId;
-      const el = createPinElement(color, isActive);
+      const marker = L.marker([lat, lng], {
+        icon: createEditorialPinIcon(color, isActive),
+      });
 
-      const popupNode = document.createElement('div');
-      popupNode.innerHTML = `
-        <img src="${escapeHtml(assetUrl(place.image))}" alt="${escapeHtml(place.name)}" width="260" height="110" style="width:100%;height:110px;object-fit:cover;display:block;filter:saturate(0.94);" />
-        <div style="padding:12px;">
-          <div style="font-size:11px;font-weight:600;color:#BD2333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
-            ${escapeHtml(place.category)} | ${escapeHtml(place.district || 'Hà Nội')}
+      const imgSrc = assetUrl(place.image || '/images/stock/hanoi-old-quarter.jpg');
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+      const popupHtml = `
+        <div>
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(place.name)}" width="260" height="110" style="width:100%;height:110px;object-fit:cover;display:block;filter:saturate(0.94);" />
+          <div style="padding:12px;">
+            <div style="font-size:11px;font-weight:600;color:#BD2333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
+              ${escapeHtml(place.category)} | ${escapeHtml(place.district || 'Hà Nội')}
+            </div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:600;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
+              ${escapeHtml(place.name)}
+            </div>
+            <p style="font-size:12px;color:#666660;line-height:1.5;margin:0 0 10px 0;">
+              ${escapeHtml(place.shortStory)}
+            </p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${
+                onOpenDetail
+                  ? `<button type="button" data-place-detail style="width:100%;padding:7px 10px;background:#1D1D1B;color:#FFFFFF;border:none;border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;">
+                      Đọc bài viết →
+                    </button>`
+                  : ''
+              }
+              <a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;width:100%;padding:6px 10px;background:#F7F7F5;color:#1D1D1B;border:1px solid #E6E6E3;border-radius:4px;font-size:11px;font-weight:500;text-decoration:none;">
+                Chỉ đường Google Maps
+              </a>
+            </div>
           </div>
-          <div style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:600;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
-            ${escapeHtml(place.name)}
-          </div>
-          <p style="font-size:12px;color:#666660;line-height:1.5;margin:0 0 10px 0;">
-            ${escapeHtml(place.shortStory)}
-          </p>
-          ${
-            onOpenDetail
-              ? `<button type="button" data-place-detail style="width:100%;padding:7px 10px;background:#1D1D1B;color:#FFFFFF;border:none;border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;">
-                  Đọc chi tiết →
-                </button>`
-              : ''
-          }
         </div>
       `;
 
-      if (onOpenDetail) {
-        const btn = popupNode.querySelector('[data-place-detail]');
-        if (btn) btn.addEventListener('click', () => onOpenDetail(place));
-      }
-
-      const popup = new maplibregl.Popup({
+      marker.bindPopup(popupHtml, {
         className: 'editorial-popup',
-        maxWidth: '270px',
-        offset: 12,
-      }).setDOMContent(popupNode);
+        maxWidth: 270,
+        autoPanPaddingTopLeft: [30, 36],
+        autoPanPaddingBottomRight: [30, 24],
+      });
 
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([place.coords[1], place.coords[0]])
-        .setPopup(popup)
-        .addTo(map);
-
-      el.addEventListener('click', () => {
+      marker.on('click', () => {
         if (onSelectPlace) onSelectPlace(place);
       });
 
-      markersRef.current.push(marker);
+      marker.on('popupopen', (e) => {
+        const popupEl = e.popup.getElement();
+        if (!popupEl || !onOpenDetail) return;
+        const btn = popupEl.querySelector('[data-place-detail]');
+        if (btn) {
+          btn.onclick = () => onOpenDetail(place);
+        }
+      });
+
+      marker.addTo(layer);
       markerByIdRef.current[place.id] = marker;
     });
 
     if (activePlaceId && markerByIdRef.current[activePlaceId]) {
       const target = places.find((p) => p.id === activePlaceId);
       const targetMarker = markerByIdRef.current[activePlaceId];
-      if (target) {
-        map.flyTo({
-          center: [target.coords[1], target.coords[0] + 0.0025],
-          zoom: 14.8,
-          duration: 700,
+      if (target && Array.isArray(target.coords)) {
+        map.stop();
+        map.setView([Number(target.coords[0]) + 0.0032, Number(target.coords[1])], 15, {
+          animate: true,
         });
-        if (!targetMarker.getPopup().isOpen()) {
-          targetMarker.togglePopup();
-        }
+        targetMarker.openPopup();
       }
     }
   }, [places, activePlaceId, onSelectPlace, onOpenDetail, shouldMount]);
 
+  // Smooth flyTo for Scrollytelling focusCoords
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !focusCoords) return;
-    map.flyTo({
-      center: [focusCoords[1], focusCoords[0]],
-      zoom: mode === 'story' ? 14 : 15,
-      duration: 800,
+    if (!map || !Array.isArray(focusCoords) || focusCoords.length !== 2) return;
+    map.flyTo([Number(focusCoords[0]), Number(focusCoords[1])], mode === 'story' ? 14 : 15, {
+      duration: 0.8,
     });
-  }, [focusCoords, mode]);
+  }, [focusCoords, mode, shouldMount]);
 
+  // GoGoDuk search pin / draggable admin-contribute pin
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    const layer = searchLayerRef.current;
+    if (!map || !layer) return;
 
-    if (searchMarkerRef.current) {
-      searchMarkerRef.current.remove();
-      searchMarkerRef.current = null;
+    layer.clearLayers();
+    if (!searchPin) return;
+
+    const lat = Number(searchPin.lat);
+    const lng = Number(searchPin.lon ?? searchPin.lng);
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+    const marker = L.marker([lat, lng], {
+      icon: createSearchPinIcon(),
+      draggable: Boolean(draggablePin),
+    });
+
+    if (draggablePin && onPinMove) {
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        onPinMove({ lat: pos.lat, lng: pos.lng });
+      });
     }
 
-    if (!searchPin || typeof searchPin.lat !== 'number' || typeof searchPin.lon !== 'number') {
-      return;
-    }
-
-    const popup = new maplibregl.Popup({
-      className: 'editorial-popup',
-      maxWidth: '250px',
-      offset: 14,
-    }).setHTML(`
+    const popupHtml = `
       <div style="padding:12px;">
         <div style="font-size:10px;font-weight:600;color:#BD2333;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
           Vị trí vừa tìm
@@ -310,88 +299,60 @@ function HanoiMapInner({
           ${escapeHtml(searchPin.address || '')}
         </div>
       </div>
-    `);
+    `;
 
-    const marker = new maplibregl.Marker({ element: createSearchPinElement() })
-      .setLngLat([searchPin.lon, searchPin.lat])
-      .setPopup(popup)
-      .addTo(map);
-
-    searchMarkerRef.current = marker;
-    map.flyTo({
-      center: [searchPin.lon, searchPin.lat],
-      zoom: 15.5,
-      duration: 900,
+    marker.bindPopup(popupHtml, {
+      className: 'editorial-popup',
+      maxWidth: 250,
     });
-    if (mode === 'full') {
-      marker.togglePopup();
-    }
-  }, [searchPin, mode, shouldMount]);
+    marker.addTo(layer);
 
-  // Numbered itinerary route pins + dashed polyline
+    if (mode === 'full') {
+      map.flyTo([lat, lng], 16, { duration: 0.8 });
+      marker.openPopup();
+    } else {
+      map.setView([lat, lng], 16);
+    }
+  }, [searchPin, mode, draggablePin, onPinMove, shouldMount]);
+
+  // Gemini Itinerary routeStops (numbered 01, 02, 03 + dashed polyline)
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    const layer = routeLayerRef.current;
+    if (!map || !layer) return;
 
-    routeMarkersRef.current.forEach((m) => m.remove());
-    routeMarkersRef.current = [];
+    layer.clearLayers();
 
-    const validStops = (routeStops || []).filter(
-      (s) => typeof s.lat === 'number' && typeof s.lng === 'number'
-    );
-
-    const drawRouteLayer = () => {
-      if (!map.getStyle()) return;
-      const sourceId = 'itinerary-route-src';
-      const layerId = 'itinerary-route-line';
-      const coords = validStops.map((s) => [s.lng, s.lat]);
-
-      const geojson = {
-        type: 'Feature',
-        geometry: {
-          type: 'LineString',
-          coordinates: coords,
-        },
-      };
-
-      if (map.getSource(sourceId)) {
-        map.getSource(sourceId).setData(geojson);
-      } else if (coords.length >= 2) {
-        map.addSource(sourceId, { type: 'geojson', data: geojson });
-        map.addLayer({
-          id: layerId,
-          type: 'line',
-          source: sourceId,
-          layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: {
-            'line-color': '#BD2333',
-            'line-width': 2,
-            'line-dasharray': [2.5, 2.5],
-            'line-opacity': 0.85,
-          },
-        });
-      }
-    };
-
-    if (map.isStyleLoaded()) {
-      drawRouteLayer();
-    } else {
-      map.once('load', drawRouteLayer);
-    }
+    const validStops = (routeStops || [])
+      .map((s, idx) => ({
+        ...s,
+        orderNum: s.order || idx + 1,
+        latNum: Number(s.lat),
+        lngNum: Number(s.lng ?? s.lon),
+      }))
+      .filter((s) => !Number.isNaN(s.latNum) && !Number.isNaN(s.lngNum) && s.latNum !== 0 && s.lngNum !== 0);
 
     if (validStops.length === 0) return;
 
-    const bounds = new maplibregl.LngLatBounds();
-    validStops.forEach((stop, idx) => {
-      const el = createNumberedPinElement(stop.order || idx + 1);
-      const popup = new maplibregl.Popup({
-        className: 'editorial-popup',
-        maxWidth: '240px',
-        offset: 12,
-      }).setHTML(`
-        <div style="padding:10px 12px;">
+    const coords = validStops.map((s) => [s.latNum, s.lngNum]);
+
+    if (coords.length >= 2) {
+      L.polyline(coords, {
+        color: '#BD2333',
+        weight: 2,
+        dashArray: '6, 6',
+        opacity: 0.85,
+      }).addTo(layer);
+    }
+
+    validStops.forEach((stop) => {
+      const marker = L.marker([stop.latNum, stop.lngNum], {
+        icon: createNumberedPinIcon(stop.orderNum),
+      });
+      marker.bindPopup(
+        `<div style="padding:10px 12px;">
           <div style="font-size:10px;font-weight:700;color:#BD2333;text-transform:uppercase;letter-spacing:0.05em;">
-            Chặng 0${escapeHtml(String(stop.order || idx + 1))} ${stop.time ? `| ${escapeHtml(stop.time)}` : ''}
+            Chặng ${String(stop.orderNum).padStart(2, '0')} ${stop.time ? `| ${escapeHtml(stop.time)}` : ''}
           </div>
           <div style="font-family:'Playfair Display',Georgia,serif;font-size:14px;font-weight:600;color:#1D1D1B;margin-top:2px;">
             ${escapeHtml(stop.placeName)}
@@ -401,21 +362,16 @@ function HanoiMapInner({
               ? `<div style="font-size:11px;color:#666660;margin-top:2px;">${escapeHtml(stop.address)}</div>`
               : ''
           }
-        </div>
-      `);
-
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([stop.lng, stop.lat])
-        .setPopup(popup)
-        .addTo(map);
-      routeMarkersRef.current.push(marker);
-      bounds.extend([stop.lng, stop.lat]);
+        </div>`,
+        { className: 'editorial-popup', maxWidth: 240 }
+      );
+      marker.addTo(layer);
     });
 
-    if (validStops.length === 1) {
-      map.flyTo({ center: [validStops[0].lng, validStops[0].lat], zoom: 14.5, duration: 700 });
+    if (coords.length === 1) {
+      map.setView(coords[0], 15);
     } else {
-      map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 700 });
+      map.fitBounds(L.latLngBounds(coords), { padding: [40, 40], maxZoom: 15 });
     }
   }, [routeStops, shouldMount]);
 
@@ -424,7 +380,7 @@ function HanoiMapInner({
       {shouldMount ? (
         <div
           ref={containerRef}
-          className="w-full h-full rounded border border-[#E6E6E3] bg-[#F7F7F5]"
+          className="hanoi-editorial-map w-full h-full rounded border border-[#E6E6E3] bg-[#F7F7F5] z-0"
           aria-label="Bản đồ số Hà Nội"
         />
       ) : (

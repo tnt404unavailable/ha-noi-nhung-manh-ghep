@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "maplibre-gl/dist/maplibre-gl.css";
+@import "leaflet/dist/leaflet.css";
 
 @layer base {
   :root {
@@ -44,13 +44,17 @@
   background: #9E9E96;
 }
 
-/* MapLibre GL Michelin Minimalist Overrides */
-.maplibregl-map {
+/* Leaflet Michelin Minimalist Overrides */
+.hanoi-editorial-map.leaflet-container {
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   background: #F7F7F5;
 }
 
-.editorial-popup .maplibregl-popup-content {
+.hanoi-editorial-map .leaflet-tile-pane {
+  filter: grayscale(82%) brightness(1.04) contrast(0.95);
+}
+
+.editorial-popup .leaflet-popup-content-wrapper {
   background: #FFFFFF;
   color: #1D1D1B;
   border: 1px solid #E6E6E3;
@@ -58,23 +62,26 @@
   box-shadow: 0 4px 16px rgba(29, 29, 27, 0.08);
   padding: 0;
   overflow: hidden;
-  width: 260px;
 }
 
-.editorial-popup .maplibregl-popup-close-button {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.94);
-  color: #1D1D1B;
-  font-size: 16px;
-  line-height: 22px;
-  top: 8px;
-  right: 8px;
+.editorial-popup .leaflet-popup-content {
+  margin: 0;
+  width: 260px !important;
+}
+
+.editorial-popup .leaflet-popup-tip {
+  background: #FFFFFF;
   border: 1px solid #E6E6E3;
 }
 
-.editorial-popup .maplibregl-popup-close-button:hover {
-  background: #FFFFFF;
-  color: #BD2333;
+.editorial-popup .leaflet-popup-close-button {
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 22px !important;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1D1D1B !important;
+  top: 8px !important;
+  right: 8px !important;
+  border: 1px solid #E6E6E3 !important;
 }
