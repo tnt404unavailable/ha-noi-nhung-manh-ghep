@@ -28,7 +28,7 @@ import {
 } from '../services/cmsApi';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { usePublishedPosts } from '../hooks/usePublishedPosts';
-import EditorialPostView from '../components/EditorialPostView';
+import ArticleView from '../components/ArticleView';
 import EditorialPostCard from '../components/EditorialPostCard';
 import HanoiMap from '../components/HanoiMap';
 
@@ -1180,7 +1180,7 @@ export default function AdminPage() {
               </div>
 
               {previewTab === 'article' ? (
-                <EditorialPostView post={draft} isPreview={true} />
+                <ArticleView post={draft} previewMode={true} />
               ) : (
                 <div className="p-8 bg-[#F7F7F5]/50">
                   <EditorialPostCard post={draft} isPreview={true} />

@@ -23,6 +23,10 @@
     letter-spacing: -0.015em;
   }
 
+  .font-article-serif {
+    font-family: 'Lora', 'Playfair Display', Georgia, serif;
+  }
+
   .font-accent-script {
     font-family: 'Pacifico', cursive;
     font-weight: 400;

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, FileText, Globe, Loader2, MapPin, Upload } from 'lucide-react';
 import HanoiMap from '../components/HanoiMap';
+import ArticleView from '../components/ArticleView';
 import { PLACE_CATEGORIES } from '../data/places';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { submitContributionToSheet } from '../services/sheets';
@@ -44,6 +45,7 @@ export default function ContributePage() {
   const [geoError, setGeoError] = useState('');
   const [geoPin, setGeoPin] = useState(null);
   const [submittedItem, setSubmittedItem] = useState(null);
+  const [viewMode, setViewMode] = useState('edit'); // 'edit' | 'preview'
   const abortRef = useRef(null);
   const submitAbortRef = useRef(null);
 
@@ -218,8 +220,61 @@ export default function ContributePage() {
               </button>
             </div>
           ) : (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5E5E5]">
+                <h2 className="font-article-serif text-2xl font-bold text-[#222222]">
+                  {viewMode === 'preview' ? 'Xem trước bài báo' : 'Biểu mẫu đóng góp'}
+                </h2>
+                <div role="tablist" className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'edit'}
+                    onClick={() => setViewMode('edit')}
+                    className={`px-3 py-1.5 rounded-[2px] text-xs font-semibold border cursor-pointer transition-colors ${
+                      viewMode === 'edit'
+                        ? 'bg-[#222222] text-white border-[#222222]'
+                        : 'bg-white text-[#757575] border-[#E5E5E5] hover:border-[#222222]'
+                    }`}
+                  >
+                    Soạn thảo
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'preview'}
+                    onClick={() => setViewMode('preview')}
+                    className={`px-3 py-1.5 rounded-[2px] text-xs font-semibold border cursor-pointer transition-colors ${
+                      viewMode === 'preview'
+                        ? 'bg-[#BD2333] text-white border-[#BD2333]'
+                        : 'bg-white text-[#757575] border-[#E5E5E5] hover:border-[#BD2333]'
+                    }`}
+                  >
+                    Xem trước bài báo
+                  </button>
+                </div>
+              </div>
+
+              {viewMode === 'preview' ? (
+                <div className="border border-[#E5E5E5] rounded-[2px]">
+                  <ArticleView
+                    previewMode={true}
+                    post={{
+                      headline: form.placeName || 'Tiêu đề mảnh ghép Hà Nội',
+                      placeName: form.placeName || 'Địa điểm chưa đặt tên',
+                      address: form.address || 'Hà Nội',
+                      category: form.category,
+                      lat: form.coords?.lat ?? null,
+                      lng: form.coords?.lon ?? null,
+                      story: form.story || 'Nội dung câu chuyện sẽ hiển thị tại đây...',
+                      mediaUrl: mediaPreview || form.mediaUrl,
+                      author: form.authorName || 'Cộng tác viên',
+                      createdAt: new Date().toISOString(),
+                    }}
+                  />
+                </div>
+              ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <h2 className="font-serif-editorial text-2xl font-semibold">Biểu mẫu đóng góp</h2>
 
               {error && (
                 <div className="p-3.5 rounded bg-[#F7F7F5] border border-[#BD2333] text-xs sm:text-sm text-[#BD2333]">
@@ -397,6 +452,8 @@ export default function ContributePage() {
                 {submitting ? 'Đang gửi...' : 'Gửi mảnh ghép'}
               </button>
             </form>
+              )}
+            </div>
           )}
         </div>
 
