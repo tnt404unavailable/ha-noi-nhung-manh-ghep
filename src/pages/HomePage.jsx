@@ -86,10 +86,10 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
 
         <div className="relative z-10 h-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center text-center">
-          <p className="font-accent-script text-lg sm:text-xl text-white/90 mb-2">
+          <p className="text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90 mb-3">
             Một thành phố, hàng triệu câu chuyện
           </p>
-          <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-white leading-tight max-w-2xl">
+          <h1 className="font-accent-script text-3xl sm:text-5xl text-white leading-snug max-w-3xl">
             Hà Nội – Những mảnh ghép chưa kể
           </h1>
 

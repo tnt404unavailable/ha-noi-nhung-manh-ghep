@@ -61,9 +61,9 @@ export default function Layout({ children }) {
           {/* Left: Clean Editorial Text Logo */}
           <Link
             to="/"
-            className="font-serif-editorial font-semibold text-base sm:text-lg tracking-[0.06em] text-[#1D1D1B] uppercase shrink-0 active:scale-[0.98] transition-transform"
+            className="font-accent-script text-xl sm:text-2xl text-[#1D1D1B] shrink-0 active:scale-[0.98] transition-transform"
           >
-            HÀ NỘI MẢNH GHÉP
+            Hà Nội Mảnh Ghép
           </Link>
 
           {/* Center: 4 Navigation Items with sliding #BD2333 underline */}
@@ -230,8 +230,8 @@ export default function Layout({ children }) {
             >
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#E6E6E3]">
-                  <span className="font-serif-editorial font-semibold text-sm tracking-[0.05em] uppercase">
-                    HÀ NỘI MẢNH GHÉP
+                  <span className="font-accent-script text-lg text-[#1D1D1B]">
+                    Hà Nội Mảnh Ghép
                   </span>
                   <button
                     type="button"
@@ -315,10 +315,10 @@ export default function Layout({ children }) {
       <footer className="border-t border-[#E6E6E3] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <p className="font-serif-editorial font-semibold text-base tracking-[0.05em] uppercase text-[#1D1D1B]">
-              HÀ NỘI MẢNH GHÉP
+            <p className="font-accent-script text-xl text-[#1D1D1B]">
+              Hà Nội Mảnh Ghép
             </p>
-            <p className="font-accent-script text-base text-[#BD2333] mt-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#BD2333] mt-2">
               Một thành phố, hàng triệu câu chuyện
             </p>
             <p className="mt-2 text-sm text-[#666660] leading-relaxed">
