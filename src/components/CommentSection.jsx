@@ -136,7 +136,7 @@ export default function CommentSection({ postId, onCountChange }) {
         className="rounded-[2px] border border-[#E5E5E5] bg-[#F7F7F5] p-4 space-y-3"
       >
         {formError && (
-          <p className="text-xs text-[#BD2333] bg-white border border-[#BD2333] rounded-[2px] px-3 py-2">
+          <p className="text-xs text-[#D23F3D] bg-white border border-[#D23F3D] rounded-[2px] px-3 py-2">
             {formError}
           </p>
         )}
@@ -170,7 +170,7 @@ export default function CommentSection({ postId, onCountChange }) {
           <button
             type="submit"
             disabled={submitting || cooldown > 0}
-            className="px-5 py-2 rounded-[2px] bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-55 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+            className="px-5 py-2 rounded-[2px] bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-55 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
           >
             {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             {submitting
@@ -203,7 +203,7 @@ export default function CommentSection({ postId, onCountChange }) {
                 onClick={() => setSortOrder(tab.id)}
                 className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[#BD2333] border-[#BD2333]'
+                    ? 'text-[#D23F3D] border-[#D23F3D]'
                     : 'text-[#757575] border-transparent hover:text-[#222222]'
                 }`}
               >
@@ -218,7 +218,7 @@ export default function CommentSection({ postId, onCountChange }) {
       {loading ? (
         <p className="text-xs text-[#757575]">Đang tải ý kiến...</p>
       ) : loadError ? (
-        <p className="text-xs text-[#BD2333]">{loadError}</p>
+        <p className="text-xs text-[#D23F3D]">{loadError}</p>
       ) : sortedComments.length === 0 ? (
         <p className="text-sm text-[#757575] py-3">
           Chưa có ý kiến nào. Hãy chia sẻ ký ức của bạn về nơi này.

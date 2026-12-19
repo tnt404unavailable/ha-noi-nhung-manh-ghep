@@ -1,14 +1,23 @@
 export const PLACE_CATEGORIES = [
   'Tất cả',
-  'Ăn gì',
-  'Đi đâu',
-  'Chơi gì',
-  'Trốn phố',
-  'Góc Hà Nội',
+  'Đi đâu ăn gì',
+  'Đi đâu chơi gì',
+];
+
+export const CONTRIBUTE_CATEGORIES = [
+  'Đi đâu ăn gì?',
+  'Đi đâu chơi gì?',
+  'Tâm sự Hà Nội',
 ];
 
 export const CATEGORY_META = {
-  'Ăn gì': { color: '#BD2333' },
+  'Đi đâu ăn gì': { color: '#D23F3D' },
+  'Đi đâu ăn gì?': { color: '#D23F3D' },
+  'Đi đâu chơi gì': { color: '#1D1D1B' },
+  'Đi đâu chơi gì?': { color: '#1D1D1B' },
+  'Tâm sự Hà Nội': { color: '#004b3F' },
+  // Legacy fallback keys for existing Google Sheet rows
+  'Ăn gì': { color: '#D23F3D' },
   'Đi đâu': { color: '#1D1D1B' },
   'Chơi gì': { color: '#4B5563' },
   'Trốn phố': { color: '#374151' },
@@ -20,7 +29,7 @@ export const places = [
     id: 'pho-bat-dan',
     slug: 'pho-gia-truyen-bat-dan',
     name: 'Phở Gia Truyền Bát Đàn',
-    category: 'Ăn gì',
+    category: 'Đi đâu ăn gì',
     district: 'Hoàn Kiếm',
     address: '49 Bát Đàn, Cửa Đông, Hoàn Kiếm, Hà Nội',
     spaceOrPrice: '50.000đ – 70.000đ',
@@ -39,7 +48,7 @@ export const places = [
     id: 'ca-phe-giang',
     slug: 'ca-phe-giang-nguyen-huu-huan',
     name: 'Cà phê Giảng (Ngõ Nguyễn Hữu Huân)',
-    category: 'Ăn gì',
+    category: 'Đi đâu ăn gì',
     district: 'Hoàn Kiếm',
     address: '39 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội',
     spaceOrPrice: '35.000đ – 55.000đ',
@@ -58,7 +67,7 @@ export const places = [
     id: 'banh-duc-nong-le-ngoc-han',
     slug: 'banh-duc-nong-ngo-8-le-ngoc-han',
     name: 'Bánh đúc nóng Ngõ 8 Lê Ngọc Hân',
-    category: 'Ăn gì',
+    category: 'Đi đâu ăn gì',
     district: 'Hai Bà Trưng',
     address: 'Ngõ 8 Lê Ngọc Hân, Phạm Đình Hổ, Hai Bà Trưng, Hà Nội',
     spaceOrPrice: '25.000đ – 40.000đ',
@@ -77,7 +86,7 @@ export const places = [
     id: 'cau-long-bien',
     slug: 'cau-long-bien-va-bai-giua',
     name: 'Cầu Long Biên & Bãi giữa Sông Hồng',
-    category: 'Đi đâu',
+    category: 'Đi đâu chơi gì',
     district: 'Long Biên / Hoàn Kiếm',
     address: 'Cầu Long Biên, Phúc Xá, Ba Đình / Ngọc Lâm, Long Biên, Hà Nội',
     spaceOrPrice: 'Không gian mở | Miễn phí',
@@ -96,7 +105,7 @@ export const places = [
     id: 'pho-phan-dinh-phung',
     slug: 'pho-phan-dinh-phung',
     name: 'Phố Phan Đình Phùng',
-    category: 'Đi đâu',
+    category: 'Đi đâu chơi gì',
     district: 'Ba Đình',
     address: 'Đường Phan Đình Phùng, Quán Thánh, Ba Đình, Hà Nội',
     spaceOrPrice: 'Tuyến phố đi bộ | Miễn phí',
@@ -115,7 +124,7 @@ export const places = [
     id: 'pho-sach-19-12',
     slug: 'pho-sach-ha-noi-19-12',
     name: 'Phố Sách Hà Nội 19/12',
-    category: 'Chơi gì',
+    category: 'Đi đâu chơi gì',
     district: 'Hoàn Kiếm',
     address: 'Phố 19/12, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội',
     spaceOrPrice: 'Không gian đọc | Miễn phí',
@@ -134,7 +143,7 @@ export const places = [
     id: 'bao-tang-my-thuat',
     slug: 'bao-tang-my-thuat-viet-nam',
     name: 'Bảo tàng Mỹ thuật Việt Nam',
-    category: 'Chơi gì',
+    category: 'Đi đâu chơi gì',
     district: 'Ba Đình',
     address: '66 Nguyễn Thái Học, Điện Biên, Ba Đình, Hà Nội',
     spaceOrPrice: 'Triển lãm | 40.000đ',
@@ -153,7 +162,7 @@ export const places = [
     id: 'dao-ngoc-ngu-xa',
     slug: 'dao-ngoc-ngu-xa-ho-truc-bach',
     name: 'Bán đảo Ngũ Xã & Hồ Trúc Bạch',
-    category: 'Trốn phố',
+    category: 'Đi đâu chơi gì',
     district: 'Ba Đình',
     address: 'Phố Ngũ Xã, Trúc Bạch, Ba Đình, Hà Nội',
     spaceOrPrice: 'Không gian ven hồ | Yên tĩnh',
@@ -172,7 +181,7 @@ export const places = [
     id: 'khu-tap-the-kim-lien',
     slug: 'khu-tap-the-kim-lien',
     name: 'Khu tập thể Kim Liên',
-    category: 'Trốn phố',
+    category: 'Đi đâu chơi gì',
     district: 'Đống Đa',
     address: 'Phố Lương Định Của – Hoàng Tích Trí, Kim Liên, Đống Đa, Hà Nội',
     spaceOrPrice: 'Khu dân cư cũ | Chậm rãi',
@@ -182,7 +191,7 @@ export const places = [
     bestTime: '14:30 – 17:00',
     image: '/images/stock/hanoi-old-quarter.jpg',
     shortStory:
-      'Giữa những khoảng sân chung rợp bóng xà cừ, cầu thang lộ thiên dẫn lên từng căn hộ nhỏ có giàn hoa giấy và dây phơi quần áo. Mọi thứ gợi nhớ một Hà Nội chậm rãi và gắn kết hàng xóm.',
+      'Giữa những khoảng sân rợp bóng xà cừ, cầu thang lộ thiên dẫn lên các căn hộ nhỏ với giàn hoa giấy và những dây phơi quần áo đung đưa trong gió. Nắng len qua kẽ lá, phủ xuống sân một vẻ bình yên rất Hà Nội xưa.',
     fullNote:
       'Đi bộ qua các dãy nhà B4, B7, bạn dễ bắt gặp quán nước chè đầu hồi, tiệm sửa đồng hồ cũ và tiếng trẻ con chơi cầu lông mỗi buổi tan học.',
     featured: false,
@@ -191,7 +200,7 @@ export const places = [
     id: 'o-quan-chuong',
     slug: 'o-quan-chuong-pho-hang-chieu',
     name: 'Ô Quan Chưởng & Phố Hàng Chiếu',
-    category: 'Góc Hà Nội',
+    category: 'Đi đâu chơi gì',
     district: 'Hoàn Kiếm',
     address: 'Ngã tư Hàng Chiếu – Thanh Hà, Đồng Xuân, Hoàn Kiếm, Hà Nội',
     spaceOrPrice: 'Di tích phố cổ | Miễn phí',
@@ -210,7 +219,7 @@ export const places = [
     id: 'ho-hoan-kiem-sang-som',
     slug: 'ho-hoan-kiem-nhung-ngay-cuoi-nam',
     name: 'Hồ Hoàn Kiếm – Vườn hoa Lý Thái Tổ',
-    category: 'Góc Hà Nội',
+    category: 'Đi đâu chơi gì',
     district: 'Hoàn Kiếm',
     address: 'Đinh Tiên Hoàng, Tràng Tiền, Hoàn Kiếm, Hà Nội',
     spaceOrPrice: 'Không gian công cộng | Sáng sớm',
@@ -220,9 +229,35 @@ export const places = [
     bestTime: '05:45 – 07:15 sáng',
     image: '/images/stock/lantern-street.jpg',
     shortStory:
-      'Trước khi thành phố bật đèn hiệu giao thông, mặt hồ chỉ có tiếng bước chân chạy bộ, tiếng quạt thái cực quyền và mùi hoa sữa cuối mùa thoảng qua.',
+      'Trước khi phố phường bắt đầu đông đúc, mặt hồ đã rộn ràng tiếng bước chân người chạy bộ, tiếng quạt thái cực quyền và thoảng mùi hương những bồn hoa quanh hồ.',
     fullNote:
-      'Là nơi quen thuộc nhất trên bản đồ du lịch, nhưng Hồ Gươm lúc sáu giờ sáng mùa đông lại thuộc về người dân địa phương – giản dị, chậm rãi và gần gũi.',
+      'Hồ Gươm vốn là điểm đến quen thuộc của du khách, nhưng vào sáu giờ sáng mùa đông, nơi đây lại mang một dáng vẻ rất khác: bình dị, yên ả và gần gũi với nhịp sống thường ngày của người Hà Nội.',
     featured: false,
   },
 ];
+
+const EAT_CATEGORIES = new Set(['Đi đâu ăn gì', 'Đi đâu ăn gì?', 'Ăn gì']);
+const PLAY_CATEGORIES = new Set([
+  'Đi đâu chơi gì',
+  'Đi đâu chơi gì?',
+  'Tâm sự Hà Nội',
+  'Đi đâu',
+  'Chơi gì',
+  'Trốn phố',
+  'Góc Hà Nội',
+]);
+
+export function normalizeFilterCategory(cat = '') {
+  if (cat === 'Tất cả') return 'Tất cả';
+  if (EAT_CATEGORIES.has(cat)) return 'Đi đâu ăn gì';
+  if (PLAY_CATEGORIES.has(cat)) return 'Đi đâu chơi gì';
+  return null;
+}
+
+export function matchesCategoryFilter(itemCategory, filterCategory) {
+  if (!filterCategory || filterCategory === 'Tất cả') return true;
+  if (itemCategory === filterCategory) return true;
+  if (filterCategory === 'Đi đâu ăn gì') return EAT_CATEGORIES.has(itemCategory);
+  if (filterCategory === 'Đi đâu chơi gì') return PLAY_CATEGORIES.has(itemCategory);
+  return false;
+}

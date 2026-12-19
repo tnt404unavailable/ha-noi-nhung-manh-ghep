@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, FileText, Globe, Loader2, MapPin, Upload } from 'lucide-react';
 import HanoiMap from '../components/HanoiMap';
 import ArticleView from '../components/ArticleView';
-import { PLACE_CATEGORIES } from '../data/places';
+import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { submitContributionToSheet } from '../services/sheets';
 
@@ -22,7 +22,7 @@ const EDITORIAL_STEPS = [
   {
     step: 'Bước 03',
     title: 'Xuất bản lên bản đồ & chuyên mục',
-    desc: 'Mảnh ghép được đưa vào kho dữ liệu biên tập (src/data/), gắn ghim lên Bản đồ số và hiển thị tại mục Hà Nội trong mắt tôi.',
+    desc: 'Mảnh ghép được đưa vào kho dữ liệu biên tập (src/data/), gắn ghim lên Bản đồ số và hiển thị tại mục Hà Nội trong tôi.',
     icon: Globe,
   },
 ];
@@ -31,7 +31,7 @@ export default function ContributePage() {
   const [form, setForm] = useState({
     placeName: '',
     address: '',
-    category: 'Góc Hà Nội',
+    category: 'Tâm sự Hà Nội',
     story: '',
     mediaUrl: '',
     authorName: '',
@@ -133,9 +133,9 @@ export default function ContributePage() {
   return (
     <div className="bg-white text-[#1D1D1B]">
       {/* Header */}
-      <section className="border-b border-[#E6E6E3] bg-[#F7F7F5]">
+      <section className="border-b border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
             Cộng đồng cùng kể chuyện
           </p>
           <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold mt-2">
@@ -150,13 +150,13 @@ export default function ContributePage() {
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Form Column */}
-        <div className="lg:col-span-7 rounded border border-[#E6E6E3] bg-white p-6 sm:p-8">
+        <div className="lg:col-span-7 rounded border border-[#004b3F] bg-white p-6 sm:p-8">
           {submittedItem ? (
             <div className="space-y-5">
-              <div className="flex items-start gap-3 p-4 rounded bg-[#F7F7F5] border border-[#E6E6E3]">
+              <div className="flex items-start gap-3 p-4 rounded bg-[#F7F7F5] border border-[#004b3F]">
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#1D1D1B]" strokeWidth={1.5} />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
                     Mã tiếp nhận: {submittedItem.receiptId} | Trạng thái: Chờ duyệt
                   </p>
                   <h2 className="text-xl font-semibold mt-1">
@@ -171,8 +171,8 @@ export default function ContributePage() {
                 </div>
               </div>
 
-              <div className="rounded border border-[#E6E6E3] bg-[#F7F7F5] p-5 space-y-2">
-                <span className="text-[11px] font-semibold text-[#BD2333] uppercase tracking-wider">
+              <div className="rounded border border-[#004b3F] bg-[#F7F7F5] p-5 space-y-2">
+                <span className="text-[11px] font-semibold text-[#D23F3D] uppercase tracking-wider">
                   Bản xem trước | {submittedItem.category}
                 </span>
                 <h3 className="font-serif-editorial text-xl font-semibold">
@@ -192,7 +192,7 @@ export default function ContributePage() {
                   <img
                     src={submittedItem.mediaPreview}
                     alt={submittedItem.placeName}
-                    className="w-full h-48 object-cover rounded mt-3 border border-[#E6E6E3] saturate-[0.94]"
+                    className="w-full h-48 object-cover rounded mt-3 border border-[#004b3F] saturate-[0.94]"
                   />
                 )}
               </div>
@@ -206,7 +206,7 @@ export default function ContributePage() {
                   setForm({
                     placeName: '',
                     address: '',
-                    category: 'Góc Hà Nội',
+                    category: 'Tâm sự Hà Nội',
                     story: '',
                     mediaUrl: '',
                     authorName: '',
@@ -214,7 +214,7 @@ export default function ContributePage() {
                     coords: null,
                   });
                 }}
-                className="px-5 py-2.5 rounded bg-[#BD2333] hover:bg-[#9E1C2A] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                className="px-5 py-2.5 rounded bg-[#D23F3D] hover:bg-[#B53230] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Gửi thêm một mảnh ghép khác
               </button>
@@ -246,8 +246,8 @@ export default function ContributePage() {
                     onClick={() => setViewMode('preview')}
                     className={`px-3 py-1.5 rounded-[2px] text-xs font-semibold border cursor-pointer transition-colors ${
                       viewMode === 'preview'
-                        ? 'bg-[#BD2333] text-white border-[#BD2333]'
-                        : 'bg-white text-[#757575] border-[#E5E5E5] hover:border-[#BD2333]'
+                        ? 'bg-[#D23F3D] text-white border-[#D23F3D]'
+                        : 'bg-white text-[#757575] border-[#E5E5E5] hover:border-[#D23F3D]'
                     }`}
                   >
                     Xem trước bài báo
@@ -277,14 +277,14 @@ export default function ContributePage() {
             <form onSubmit={handleSubmit} className="space-y-5">
 
               {error && (
-                <div className="p-3.5 rounded bg-[#F7F7F5] border border-[#BD2333] text-xs sm:text-sm text-[#BD2333]">
+                <div className="p-3.5 rounded bg-[#F7F7F5] border border-[#D23F3D] text-xs sm:text-sm text-[#D23F3D]">
                   {error}
                 </div>
               )}
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" htmlFor="placeName">
-                  Tên địa điểm <span className="text-[#BD2333]">*</span>
+                  Tên địa điểm <span className="text-[#D23F3D]">*</span>
                 </label>
                 <input
                   id="placeName"
@@ -292,13 +292,13 @@ export default function ContributePage() {
                   value={form.placeName}
                   onChange={(e) => setForm({ ...form, placeName: e.target.value })}
                   placeholder="Ví dụ: Quán trà đá đầu ngõ 12 Phan Đình Phùng"
-                  className="w-full px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" htmlFor="address">
-                  Khu vực / Địa chỉ <span className="text-[#BD2333]">*</span>
+                  Khu vực / Địa chỉ <span className="text-[#D23F3D]">*</span>
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -307,7 +307,7 @@ export default function ContributePage() {
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
                     placeholder="Số nhà, ngõ, phố, quận..."
-                    className="flex-1 px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                    className="flex-1 px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                   />
                   <button
                     type="button"
@@ -324,10 +324,10 @@ export default function ContributePage() {
                   </button>
                 </div>
 
-                {geoError && <p className="mt-1.5 text-xs text-[#BD2333]">{geoError}</p>}
+                {geoError && <p className="mt-1.5 text-xs text-[#D23F3D]">{geoError}</p>}
 
                 {geoPin && (
-                  <div className="mt-3 space-y-2 rounded border border-[#E6E6E3] bg-[#F7F7F5] p-3">
+                  <div className="mt-3 space-y-2 rounded border border-[#004b3F] bg-[#F7F7F5] p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-[#1D1D1B]">
                         Đã xác nhận vị trí: {geoPin.lat.toFixed(5)}, {geoPin.lon.toFixed(5)}
@@ -360,9 +360,9 @@ export default function ContributePage() {
                   id="category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                 >
-                  {PLACE_CATEGORIES.filter((c) => c !== 'Tất cả').map((c) => (
+                  {CONTRIBUTE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -372,7 +372,7 @@ export default function ContributePage() {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" htmlFor="story">
-                  Câu chuyện cá nhân / Lý do yêu thích <span className="text-[#BD2333]">*</span>
+                  Câu chuyện cá nhân / Lý do yêu thích <span className="text-[#D23F3D]">*</span>
                 </label>
                 <textarea
                   id="story"
@@ -380,7 +380,7 @@ export default function ContributePage() {
                   value={form.story}
                   onChange={(e) => setForm({ ...form, story: e.target.value })}
                   placeholder="Hãy kể lại một kỷ niệm, khoảnh khắc hoặc lý do khiến nơi này đặc biệt với bạn..."
-                  className="w-full px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                 />
               </div>
 
@@ -389,7 +389,7 @@ export default function ContributePage() {
                   Link ảnh hoặc video (tùy chọn)
                 </label>
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-xs font-semibold text-[#1D1D1B] cursor-pointer hover:border-[#1D1D1B]">
+                  <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-xs font-semibold text-[#1D1D1B] cursor-pointer hover:border-[#1D1D1B]">
                     <Upload className="w-4 h-4" strokeWidth={1.5} /> Chọn tệp ảnh
                     <input
                       type="file"
@@ -403,29 +403,29 @@ export default function ContributePage() {
                     value={form.mediaUrl}
                     onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })}
                     placeholder="Hoặc dán liên kết Google Drive / ảnh..."
-                    className="flex-1 px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                    className="flex-1 px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                   />
                 </div>
                 {mediaPreview && (
                   <img
                     src={mediaPreview}
                     alt="Xem trước ảnh đóng góp"
-                    className="mt-3 w-full h-44 object-cover rounded border border-[#E6E6E3] saturate-[0.94]"
+                    className="mt-3 w-full h-44 object-cover rounded border border-[#004b3F] saturate-[0.94]"
                   />
                 )}
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" htmlFor="authorName">
-                  Tên hoặc bút danh người đóng góp <span className="text-[#BD2333]">*</span>
+                  Tên hoặc bút danh người đóng góp <span className="text-[#D23F3D]">*</span>
                 </label>
                 <input
                   id="authorName"
                   type="text"
                   value={form.authorName}
                   onChange={(e) => setForm({ ...form, authorName: e.target.value })}
-                  placeholder="Ví dụ: Lan Anh (Sinh viên năm 2)"
-                  className="w-full px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
+                  placeholder="Ví dụ: Ngọc Mai (Sinh viên năm 2)"
+                  className="w-full px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] text-sm focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                 />
               </div>
 
@@ -434,7 +434,7 @@ export default function ContributePage() {
                   type="checkbox"
                   checked={form.agreed}
                   onChange={(e) => setForm({ ...form, agreed: e.target.checked })}
-                  className="mt-1 accent-[#BD2333]"
+                  className="mt-1 accent-[#D23F3D]"
                 />
                 <span>
                   Tôi xác nhận câu chuyện và hình ảnh là do tôi thực hiện/sở hữu hợp pháp, đồng ý
@@ -446,7 +446,7 @@ export default function ContributePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-7 py-3 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-7 py-3 rounded bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 {submitting ? 'Đang gửi...' : 'Gửi mảnh ghép'}
@@ -459,9 +459,9 @@ export default function ContributePage() {
 
         {/* 3-Step Manual Editorial Process */}
         <aside className="lg:col-span-5 space-y-5">
-          <div className="rounded border border-[#E6E6E3] bg-[#F7F7F5] p-6 sm:p-7 space-y-5">
+          <div className="rounded border border-[#004b3F] bg-[#F7F7F5] p-6 sm:p-7 space-y-5">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
                 Minh bạch quy trình thử nghiệm (MVP)
               </p>
               <h2 className="font-serif-editorial text-2xl font-semibold mt-1">
@@ -479,13 +479,13 @@ export default function ContributePage() {
                 return (
                   <div
                     key={item.step}
-                    className="p-4 rounded bg-white border border-[#E6E6E3] flex gap-3.5"
+                    className="p-4 rounded bg-white border border-[#004b3F] flex gap-3.5"
                   >
-                    <div className="w-8 h-8 rounded bg-[#F7F7F5] border border-[#E6E6E3] text-[#1D1D1B] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded bg-[#F7F7F5] border border-[#004b3F] text-[#1D1D1B] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" strokeWidth={1.5} />
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
                         {item.step}
                       </span>
                       <h3 className="font-serif-editorial font-semibold text-base">{item.title}</h3>
@@ -496,12 +496,12 @@ export default function ContributePage() {
               })}
             </div>
 
-            <div className="p-4 rounded border border-[#E6E6E3] bg-white text-xs text-[#666660] leading-relaxed">
+            <div className="p-4 rounded border border-[#004b3F] bg-white text-xs text-[#666660] leading-relaxed">
               <strong className="text-[#1D1D1B]">Ghi chú kỹ thuật MVP:</strong> Ở quy mô nhóm sinh
               viên/tòa soạn thử nghiệm, biểu mẫu này có thể nối trực tiếp với{' '}
               <strong className="text-[#1D1D1B]">Google Forms / Google Sheets</strong> để tiếp nhận
               bài viết miễn phí trước khi biên tập viên cập nhật vào{' '}
-              <code className="text-[#BD2333]">src/data/</code>.
+              <code className="text-[#D23F3D]">src/data/</code>.
             </div>
           </div>
         </aside>

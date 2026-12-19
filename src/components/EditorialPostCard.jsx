@@ -16,7 +16,7 @@ export default function EditorialPostCard({ post, isPreview = false }) {
 
   const content = (
     <div className="group block">
-      <div className="aspect-[16/10] overflow-hidden rounded bg-[#F7F7F5] mb-3.5 border border-[#E6E6E3]">
+      <div className="aspect-[16/10] overflow-hidden rounded bg-[#F7F7F5] mb-3.5 border border-[#004b3F]">
         <img
           src={imgSrc}
           alt={title}
@@ -31,7 +31,7 @@ export default function EditorialPostCard({ post, isPreview = false }) {
         />
       </div>
       <p className="text-[11px] uppercase tracking-wider text-[#666660]">
-        <span className="text-[#BD2333] font-semibold">{post.category || 'Góc Hà Nội'}</span> |{' '}
+        <span className="text-[#D23F3D] font-semibold">{post.category || 'Góc Hà Nội'}</span> |{' '}
         {post.placeName || 'Hà Nội'}
       </p>
       <h3 className="text-lg font-semibold mt-1.5 leading-snug text-[#1D1D1B] group-hover:underline decoration-1 underline-offset-4">

@@ -9,7 +9,7 @@ export function publishedPostToPlace(post) {
     slug: post.id,
     name: post.placeName || post.headline,
     headline: post.headline || post.placeName,
-    category: post.category || 'Góc Hà Nội',
+    category: post.category || 'Tâm sự Hà Nội',
     district: post.address || 'Hà Nội',
     address: post.address || 'Hà Nội',
     spaceOrPrice: post.author ? `Cộng đồng | ${post.author}` : 'Đóng góp cộng đồng',

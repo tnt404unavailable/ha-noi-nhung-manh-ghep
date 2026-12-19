@@ -21,9 +21,9 @@ function escapeHtml(text = '') {
 
 function createEditorialPinIcon(color, isActive = false) {
   const size = isActive ? 18 : 13;
-  const bg = isActive ? '#BD2333' : color;
+  const bg = isActive ? '#D23F3D' : color;
   const ring = isActive
-    ? 'box-shadow:0 0 0 4px rgba(189,35,51,0.25),0 1px 4px rgba(0,0,0,0.25);'
+    ? 'box-shadow:0 0 0 4px rgba(210,63,61,0.25),0 1px 4px rgba(0,0,0,0.25);'
     : 'box-shadow:0 1px 3px rgba(0,0,0,0.25);';
   return L.divIcon({
     className: 'hanoi-div-pin',
@@ -37,7 +37,7 @@ function createEditorialPinIcon(color, isActive = false) {
 function createSearchPinIcon() {
   return L.divIcon({
     className: 'hanoi-search-pin',
-    html: `<div style="width:20px;height:20px;border-radius:9999px;background:#BD2333;border:2.5px solid #FFFFFF;box-shadow:0 0 0 4px rgba(189,35,51,0.25),0 2px 6px rgba(0,0,0,0.25);"></div>`,
+    html: `<div style="width:20px;height:20px;border-radius:9999px;background:#D23F3D;border:2.5px solid #FFFFFF;box-shadow:0 0 0 4px rgba(210,63,61,0.25),0 2px 6px rgba(0,0,0,0.25);"></div>`,
     iconSize: [20, 20],
     iconAnchor: [10, 10],
     popupAnchor: [0, -14],
@@ -48,7 +48,7 @@ function createNumberedPinIcon(num) {
   const label = String(num).padStart(2, '0');
   return L.divIcon({
     className: 'hanoi-route-pin',
-    html: `<div style="width:24px;height:24px;border-radius:9999px;background:#BD2333;color:#FFFFFF;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:10px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">${escapeHtml(label)}</div>`,
+    html: `<div style="width:24px;height:24px;border-radius:9999px;background:#D23F3D;color:#FFFFFF;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:10px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">${escapeHtml(label)}</div>`,
     iconSize: [24, 24],
     iconAnchor: [12, 12],
     popupAnchor: [0, -14],
@@ -193,10 +193,10 @@ function HanoiMapInner({
         <div>
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(place.name)}" width="260" height="110" style="width:100%;height:110px;object-fit:cover;display:block;filter:saturate(0.94);" />
           <div style="padding:12px;">
-            <div style="font-size:11px;font-weight:600;color:#BD2333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
+            <div style="font-size:11px;font-weight:600;color:#D23F3D;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
               ${escapeHtml(place.category)} | ${escapeHtml(place.district || 'Hà Nội')}
             </div>
-            <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
+            <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
               ${escapeHtml(place.name)}
             </div>
             <p style="font-size:12px;color:#666660;line-height:1.5;margin:0 0 10px 0;">
@@ -210,7 +210,7 @@ function HanoiMapInner({
                     </button>`
                   : ''
               }
-              <a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;width:100%;padding:6px 10px;background:#F7F7F5;color:#1D1D1B;border:1px solid #E6E6E3;border-radius:4px;font-size:11px;font-weight:500;text-decoration:none;">
+              <a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;width:100%;padding:6px 10px;background:#F7F7F5;color:#1D1D1B;border:1px solid #004b3F;border-radius:4px;font-size:11px;font-weight:500;text-decoration:none;">
                 Chỉ đường Google Maps
               </a>
             </div>
@@ -291,10 +291,10 @@ function HanoiMapInner({
 
     const popupHtml = `
       <div style="padding:12px;">
-        <div style="font-size:10px;font-weight:600;color:#BD2333;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
+        <div style="font-size:10px;font-weight:600;color:#D23F3D;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
           Vị trí vừa tìm
         </div>
-        <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:4px;">
+        <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:4px;">
           ${escapeHtml(searchPin.name || 'Địa chỉ đã chọn')}
         </div>
         <div style="font-size:12px;color:#666660;line-height:1.45;">
@@ -340,7 +340,7 @@ function HanoiMapInner({
 
     if (coords.length >= 2) {
       L.polyline(coords, {
-        color: '#BD2333',
+        color: '#D23F3D',
         weight: 2,
         dashArray: '6, 6',
         opacity: 0.85,
@@ -353,10 +353,10 @@ function HanoiMapInner({
       });
       marker.bindPopup(
         `<div style="padding:10px 12px;">
-          <div style="font-size:10px;font-weight:700;color:#BD2333;text-transform:uppercase;letter-spacing:0.05em;">
+          <div style="font-size:10px;font-weight:700;color:#D23F3D;text-transform:uppercase;letter-spacing:0.05em;">
             Chặng ${String(stop.orderNum).padStart(2, '0')} ${stop.time ? `| ${escapeHtml(stop.time)}` : ''}
           </div>
-          <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;font-weight:700;color:#1D1D1B;margin-top:2px;">
+          <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:14px;font-weight:700;color:#1D1D1B;margin-top:2px;">
             ${escapeHtml(stop.placeName)}
           </div>
           ${
@@ -382,11 +382,11 @@ function HanoiMapInner({
       {shouldMount ? (
         <div
           ref={containerRef}
-          className="hanoi-editorial-map w-full h-full rounded border border-[#E6E6E3] bg-[#F7F7F5] z-0"
+          className="hanoi-editorial-map w-full h-full rounded border border-[#004b3F] bg-[#F7F7F5] z-0"
           aria-label="Bản đồ số Hà Nội"
         />
       ) : (
-        <div className="w-full h-full rounded border border-[#E6E6E3] bg-[#F7F7F5] flex items-center justify-center text-xs text-[#666660]">
+        <div className="w-full h-full rounded border border-[#004b3F] bg-[#F7F7F5] flex items-center justify-center text-xs text-[#666660]">
           Đang chuẩn bị bản đồ Hà Nội...
         </div>
       )}

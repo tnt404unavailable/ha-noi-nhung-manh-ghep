@@ -11,7 +11,7 @@ const EXPLORE_SUBMENU = PLACE_CATEGORIES.filter((c) => c !== 'Tất cả').map((
 }));
 
 export default function Layout({ children }) {
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   const isHome = pathname === '/';
   const [navTheme, setNavTheme] = useState(isHome ? 'transparent' : 'light');
   const navThemeRef = useRef(isHome ? 'transparent' : 'light');
@@ -76,20 +76,18 @@ export default function Layout({ children }) {
       ? 'bg-transparent border-transparent text-white'
       : navTheme === 'dark'
         ? 'bg-[#141414] border-white/10 text-white'
-        : 'bg-white border-[#E6E6E3] text-[#1A1A1A]';
+        : 'bg-white border-[#004b3F] text-[#1A1A1A]';
 
   const navLinkClass = (isActive) => {
     if (isLightHeader) {
-      return isActive ? 'text-[#BD2333]' : 'text-[#1A1A1A] hover:text-[#BD2333]';
+      return isActive ? 'text-[#D23F3D]' : 'text-[#1A1A1A] hover:text-[#D23F3D]';
     }
     return isActive ? 'text-white' : 'text-white/90 hover:text-white';
   };
 
   const activeNav = (() => {
-    if (pathname === '/kham-pha' && hash === '#hanh-trinh') return 'journeys';
     if (pathname.startsWith('/kham-pha')) return 'explore';
     if (pathname.startsWith('/cau-chuyen')) return 'stories';
-    if (pathname.startsWith('/ban-do')) return 'map';
     return null;
   })();
 
@@ -132,14 +130,14 @@ export default function Layout({ children }) {
           {/* Left: Clean Editorial Text Logo */}
           <Link
             to="/"
-            className={`font-accent-script text-xl sm:text-2xl shrink-0 active:scale-[0.98] transition-[color,transform] duration-[250ms] ease-out ${
+            className={`font-serif-editorial font-bold text-xl sm:text-2xl tracking-tight shrink-0 active:scale-[0.98] transition-[color,transform] duration-[250ms] ease-out ${
               isLightHeader ? 'text-[#1A1A1A]' : 'text-white'
             }`}
           >
             Hanoi Pins
           </Link>
 
-          {/* Center: 4 Navigation Items with sliding #BD2333 underline */}
+          {/* Center: 2 Navigation Items with sliding #D23F3D underline */}
           <nav className="hidden md:flex items-center gap-7 h-full" aria-label="Điều hướng chính">
             {/* Khám phá Dropdown */}
             <div ref={dropdownRef} className="relative h-full flex items-center">
@@ -161,7 +159,7 @@ export default function Layout({ children }) {
                 {activeNav === 'explore' && (
                   <motion.span
                     layoutId="menu-underline"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D23F3D]"
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   />
                 )}
@@ -175,24 +173,14 @@ export default function Layout({ children }) {
                     animate="visible"
                     exit="exit"
                     style={{ transformOrigin: 'top left' }}
-                    className="absolute left-0 top-full mt-px w-48 bg-white text-[#1D1D1B] border border-[#E6E6E3] py-1.5 z-50 overflow-hidden shadow-sm"
+                    className="absolute left-0 top-full mt-px w-48 bg-white text-[#1D1D1B] border border-[#004b3F] py-1.5 z-50 overflow-hidden shadow-sm"
                   >
-                    <motion.div variants={dropdownItemVariants}>
-                      <Link
-                        to="/kham-pha"
-                        onClick={() => setExploreOpen(false)}
-                        className="block px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#666660] hover:text-[#BD2333] hover:bg-[#F7F7F5]"
-                      >
-                        Tất cả địa điểm
-                      </Link>
-                    </motion.div>
-                    <div className="my-1 border-t border-[#E6E6E3]" />
                     {EXPLORE_SUBMENU.map((sub) => (
                       <motion.div key={sub.to} variants={dropdownItemVariants}>
                         <Link
                           to={sub.to}
                           onClick={() => setExploreOpen(false)}
-                          className="block px-4 py-2 text-sm text-[#1D1D1B] hover:text-[#BD2333] hover:bg-[#F7F7F5] transition-colors"
+                          className="block px-4 py-2 text-sm text-[#1D1D1B] hover:text-[#D23F3D] hover:bg-[#F7F7F5] transition-colors"
                         >
                           {sub.label}
                         </Link>
@@ -213,43 +201,12 @@ export default function Layout({ children }) {
               {activeNav === 'stories' && (
                 <motion.span
                   layoutId="menu-underline"
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D23F3D]"
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 />
               )}
             </Link>
 
-            <Link
-              to="/kham-pha#hanh-trinh"
-              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
-                activeNav === 'journeys'
-              )}`}
-            >
-              Hành trình
-              {activeNav === 'journeys' && (
-                <motion.span
-                  layoutId="menu-underline"
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                />
-              )}
-            </Link>
-
-            <Link
-              to="/ban-do"
-              className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
-                activeNav === 'map'
-              )}`}
-            >
-              Bản đồ
-              {activeNav === 'map' && (
-                <motion.span
-                  layoutId="menu-underline"
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                />
-              )}
-            </Link>
           </nav>
 
           {/* Right: Refined Crimson Button + Mobile Menu Trigger */}
@@ -258,11 +215,11 @@ export default function Layout({ children }) {
               to="/dong-gop"
               className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded border active:scale-[0.98] text-xs font-semibold uppercase tracking-wider transition-colors duration-[250ms] ${
                 isLightHeader
-                  ? 'border-[#BD2333] text-[#BD2333] hover:bg-[#BD2333] hover:text-white'
-                  : 'border-white/75 text-white hover:bg-[#BD2333] hover:border-[#BD2333]'
+                  ? 'border-[#D23F3D] text-[#D23F3D] hover:bg-[#D23F3D] hover:text-white'
+                  : 'border-white/75 text-white hover:bg-[#D23F3D] hover:border-[#D23F3D]'
               }`}
             >
-              Gửi mảnh ghép
+              Gửi gắm câu chuyện
             </Link>
 
             <button
@@ -270,7 +227,7 @@ export default function Layout({ children }) {
               onClick={() => setMobileOpen(true)}
               className={`md:hidden p-2 rounded border transition-colors duration-[250ms] ${
                 isLightHeader
-                  ? 'border-[#E6E6E3] text-[#1A1A1A] hover:bg-[#F7F7F5]'
+                  ? 'border-[#004b3F] text-[#1A1A1A] hover:bg-[#F7F7F5]'
                   : 'border-white/30 text-white hover:bg-white/10'
               }`}
               aria-label="Mở menu"
@@ -299,17 +256,17 @@ export default function Layout({ children }) {
               animate="visible"
               exit="exit"
               aria-label="Điều hướng di động"
-              className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-l border-[#E6E6E3] p-6 flex flex-col justify-between overflow-y-auto"
+              className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-l border-[#004b3F] p-6 flex flex-col justify-between overflow-y-auto"
             >
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#E6E6E3]">
-                  <span className="font-accent-script text-lg text-[#1D1D1B]">
+                <div className="flex items-center justify-between pb-4 border-b border-[#004b3F]">
+                  <span className="font-serif-editorial font-bold text-lg tracking-tight text-[#1D1D1B]">
                     Hanoi Pins
                   </span>
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}
-                    className="p-1.5 rounded border border-[#E6E6E3] text-[#1D1D1B]"
+                    className="p-1.5 rounded border border-[#004b3F] text-[#1D1D1B]"
                     aria-label="Đóng menu"
                   >
                     <X className="w-4 h-4" strokeWidth={1.5} />
@@ -322,19 +279,12 @@ export default function Layout({ children }) {
                       Khám phá
                     </p>
                     <div className="space-y-1">
-                      <Link
-                        to="/kham-pha"
-                        onClick={() => setMobileOpen(false)}
-                        className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#BD2333]"
-                      >
-                        Tất cả địa điểm
-                      </Link>
                       {EXPLORE_SUBMENU.map((sub) => (
                         <Link
                           key={sub.to}
                           to={sub.to}
                           onClick={() => setMobileOpen(false)}
-                          className="block py-1.5 pl-3 text-sm text-[#666660] hover:text-[#BD2333]"
+                          className="block py-1.5 pl-3 text-sm text-[#666660] hover:text-[#D23F3D]"
                         >
                           {sub.label}
                         </Link>
@@ -342,39 +292,26 @@ export default function Layout({ children }) {
                     </div>
                   </div>
 
-                  <div className="border-t border-[#E6E6E3] pt-4 space-y-2">
+                  <div className="border-t border-[#004b3F] pt-4 space-y-2">
                     <Link
                       to="/cau-chuyen"
                       onClick={() => setMobileOpen(false)}
-                      className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#BD2333]"
+                      className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#D23F3D]"
                     >
                       Câu chuyện
                     </Link>
-                    <Link
-                      to="/kham-pha#hanh-trinh"
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#BD2333]"
-                    >
-                      Hành trình
-                    </Link>
-                    <Link
-                      to="/ban-do"
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#BD2333]"
-                    >
-                      Bản đồ
-                    </Link>
+
                   </div>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-[#E6E6E3]">
+              <div className="pt-6 border-t border-[#004b3F]">
                 <Link
                   to="/dong-gop"
                   onClick={() => setMobileOpen(false)}
-                  className="block text-center px-4 py-2.5 rounded bg-[#BD2333] text-white text-xs font-semibold uppercase tracking-wider"
+                  className="block text-center px-4 py-2.5 rounded bg-[#D23F3D] text-white text-xs font-semibold uppercase tracking-wider"
                 >
-                  Gửi mảnh ghép
+                  Gửi gắm câu chuyện
                 </Link>
               </div>
             </motion.nav>
@@ -385,17 +322,17 @@ export default function Layout({ children }) {
       <main className={`flex-1 ${isHome ? 'pt-0' : 'pt-16'}`}>{children}</main>
 
       {/* Minimalist Editorial Footer */}
-      <footer className="border-t border-[#E6E6E3] bg-[#F7F7F5]">
+      <footer className="border-t border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <p className="font-accent-script text-xl text-[#1D1D1B]">
               Hanoi Pins
             </p>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#BD2333] mt-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D23F3D] mt-2">
               Mỗi điểm ghim, một câu chuyện.
             </p>
             <p className="mt-2 text-sm text-[#666660] leading-relaxed">
-              Ấn phẩm báo chí – kể chuyện đa phương tiện và cẩm nang khám phá Hà Nội từ góc nhìn
+              Sản phẩm báo chí - kể chuyện đa phương tiện và cẩm nang khám phá Hà Nội từ góc nhìn
               đời thường.
             </p>
           </div>
@@ -405,23 +342,13 @@ export default function Layout({ children }) {
             </p>
             <ul className="mt-3 space-y-2 text-sm text-[#666660]">
               <li>
-                <Link to="/cau-chuyen" className="hover:text-[#BD2333] transition-colors">
+                <Link to="/cau-chuyen" className="hover:text-[#D23F3D] transition-colors">
                   Hà Nội qua từng nhịp thở
                 </Link>
               </li>
               <li>
-                <Link to="/kham-pha" className="hover:text-[#BD2333] transition-colors">
+                <Link to="/kham-pha" className="hover:text-[#D23F3D] transition-colors">
                   Đi đâu ở Hà Nội?
-                </Link>
-              </li>
-              <li>
-                <Link to="/kham-pha#hanh-trinh" className="hover:text-[#BD2333] transition-colors">
-                  Những hành trình nhỏ
-                </Link>
-              </li>
-              <li>
-                <Link to="/ban-do" className="hover:text-[#BD2333] transition-colors">
-                  Bản đồ số Hà Nội
                 </Link>
               </li>
             </ul>
@@ -432,14 +359,14 @@ export default function Layout({ children }) {
             </p>
             <p className="mt-3 text-sm text-[#666660] leading-relaxed">
               Dữ liệu biên tập được lưu tại{' '}
-              <code className="text-xs bg-white px-1.5 py-0.5 rounded border border-[#E6E6E3]">
+              <code className="text-xs bg-white px-1.5 py-0.5 rounded border border-[#004b3F]">
                 src/data/
               </code>
               . Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
             </p>
           </div>
         </div>
-        <div className="border-t border-[#E6E6E3] py-4 px-4 flex flex-wrap items-center justify-center gap-4 text-xs text-[#666660]">
+        <div className="border-t border-[#004b3F] py-4 px-4 flex flex-wrap items-center justify-center gap-4 text-xs text-[#666660]">
           <span>© 2026 Hanoi Pins.</span>
           <Link to="/admin" className="hover:text-[#1D1D1B] transition-colors">
             Quản trị

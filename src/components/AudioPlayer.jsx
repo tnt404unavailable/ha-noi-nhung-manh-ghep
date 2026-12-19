@@ -64,10 +64,10 @@ export default function AudioPlayer({ tracks = [] }) {
   if (!currentTrack) return null;
 
   return (
-    <div className="rounded border border-[#E6E6E3] bg-[#F7F7F5] p-5">
+    <div className="rounded border border-[#004b3F] bg-[#F7F7F5] p-5">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1D1D1B]">
-          <Volume2 className="w-4 h-4 text-[#BD2333]" strokeWidth={1.5} />
+          <Volume2 className="w-4 h-4 text-[#D23F3D]" strokeWidth={1.5} />
           <span>Âm thanh hiện trường</span>
         </div>
         <span className="text-[11px] text-[#666660]">Không tự động phát</span>
@@ -87,7 +87,7 @@ export default function AudioPlayer({ tracks = [] }) {
         <button
           type="button"
           onClick={togglePlay}
-          className="w-10 h-10 rounded-full border border-[#1D1D1B] bg-[#1D1D1B] hover:bg-[#BD2333] hover:border-[#BD2333] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full border border-[#1D1D1B] bg-[#1D1D1B] hover:bg-[#D23F3D] hover:border-[#D23F3D] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           aria-label={isPlaying ? 'Tạm dừng âm thanh' : 'Phát âm thanh'}
         >
           {isPlaying ? (
@@ -106,7 +106,7 @@ export default function AudioPlayer({ tracks = [] }) {
           <div className="mt-3 flex items-center gap-3">
             <div
               onClick={handleSeek}
-              className="flex-1 h-1.5 bg-[#E6E6E3] rounded-full overflow-hidden cursor-pointer"
+              className="flex-1 h-1.5 bg-[#004b3F] rounded-full overflow-hidden cursor-pointer"
               role="slider"
               aria-label="Thanh tiến trình âm thanh"
               aria-valuenow={Math.round(progress)}
@@ -114,7 +114,7 @@ export default function AudioPlayer({ tracks = [] }) {
               aria-valuemax={100}
             >
               <div
-                className="h-full bg-[#BD2333] transition-all duration-150"
+                className="h-full bg-[#D23F3D] transition-all duration-150"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -126,7 +126,7 @@ export default function AudioPlayer({ tracks = [] }) {
       </div>
 
       {tracks.length > 1 && (
-        <div className="mt-4 pt-3 border-t border-[#E6E6E3] flex flex-wrap gap-2">
+        <div className="mt-4 pt-3 border-t border-[#004b3F] flex flex-wrap gap-2">
           {tracks.map((track, idx) => (
             <button
               key={track.id}
@@ -135,7 +135,7 @@ export default function AudioPlayer({ tracks = [] }) {
               className={`text-xs px-3 py-1 rounded border transition-colors cursor-pointer ${
                 idx === currentIndex
                   ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                  : 'bg-white text-[#1D1D1B] border-[#E6E6E3] hover:border-[#1D1D1B]'
+                  : 'bg-white text-[#1D1D1B] border-[#004b3F] hover:border-[#1D1D1B]'
               }`}
             >
               {idx + 1}. {track.title}

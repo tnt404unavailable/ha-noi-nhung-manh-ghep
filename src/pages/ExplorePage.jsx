@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Clock, MapPin, MessageSquare, Navigation, Route, Search, X } from 'lucide-react';
-import { PLACE_CATEGORIES, places } from '../data/places';
+import { PLACE_CATEGORIES, matchesCategoryFilter, normalizeFilterCategory, places } from '../data/places';
 import { journeys } from '../data/journeys';
 import { usePublishedPosts, publishedPostToPlace } from '../hooks/usePublishedPosts';
 import { suggestItinerary } from '../services/cmsApi';
@@ -49,8 +49,9 @@ export default function ExplorePage() {
 
   useEffect(() => {
     const catParam = searchParams.get('cat');
-    if (catParam && PLACE_CATEGORIES.includes(catParam)) {
-      setActiveCategory(catParam);
+    if (catParam) {
+      const norm = normalizeFilterCategory(catParam);
+      if (norm) setActiveCategory(norm);
     }
     const qParam = searchParams.get('q');
     if (qParam) {
@@ -66,7 +67,7 @@ export default function ExplorePage() {
   const filteredPlaces =
     activeCategory === 'Tất cả'
       ? allPlaces
-      : allPlaces.filter((p) => p.category === activeCategory);
+      : allPlaces.filter((p) => matchesCategoryFilter(p.category, activeCategory));
 
   const filteredJourneys = journeyFilter
     ? journeys.filter(
@@ -88,17 +89,17 @@ export default function ExplorePage() {
   return (
     <div className="bg-white text-[#1D1D1B]">
       {/* Page Header */}
-      <section className="border-b border-[#E6E6E3] bg-[#F7F7F5]">
+      <section className="border-b border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
             Tuyển chọn địa điểm
           </p>
           <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold mt-2">
             Đi đâu ở Hà Nội?
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#666660] max-w-2xl leading-relaxed">
-            Mỗi địa điểm đều gắn với một câu chuyện ngắn, khung giờ đẹp nhất để ghé và lý do nơi ấy
-            ở lại trong ký ức nhiều người.
+            Mỗi địa điểm đều mang một câu chuyện của riêng nó, đều có khung giờ đẹp nhất để ghé thăm
+            và đều có lý do để in sâu trong ký ức nhiều người.
           </p>
 
           {/* 5-Category Filter Tabs */}
@@ -119,7 +120,7 @@ export default function ExplorePage() {
                   className={`px-4 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                      : 'bg-white text-[#666660] border-[#E6E6E3] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
+                      : 'bg-white text-[#666660] border-[#004b3F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
                   }`}
                 >
                   {cat}
@@ -176,11 +177,11 @@ export default function ExplorePage() {
                 </p>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-[#E6E6E3] flex items-center justify-between text-xs">
+              <div className="mt-3 pt-3 border-t border-[#004b3F] flex items-center justify-between text-xs">
                 {place.isCommunityPublished ? (
                   <Link
                     to={`/cau-chuyen/${encodeURIComponent(place.id)}`}
-                    className="font-semibold text-[#BD2333] hover:underline"
+                    className="font-semibold text-[#D23F3D] hover:underline"
                   >
                     Đọc câu chuyện →
                   </Link>
@@ -188,7 +189,7 @@ export default function ExplorePage() {
                   <button
                     type="button"
                     onClick={() => setSelectedPlace(place)}
-                    className="font-semibold text-[#BD2333] hover:underline cursor-pointer"
+                    className="font-semibold text-[#D23F3D] hover:underline cursor-pointer"
                   >
                     Đọc câu chuyện →
                   </button>
@@ -206,11 +207,11 @@ export default function ExplorePage() {
       </section>
 
       {/* Small Journeys Section: Những hành trình nhỏ */}
-      <section id="hanh-trinh" className="bg-[#F7F7F5] border-t border-[#E6E6E3] py-14">
+      <section id="hanh-trinh" className="bg-[#F7F7F5] border-t border-[#004b3F] py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
                 Gợi ý theo tâm trạng
               </p>
               <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1">
@@ -225,7 +226,7 @@ export default function ExplorePage() {
               <button
                 type="button"
                 onClick={() => setJourneyFilter('')}
-                className="text-xs font-semibold text-[#BD2333] underline cursor-pointer self-start sm:self-auto"
+                className="text-xs font-semibold text-[#D23F3D] underline cursor-pointer self-start sm:self-auto"
               >
                 Xóa bộ lọc "{journeyFilter}"
               </button>
@@ -233,7 +234,7 @@ export default function ExplorePage() {
           </div>
 
           {/* Custom Itinerary Generator on ExplorePage */}
-          <div className="mb-10 rounded-md border border-[#E6E6E3] bg-white p-4 sm:p-5 space-y-3">
+          <div className="mb-10 rounded-md border border-[#004b3F] bg-white p-4 sm:p-5 space-y-3">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -251,13 +252,13 @@ export default function ExplorePage() {
                   value={itineraryQuery}
                   onChange={(e) => setItineraryQuery(e.target.value)}
                   placeholder="VD: Một buổi chiều mùa đông yên tĩnh quanh phố cổ, muốn uống cà phê và ăn nóng..."
-                  className="w-full pl-9 pr-3 py-2 rounded border border-[#E6E6E3] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
+                  className="w-full pl-9 pr-3 py-2 rounded border border-[#004b3F] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={itineraryLoading}
-                className="px-5 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+                className="px-5 py-2 rounded bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
               >
                 Tạo lộ trình
               </button>
@@ -273,7 +274,7 @@ export default function ExplorePage() {
                     setItineraryQuery(item);
                     runExploreItinerary(item);
                   }}
-                  className="px-2.5 py-1 rounded border border-[#E6E6E3] bg-[#F7F7F5] hover:border-[#1D1D1B] text-[11px] text-[#1D1D1B] transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded border border-[#004b3F] bg-[#F7F7F5] hover:border-[#1D1D1B] text-[11px] text-[#1D1D1B] transition-colors cursor-pointer"
                 >
                   {item}
                 </button>
@@ -305,7 +306,7 @@ export default function ExplorePage() {
               <ScrollReveal
                 key={journey.id}
                 delay={Math.min(idx * 50, 240)}
-                className="rounded-md border border-[#E6E6E3] bg-white overflow-hidden flex flex-col justify-between"
+                className="rounded-md border border-[#004b3F] bg-white overflow-hidden flex flex-col justify-between"
               >
                 <div>
                   <div className="aspect-[16/10] overflow-hidden bg-[#F7F7F5]">
@@ -319,7 +320,7 @@ export default function ExplorePage() {
                   </div>
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold uppercase tracking-wider text-[#BD2333]">
+                      <span className="font-semibold uppercase tracking-wider text-[#D23F3D]">
                         {journey.mood}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[#666660]">
@@ -331,7 +332,7 @@ export default function ExplorePage() {
                     </h3>
                     <p className="mt-2 text-xs text-[#666660] leading-relaxed">{journey.summary}</p>
 
-                    <ol className="mt-5 space-y-3 border-t border-[#E6E6E3] pt-4">
+                    <ol className="mt-5 space-y-3 border-t border-[#004b3F] pt-4">
                       {journey.stops.map((stop) => {
                         const placeObj = places.find((p) => p.id === stop.placeId);
                         return (
@@ -341,7 +342,7 @@ export default function ExplorePage() {
                             </span>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-[#BD2333]">
+                                <span className="text-xs font-semibold text-[#D23F3D]">
                                   {stop.time}
                                 </span>
                                 {placeObj && (
@@ -363,12 +364,12 @@ export default function ExplorePage() {
                   </div>
                 </div>
 
-                <div className="px-6 py-3.5 border-t border-[#E6E6E3] flex items-center justify-between text-xs">
+                <div className="px-6 py-3.5 border-t border-[#004b3F] flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1 text-[#666660]">
                     <Route className="w-3.5 h-3.5" strokeWidth={1.5} /> {journey.stops.length} điểm
                     dừng
                   </span>
-                  <Link to="/ban-do" className="font-semibold text-[#BD2333] hover:underline">
+                  <Link to="/ban-do" className="font-semibold text-[#D23F3D] hover:underline">
                     Xem trên bản đồ →
                   </Link>
                 </div>
@@ -385,7 +386,7 @@ export default function ExplorePage() {
           onClick={closeModal}
         >
           <div
-            className="max-w-xl w-full rounded-md bg-white border border-[#E6E6E3] overflow-hidden"
+            className="max-w-xl w-full rounded-md bg-white border border-[#004b3F] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-[16/9] bg-[#F7F7F5]">
@@ -397,7 +398,7 @@ export default function ExplorePage() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="absolute top-3 right-3 w-8 h-8 rounded bg-white border border-[#E6E6E3] text-[#1D1D1B] flex items-center justify-center cursor-pointer"
+                className="absolute top-3 right-3 w-8 h-8 rounded bg-white border border-[#004b3F] text-[#1D1D1B] flex items-center justify-center cursor-pointer"
                 aria-label="Đóng chi tiết"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
@@ -405,24 +406,24 @@ export default function ExplorePage() {
             </div>
             <div className="p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#BD2333] uppercase tracking-wider">
+                <span className="font-semibold text-[#D23F3D] uppercase tracking-wider">
                   {selectedPlace.category} | {selectedPlace.district}
                 </span>
                 <span className="text-[#666660]">Giờ đẹp nhất: {selectedPlace.bestTime}</span>
               </div>
               <h3 className="font-serif-editorial text-2xl font-semibold">{selectedPlace.name}</h3>
               <p className="text-xs text-[#666660] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#BD2333]" strokeWidth={1.5} />{' '}
+                <MapPin className="w-3.5 h-3.5 text-[#D23F3D]" strokeWidth={1.5} />{' '}
                 {selectedPlace.address}
               </p>
               <p className="text-sm sm:text-base text-[#1D1D1B] leading-relaxed">
                 {selectedPlace.shortStory}
               </p>
               <p className="text-sm text-[#666660] leading-relaxed">{selectedPlace.fullNote}</p>
-              <div className="pt-3 border-t border-[#E6E6E3] flex justify-end">
+              <div className="pt-3 border-t border-[#004b3F] flex justify-end">
                 <Link
                   to={`/ban-do?place=${selectedPlace.id}`}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded bg-[#1D1D1B] hover:bg-[#BD2333] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded bg-[#1D1D1B] hover:bg-[#D23F3D] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
                 >
                   <Navigation className="w-3.5 h-3.5" strokeWidth={1.5} /> Định vị trên Bản đồ
                 </Link>

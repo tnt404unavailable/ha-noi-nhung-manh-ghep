@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, MapPin, Search, X } from 'lucide-react';
 import HanoiMap from '../components/HanoiMap';
-import { PLACE_CATEGORIES, CATEGORY_META, places } from '../data/places';
+import { PLACE_CATEGORIES, CATEGORY_META, matchesCategoryFilter, places } from '../data/places';
 import { suggestHanoiAddresses, resolveGoGoDukPlace } from '../services/gogoduk';
 import { usePublishedPosts, publishedPostToPlace } from '../hooks/usePublishedPosts';
 
@@ -80,7 +80,7 @@ export default function MapPage() {
   const filteredPlaces =
     activeCategory === 'Tất cả'
       ? allMapPlaces
-      : allMapPlaces.filter((p) => p.category === activeCategory);
+      : allMapPlaces.filter((p) => matchesCategoryFilter(p.category, activeCategory));
 
   const nearestPlaces = useMemo(() => {
     if (!searchPin) return [];
@@ -132,9 +132,9 @@ export default function MapPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 bg-white text-[#1D1D1B]">
       {/* Header & Category Filter */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-5 border-b border-[#E6E6E3]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-5 border-b border-[#004b3F]">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
             Bản đồ số Hà Nội
           </p>
           <h1 className="font-serif-editorial text-3xl sm:text-4xl font-semibold mt-1">
@@ -161,7 +161,7 @@ export default function MapPage() {
                 className={`px-3.5 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                    : 'bg-white text-[#666660] border-[#E6E6E3] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
+                    : 'bg-white text-[#666660] border-[#004b3F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
                 }`}
               >
                 {cat}
@@ -173,10 +173,10 @@ export default function MapPage() {
 
       {/* Map + Directory */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-4 order-2 lg:order-1 rounded border border-[#E6E6E3] bg-white overflow-hidden flex flex-col max-h-[620px]">
+        <div className="lg:col-span-4 order-2 lg:order-1 rounded border border-[#004b3F] bg-white overflow-hidden flex flex-col max-h-[620px]">
           {searchPin && nearestPlaces.length > 0 && (
-            <div className="p-3.5 bg-[#F7F7F5] border-b border-[#E6E6E3]">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#BD2333] mb-2">
+            <div className="p-3.5 bg-[#F7F7F5] border-b border-[#004b3F]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#D23F3D] mb-2">
                 <span>Mảnh ghép gần vị trí vừa tìm</span>
                 <button
                   type="button"
@@ -192,10 +192,10 @@ export default function MapPage() {
                     key={np.id}
                     type="button"
                     onClick={() => setActivePlaceId(np.id)}
-                    className="w-full text-left px-2.5 py-2 rounded bg-white border border-[#E6E6E3] hover:border-[#1D1D1B] flex items-center justify-between gap-2 text-xs cursor-pointer"
+                    className="w-full text-left px-2.5 py-2 rounded bg-white border border-[#004b3F] hover:border-[#1D1D1B] flex items-center justify-between gap-2 text-xs cursor-pointer"
                   >
                     <span className="font-medium text-[#1D1D1B] truncate">{np.name}</span>
-                    <span className="text-[11px] font-semibold text-[#BD2333] shrink-0">
+                    <span className="text-[11px] font-semibold text-[#D23F3D] shrink-0">
                       {np.distanceKm.toFixed(1)} km
                     </span>
                   </button>
@@ -204,11 +204,11 @@ export default function MapPage() {
             </div>
           )}
 
-          <div className="px-4 py-3 border-b border-[#E6E6E3] bg-[#F7F7F5] flex items-center justify-between text-xs font-semibold">
+          <div className="px-4 py-3 border-b border-[#004b3F] bg-[#F7F7F5] flex items-center justify-between text-xs font-semibold">
             <span>Danh sách địa điểm ({filteredPlaces.length})</span>
             <span className="text-[#666660] font-normal">Chọn để định vị</span>
           </div>
-          <div className="divide-y divide-[#E6E6E3] overflow-y-auto">
+          <div className="divide-y divide-[#004b3F] overflow-y-auto">
             {filteredPlaces.map((place) => {
               const isSelected = place.id === activePlaceId;
               const color = CATEGORY_META[place.category]?.color || '#1D1D1B';
@@ -227,7 +227,7 @@ export default function MapPage() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[#666660]">
-                      <span className="font-semibold text-[#BD2333]">{place.category}</span>
+                      <span className="font-semibold text-[#D23F3D]">{place.category}</span>
                       <span>{place.district}</span>
                     </div>
                     <p className="font-serif-editorial font-semibold text-sm text-[#1D1D1B] mt-0.5">
@@ -257,7 +257,7 @@ export default function MapPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Nhập phố hoặc ngõ tại Hà Nội (vd: Ngõ 68 Cầu Giấy, Phố Hàng Mã)..."
-                  className="w-full pl-10 pr-9 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
+                  className="w-full pl-10 pr-9 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
                 />
                 {searchQuery && (
                   <button
@@ -273,7 +273,7 @@ export default function MapPage() {
               <button
                 type="submit"
                 disabled={searching}
-                className="px-5 py-2.5 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
               >
                 {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 Tìm
@@ -281,13 +281,13 @@ export default function MapPage() {
             </form>
 
             {searchError && (
-              <p className="mt-2 text-xs text-[#BD2333] bg-[#F7F7F5] border border-[#E6E6E3] rounded px-3 py-2">
+              <p className="mt-2 text-xs text-[#D23F3D] bg-[#F7F7F5] border border-[#004b3F] rounded px-3 py-2">
                 {searchError}
               </p>
             )}
 
             {suggestions.length > 0 && (
-              <div className="mt-2 rounded border border-[#E6E6E3] bg-white divide-y divide-[#E6E6E3] max-h-60 overflow-y-auto z-20 relative">
+              <div className="mt-2 rounded border border-[#004b3F] bg-white divide-y divide-[#004b3F] max-h-60 overflow-y-auto z-20 relative">
                 {suggestions.map((item) => (
                   <button
                     key={item.placeId}
@@ -295,7 +295,7 @@ export default function MapPage() {
                     onClick={() => handlePickSuggestion(item)}
                     className="w-full text-left px-4 py-2.5 hover:bg-[#F7F7F5] transition-colors flex items-start gap-2.5 cursor-pointer"
                   >
-                    <MapPin className="w-4 h-4 text-[#BD2333] shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <MapPin className="w-4 h-4 text-[#D23F3D] shrink-0 mt-0.5" strokeWidth={1.5} />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#1D1D1B] truncate">
                         {item.mainText || item.text}

@@ -2,9 +2,8 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, MessageSquare, Search } from 'lucide-react';
-import { PLACE_CATEGORIES, places } from '../data/places';
+import { PLACE_CATEGORIES, matchesCategoryFilter, places } from '../data/places';
 import { flagshipStory, communityStories } from '../data/stories';
-import { journeys } from '../data/journeys';
 import { EDITORIAL_EASE } from '../lib/motion';
 import { usePublishedPosts, publishedPostToPlace } from '../hooks/usePublishedPosts';
 import { suggestItinerary } from '../services/cmsApi';
@@ -37,7 +36,7 @@ export default function HomePage() {
   const filteredPlaces =
     activeCategory === 'Tất cả'
       ? mergedPlaces.slice(0, 8)
-      : mergedPlaces.filter((p) => p.category === activeCategory);
+      : mergedPlaces.filter((p) => matchesCategoryFilter(p.category, activeCategory));
 
   const runItinerary = async (promptText) => {
     if (itineraryAbortRef.current) itineraryAbortRef.current.abort();
@@ -96,16 +95,16 @@ export default function HomePage() {
           <p className="text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90 mb-3">
             Mỗi điểm ghim, một câu chuyện.
           </p>
-          <h1 className="font-accent-script text-3xl sm:text-5xl text-white leading-snug max-w-3xl">
+          <h1 className="font-serif-editorial font-bold text-4xl sm:text-6xl text-white tracking-tight leading-tight max-w-3xl">
             Hanoi Pins
           </h1>
 
           {/* Compact Search & Gemini Itinerary Bar with layoutId Tabs */}
-          <div className="mt-7 w-full max-w-2xl bg-white rounded-md p-2.5 border border-[#E6E6E3]">
+          <div className="mt-7 w-full max-w-2xl bg-white rounded-md p-2.5 border border-[#004b3F]">
             <div
               role="tablist"
               aria-label="Chế độ tìm kiếm"
-              className="flex items-center gap-5 px-2 pb-2 mb-2 border-b border-[#E6E6E3]"
+              className="flex items-center gap-5 px-2 pb-2 mb-2 border-b border-[#004b3F]"
             >
               {[
                 { id: 'places', label: 'Địa điểm' },
@@ -120,7 +119,7 @@ export default function HomePage() {
                     aria-selected={isActive}
                     onClick={() => setSearchMode(tab.id)}
                     className={`relative text-xs font-semibold pb-1.5 transition-colors cursor-pointer ${
-                      isActive ? 'text-[#BD2333]' : 'text-[#666660] hover:text-[#1D1D1B]'
+                      isActive ? 'text-[#D23F3D]' : 'text-[#666660] hover:text-[#1D1D1B]'
                     }`}
                   >
                     {tab.label}
@@ -128,7 +127,7 @@ export default function HomePage() {
                       <motion.span
                         layoutId="hero-search-tab"
                         transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D23F3D]"
                       />
                     )}
                   </button>
@@ -148,7 +147,7 @@ export default function HomePage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
                     searchMode === 'places'
-                      ? 'Nhập tên phố, ngõ Hà Nội (vd: Ngõ 68 Cầu Giấy, Bát Đàn)...'
+                      ? 'Nhập tên phố, ngõ, địa điểm tại Hà Nội'
                       : 'VD: Một buổi chiều mùa đông yên tĩnh quanh phố cổ, muốn uống cà phê và ăn nóng...'
                   }
                   className="w-full pl-9 pr-3 py-2 text-sm text-[#1D1D1B] placeholder:text-[#666660] bg-transparent focus:outline-none"
@@ -157,14 +156,14 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={itineraryLoading}
-                className="px-5 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                className="px-5 py-2 rounded bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
               >
                 {searchMode === 'itinerary' ? 'Tạo lộ trình' : 'Tìm'}
               </button>
             </form>
 
             {searchMode === 'itinerary' && (
-              <div className="mt-2.5 pt-2.5 border-t border-[#E6E6E3] flex flex-wrap items-center gap-1.5 px-1">
+              <div className="mt-2.5 pt-2.5 border-t border-[#004b3F] flex flex-wrap items-center gap-1.5 px-1">
                 <span className="text-[11px] text-[#666660] mr-1">Gợi ý nhanh:</span>
                 {QUICK_ITINERARY_PROMPTS.map((item) => (
                   <button
@@ -174,7 +173,7 @@ export default function HomePage() {
                       setQuery(item);
                       runItinerary(item);
                     }}
-                    className="px-2.5 py-1 rounded border border-[#E6E6E3] bg-[#F7F7F5] hover:border-[#1D1D1B] text-[11px] text-[#1D1D1B] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded border border-[#004b3F] bg-[#F7F7F5] hover:border-[#1D1D1B] text-[11px] text-[#1D1D1B] transition-colors cursor-pointer"
                   >
                     {item}
                   </button>
@@ -212,11 +211,11 @@ export default function HomePage() {
       )}
 
       {/* KHỐI 1 – "Hà Nội Qua Từng Nhịp Thở" (Editor's Picks) */}
-      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#004b3F]">
         <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
-              Bài viết đinh
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
+              Bài viết nổi bật
             </p>
             <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1">
               Hà Nội Qua Từng Nhịp Thở
@@ -224,7 +223,7 @@ export default function HomePage() {
           </div>
           <Link
             to="/cau-chuyen"
-            className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1B] hover:text-[#BD2333] inline-flex items-center gap-1.5 shrink-0"
+            className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1B] hover:text-[#D23F3D] inline-flex items-center gap-1.5 shrink-0"
           >
             Đọc toàn bộ <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
@@ -234,7 +233,7 @@ export default function HomePage() {
         <ScrollReveal>
           <Link
             to="/cau-chuyen"
-            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 border-b border-[#E6E6E3]"
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 border-b border-[#004b3F]"
           >
             <div className="lg:col-span-7 aspect-[16/10] overflow-hidden rounded bg-[#F7F7F5]">
               <img
@@ -247,7 +246,7 @@ export default function HomePage() {
             </div>
             <div className="lg:col-span-5 space-y-4">
               <p className="text-xs uppercase tracking-wider text-[#666660]">
-                Phóng sự đa phương tiện | {flagshipStory.readTime}
+                Phóng sự đa phương tiện
               </p>
               <h3 className="font-serif-editorial text-2xl sm:text-3xl font-semibold leading-snug group-hover:underline decoration-1 underline-offset-4">
                 {flagshipStory.title}
@@ -255,7 +254,7 @@ export default function HomePage() {
               <p className="text-sm sm:text-base text-[#666660] leading-relaxed">
                 {flagshipStory.subtitle}
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#BD2333] pt-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#D23F3D] pt-2">
                 Mở bài Scrollytelling <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </span>
             </div>
@@ -276,7 +275,7 @@ export default function HomePage() {
                     className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                   />
                 </div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
                   {slice.label}
                 </p>
                 <h4 className="font-serif-editorial text-lg font-semibold mt-1 leading-snug group-hover:underline decoration-1 underline-offset-4">
@@ -290,10 +289,10 @@ export default function HomePage() {
       </section>
 
       {/* KHỐI 2 – "Đi Đâu Ở Hà Nội?" (Michelin Selection: 4-col clean image grid) */}
-      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#004b3F]">
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
               Tuyển chọn địa điểm
             </p>
             <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1">
@@ -318,7 +317,7 @@ export default function HomePage() {
                   className={`px-3.5 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                      : 'bg-white text-[#666660] border-[#E6E6E3] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
+                      : 'bg-white text-[#666660] border-[#004b3F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
                   }`}
                 >
                   {cat}
@@ -378,77 +377,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* KHỐI 3 – "Những Hành Trình Nhỏ" (Best-Of Guides) */}
-      <section data-nav-theme="light" className="bg-[#F7F7F5] border-b border-[#E6E6E3] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
-                Gợi ý theo tâm trạng
-              </p>
-              <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1">
-                Những Hành Trình Nhỏ
-              </h2>
-            </div>
-            <Link
-              to="/kham-pha#hanh-trinh"
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1B] hover:text-[#BD2333] inline-flex items-center gap-1.5 shrink-0"
-            >
-              Xem lịch trình <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </Link>
-          </ScrollReveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {journeys.map((journey, idx) => (
-              <ScrollReveal key={journey.id} delay={Math.min(idx * 50, 240)}>
-                <Link
-                  to="/kham-pha#hanh-trinh"
-                  className="group block bg-white border border-[#E6E6E3] rounded-md overflow-hidden"
-                >
-                <div className="aspect-[16/10] overflow-hidden bg-[#F7F7F5]">
-                  <img
-                    src={assetUrl(journey.image)}
-                    alt={journey.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover saturate-[0.94] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                  />
-                </div>
-                <div className="p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
-                    {journey.mood}
-                  </p>
-                  <h3 className="font-serif-editorial text-xl font-semibold mt-1.5 leading-snug group-hover:underline decoration-1 underline-offset-4">
-                    {journey.title}
-                  </h3>
-                  <p className="text-xs text-[#666660] mt-2 leading-relaxed line-clamp-2">
-                    {journey.summary}
-                  </p>
-                  <p className="text-[11px] text-[#666660] mt-4 pt-3 border-t border-[#E6E6E3]">
-                    {journey.duration} | {journey.stops.length} điểm dừng
-                  </p>
-                </div>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* KHỐI 4 – "Hà Nội Trong Mắt Tôi" (Magazine 3-col Grid) */}
-      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#E6E6E3]">
+      {/* KHỐI 3 – "Hà Nội trong tôi" (Magazine 3-col Grid) */}
+      <section data-nav-theme="light" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-b border-[#004b3F]">
         <ScrollReveal className="flex items-baseline justify-between gap-4 mb-8">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
               Góc cộng đồng
             </p>
             <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1">
-              Hà Nội Trong Mắt Tôi
+              Hà Nội trong tôi
             </h2>
           </div>
           <Link
             to="/cau-chuyen#cong-dong"
-            className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1B] hover:text-[#BD2333] inline-flex items-center gap-1.5 shrink-0"
+            className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1B] hover:text-[#D23F3D] inline-flex items-center gap-1.5 shrink-0"
           >
             Đọc tất cả <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
@@ -479,7 +421,7 @@ export default function HomePage() {
                 />
               </div>
               <p className="text-[11px] uppercase tracking-wider text-[#666660]">
-                <span className="text-[#BD2333] font-semibold">{story.tag}</span> | {story.readTime}
+                <span className="text-[#D23F3D] font-semibold">{story.tag}</span> | {story.readTime}
               </p>
               <h3 className="font-serif-editorial text-xl font-semibold mt-1.5 leading-snug group-hover:underline decoration-1 underline-offset-4">
                 {story.placeName}
@@ -497,21 +439,20 @@ export default function HomePage() {
       {/* CTA Strip Before Footer */}
       <section data-nav-theme="light" className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
         <ScrollReveal>
-          <p className="font-accent-script text-lg text-[#BD2333]">
-            Hà Nội riêng của bạn
+          <p className="font-accent-script text-lg text-[#D23F3D]">
+            Hà Nội của bạn
           </p>
           <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-1.5">
-            Bạn có một góc Hà Nội muốn kể lại?
+            Bạn muốn chia sẻ những câu chuyện gắn liền với Hà Nội?
           </h2>
           <p className="text-sm text-[#666660] mt-2.5 max-w-xl mx-auto leading-relaxed">
-            Chia sẻ địa điểm quen thuộc và câu chuyện cá nhân của bạn. Nhóm biên tập sẽ xác minh thông
-            tin và đưa lên bản đồ chung của cộng đồng.
+            Chia sẻ địa điểm yêu thích và câu chuyện cá nhân của bạn.
           </p>
           <Link
             to="/dong-gop"
-            className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 rounded bg-[#BD2333] hover:bg-[#9E1C2A] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+            className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 rounded bg-[#D23F3D] hover:bg-[#B53230] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
           >
-            Gửi một mảnh ghép Hà Nội <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+            +Thêm ghim cho Hà Nội của bạn
           </Link>
         </ScrollReveal>
       </section>

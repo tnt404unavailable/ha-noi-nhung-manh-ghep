@@ -28,7 +28,7 @@ export default function StoryDetailPage() {
           Đang tải bài viết từ Google Sheet...
         </div>
       ) : error ? (
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center text-sm text-[#BD2333]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center text-sm text-[#D23F3D]">
           {error}
         </div>
       ) : !post ? (

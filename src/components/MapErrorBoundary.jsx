@@ -14,7 +14,7 @@ export default class MapErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
-          className={`w-full ${this.props.heightClass || 'h-[320px]'} rounded-md border border-[#E6E6E3] bg-[#F7F7F5] flex items-center justify-center p-6 text-center`}
+          className={`w-full ${this.props.heightClass || 'h-[320px]'} rounded-md border border-[#004b3F] bg-[#F7F7F5] flex items-center justify-center p-6 text-center`}
         >
           <div className="max-w-sm space-y-1.5">
             <p className="text-sm font-semibold text-[#1D1D1B]">

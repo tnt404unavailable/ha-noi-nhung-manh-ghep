@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { EDITORIAL_EASE } from '../lib/motion';
-import { PLACE_CATEGORIES } from '../data/places';
+import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import {
   deleteAdminPost,
   fetchAdminData,
@@ -44,7 +44,7 @@ const LOG_ACTION_FILTERS = [
   'Ẩn bình luận',
   'Xóa bình luận',
 ];
-const CATEGORIES = PLACE_CATEGORIES.filter((c) => c !== 'Tất cả');
+const CATEGORIES = [...CONTRIBUTE_CATEGORIES, 'Ăn gì', 'Đi đâu', 'Chơi gì', 'Trốn phố', 'Góc Hà Nội'];
 
 function toMinimalSheetEmbedUrl(rawUrl) {
   const trimmed = String(rawUrl || '').trim();
@@ -68,23 +68,23 @@ function toMinimalSheetEmbedUrl(rawUrl) {
 function statusBadgeClass(status) {
   switch (status) {
     case 'Đã lên web':
-      return 'bg-[#BD2333] text-white border-[#BD2333]';
+      return 'bg-[#D23F3D] text-white border-[#D23F3D]';
     case 'Đã xác minh':
       return 'bg-[#1D1D1B] text-white border-[#1D1D1B]';
     case 'Từ chối':
-      return 'bg-white text-[#666660] border-[#E6E6E3] line-through';
+      return 'bg-white text-[#666660] border-[#004b3F] line-through';
     default:
-      return 'bg-[#F7F7F5] text-[#1D1D1B] border-[#E6E6E3]';
+      return 'bg-[#F7F7F5] text-[#1D1D1B] border-[#004b3F]';
   }
 }
 
 function logActionBadgeClass(action) {
-  if (action.includes('Xóa')) return 'bg-red-50 text-[#BD2333] border-red-200';
-  if (action.includes('Đăng')) return 'bg-[#BD2333] text-white border-[#BD2333]';
+  if (action.includes('Xóa')) return 'bg-red-50 text-[#D23F3D] border-red-200';
+  if (action.includes('Đăng')) return 'bg-[#D23F3D] text-white border-[#D23F3D]';
   if (action.includes('Gỡ') || action.includes('Ẩn'))
-    return 'bg-[#F7F7F5] text-[#666660] border-[#E6E6E3]';
+    return 'bg-[#F7F7F5] text-[#666660] border-[#004b3F]';
   if (action.includes('Lưu')) return 'bg-[#1D1D1B] text-white border-[#1D1D1B]';
-  return 'bg-[#F7F7F5] text-[#1D1D1B] border-[#E6E6E3]';
+  return 'bg-[#F7F7F5] text-[#1D1D1B] border-[#004b3F]';
 }
 
 export default function AdminPage() {
@@ -406,8 +406,8 @@ export default function AdminPage() {
   if (!adminKey) {
     return (
       <div className="bg-white min-h-[70vh] flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md border border-[#E6E6E3] rounded-md bg-white p-8">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#BD2333] mb-2">
+        <div className="w-full max-w-md border border-[#004b3F] rounded-md bg-white p-8">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#D23F3D] mb-2">
             <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Khu vực biên tập</span>
           </div>
@@ -420,14 +420,14 @@ export default function AdminPage() {
           </p>
 
           {!isCmsConfigured() && (
-            <div className="mt-4 p-3 rounded bg-[#F7F7F5] border border-[#BD2333] text-xs text-[#BD2333]">
+            <div className="mt-4 p-3 rounded bg-[#F7F7F5] border border-[#D23F3D] text-xs text-[#D23F3D]">
               Chưa cấu hình <code className="font-mono">VITE_SHEETS_WEBHOOK_URL</code> trong tệp{' '}
               <code className="font-mono">.env</code>.
             </div>
           )}
 
           {authError && (
-            <div className="mt-4 p-3 rounded bg-[#F7F7F5] border border-[#BD2333] text-xs text-[#BD2333]">
+            <div className="mt-4 p-3 rounded bg-[#F7F7F5] border border-[#D23F3D] text-xs text-[#D23F3D]">
               {authError}
             </div>
           )}
@@ -446,13 +446,13 @@ export default function AdminPage() {
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 placeholder="Nhập mã PIN..."
-                className="w-full px-3.5 py-2.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
+                className="w-full px-3.5 py-2.5 rounded border border-[#004b3F] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={loadingList}
-              className="w-full px-5 py-2.5 rounded bg-[#1D1D1B] hover:bg-[#BD2333] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full px-5 py-2.5 rounded bg-[#1D1D1B] hover:bg-[#D23F3D] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {loadingList ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               {loadingList ? 'Đang xác thực...' : 'Mở trang quản trị'}
@@ -466,20 +466,20 @@ export default function AdminPage() {
   return (
     <div className="bg-white text-[#1D1D1B] min-h-[80vh]">
       {/* Top Admin Bar */}
-      <div className="border-b border-[#E6E6E3] bg-[#F7F7F5]">
+      <div className="border-b border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {draft && activeTab === 'cms' && (
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1B] hover:text-[#BD2333] cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1B] hover:text-[#D23F3D] cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Danh sách
               </button>
             )}
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BD2333]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
                 Tòa soạn thử nghiệm | Google Sheet CMS
               </p>
               <h1 className="font-serif-editorial text-xl font-semibold">
@@ -491,7 +491,7 @@ export default function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded border border-[#E6E6E3] bg-white text-[#1D1D1B]">
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded border border-[#004b3F] bg-white text-[#1D1D1B]">
               Đã nối Sheet | {submissions.length} bài
               {lastSyncedAt ? ` | ${lastSyncedAt}` : ''}
             </span>
@@ -503,7 +503,7 @@ export default function AdminPage() {
                   refreshPublishedPosts();
                 }}
                 disabled={loadingList}
-                className="px-3.5 py-1.5 rounded border border-[#E6E6E3] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-3.5 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${loadingList ? 'animate-spin' : ''}`}
@@ -515,7 +515,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3.5 py-1.5 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] hover:text-[#BD2333] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] hover:text-[#D23F3D] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} /> Đăng xuất
             </button>
@@ -524,14 +524,14 @@ export default function AdminPage() {
 
         {syncError && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
-            <div className="p-3 rounded border border-[#BD2333] bg-white text-xs text-[#BD2333]">
+            <div className="p-3 rounded border border-[#D23F3D] bg-white text-xs text-[#D23F3D]">
               {syncError}
             </div>
           </div>
         )}
 
         {/* 4-Tab View Switcher with Framer Motion layoutId */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto border-t border-[#E6E6E3]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto border-t border-[#004b3F]">
           {[
             { id: 'cms', label: 'Bảng duyệt & Giả lập UI' },
             { id: 'logs', label: `Nhật ký bài (Log) (${logs.length})` },
@@ -547,7 +547,7 @@ export default function AdminPage() {
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
-                  isActive ? 'text-[#BD2333]' : 'text-[#666660] hover:text-[#1D1D1B]'
+                  isActive ? 'text-[#D23F3D]' : 'text-[#666660] hover:text-[#1D1D1B]'
                 }`}
               >
                 {tab.label}
@@ -555,7 +555,7 @@ export default function AdminPage() {
                   <motion.span
                     layoutId="admin-view-tab"
                     transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BD2333]"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D23F3D]"
                   />
                 )}
               </button>
@@ -573,14 +573,14 @@ export default function AdminPage() {
             );
             if (!embedUrl) {
               return (
-                <div className="p-8 rounded-md border border-[#E6E6E3] bg-[#F7F7F5] text-center text-sm text-[#666660]">
-                  Chưa cấu hình <code className="font-mono text-[#BD2333]">VITE_GOOGLE_SHEET_URL</code> trong tệp <code className="font-mono">.env</code>.
+                <div className="p-8 rounded-md border border-[#004b3F] bg-[#F7F7F5] text-center text-sm text-[#666660]">
+                  Chưa cấu hình <code className="font-mono text-[#D23F3D]">VITE_GOOGLE_SHEET_URL</code> trong tệp <code className="font-mono">.env</code>.
                 </div>
               );
             }
             return (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#E6E6E3] bg-[#F7F7F5] px-4 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#004b3F] bg-[#F7F7F5] px-4 py-2.5">
                   <p className="text-xs text-[#666660]">
                     Lưu ý: Quản trị viên cần đăng nhập tài khoản Google có quyền truy cập file nếu
                     khung hiển thị trắng hoặc yêu cầu đăng nhập.
@@ -589,7 +589,7 @@ export default function AdminPage() {
                     <button
                       type="button"
                       onClick={() => setSheetReloadKey((k) => k + 1)}
-                      className="px-3 py-1.5 rounded border border-[#E6E6E3] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
                       Tải lại khung Sheet
@@ -598,7 +598,7 @@ export default function AdminPage() {
                       href={openUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded border border-[#1D1D1B] bg-[#1D1D1B] hover:bg-[#BD2333] hover:border-[#BD2333] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                      className="px-3 py-1.5 rounded border border-[#1D1D1B] bg-[#1D1D1B] hover:bg-[#D23F3D] hover:border-[#D23F3D] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Table2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                       Mở trên Google Sheets
@@ -610,7 +610,7 @@ export default function AdminPage() {
                   key={sheetReloadKey}
                   src={embedUrl}
                   title="Bảng tính Google Sheets Hanoi Pins"
-                  className="w-full h-[calc(100vh-180px)] min-h-[520px] rounded-md border border-[#E6E6E3] bg-white"
+                  className="w-full h-[calc(100vh-180px)] min-h-[520px] rounded-md border border-[#004b3F] bg-white"
                 />
               </>
             );
@@ -633,7 +633,7 @@ export default function AdminPage() {
                     className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                        : 'bg-white text-[#666660] border-[#E6E6E3] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
+                        : 'bg-white text-[#666660] border-[#004b3F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
                     }`}
                   >
                     {act}
@@ -652,20 +652,20 @@ export default function AdminPage() {
                 value={logSearch}
                 onChange={(e) => setLogSearch(e.target.value)}
                 placeholder="Tìm theo mã bài (MG-...) hoặc từ khóa"
-                className="w-full pl-9 pr-3 py-1.5 rounded border border-[#E6E6E3] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-xs"
+                className="w-full pl-9 pr-3 py-1.5 rounded border border-[#004b3F] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-xs"
               />
             </div>
           </div>
 
           {filteredLogs.length === 0 ? (
-            <div className="py-16 text-center border border-[#E6E6E3] rounded bg-[#F7F7F5] text-sm text-[#666660]">
+            <div className="py-16 text-center border border-[#004b3F] rounded bg-[#F7F7F5] text-sm text-[#666660]">
               Chưa có nhật ký nào phù hợp.
             </div>
           ) : (
-            <div className="border border-[#E6E6E3] rounded overflow-x-auto">
+            <div className="border border-[#004b3F] rounded overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F7F7F5] border-b border-[#E6E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
+                  <tr className="bg-[#F7F7F5] border-b border-[#004b3F] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
                     <th className="py-3 px-4">Thời gian</th>
                     <th className="py-3 px-4">Người thực hiện</th>
                     <th className="py-3 px-4">Hành động</th>
@@ -673,7 +673,7 @@ export default function AdminPage() {
                     <th className="py-3 px-4">Tiêu đề tóm tắt &amp; Chi tiết</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6E6E3]">
+                <tbody className="divide-y divide-[#004b3F]">
                   {filteredLogs.map((log, idx) => (
                     <tr key={log.id || idx} className="hover:bg-[#F7F7F5]/60">
                       <td className="py-3 px-4 text-xs tabular-nums text-[#666660] whitespace-nowrap">
@@ -691,7 +691,7 @@ export default function AdminPage() {
                           {log.action}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs font-semibold text-[#BD2333] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs font-semibold text-[#D23F3D] whitespace-nowrap">
                         {log.targetId}
                       </td>
                       <td className="py-3 px-4">
@@ -719,14 +719,14 @@ export default function AdminPage() {
           </div>
 
           {comments.length === 0 ? (
-            <div className="py-16 text-center border border-[#E6E6E3] rounded bg-[#F7F7F5] text-sm text-[#666660]">
+            <div className="py-16 text-center border border-[#004b3F] rounded bg-[#F7F7F5] text-sm text-[#666660]">
               Chưa có bình luận nào trong Google Sheet.
             </div>
           ) : (
-            <div className="border border-[#E6E6E3] rounded overflow-x-auto">
+            <div className="border border-[#004b3F] rounded overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F7F7F5] border-b border-[#E6E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
+                  <tr className="bg-[#F7F7F5] border-b border-[#004b3F] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
                     <th className="py-3 px-4">Mã bài</th>
                     <th className="py-3 px-4">Nickname</th>
                     <th className="py-3 px-4">Nội dung bình luận</th>
@@ -735,13 +735,13 @@ export default function AdminPage() {
                     <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6E6E3]">
+                <tbody className="divide-y divide-[#004b3F]">
                   {comments.map((c) => {
                     const isHidden = c.status === 'Đã ẩn';
                     const isBusy = moderatingId === c.id;
                     return (
                       <tr key={c.id} className="hover:bg-[#F7F7F5]/60">
-                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#BD2333] whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#D23F3D] whitespace-nowrap">
                           {c.postId}
                         </td>
                         <td className="py-3.5 px-4 text-xs font-semibold text-[#1D1D1B] whitespace-nowrap">
@@ -757,7 +757,7 @@ export default function AdminPage() {
                           <span
                             className={`inline-block px-2.5 py-0.5 rounded border text-[11px] font-semibold ${
                               isHidden
-                                ? 'bg-[#F7F7F5] text-[#666660] border-[#E6E6E3]'
+                                ? 'bg-[#F7F7F5] text-[#666660] border-[#004b3F]'
                                 : 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
                             }`}
                           >
@@ -770,7 +770,7 @@ export default function AdminPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleToggleComment(c)}
-                              className="px-2.5 py-1 rounded border border-[#E6E6E3] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              className="px-2.5 py-1 rounded border border-[#004b3F] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                             >
                               {isHidden ? (
                                 <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -783,7 +783,7 @@ export default function AdminPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => setDeleteCommentTarget(c)}
-                              className="px-2.5 py-1 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] hover:text-[#BD2333] text-xs font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              className="px-2.5 py-1 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] hover:text-[#D23F3D] text-xs font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                               Xóa
@@ -817,7 +817,7 @@ export default function AdminPage() {
                     className={`px-3.5 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#1D1D1B] text-white border-[#1D1D1B]'
-                        : 'bg-white text-[#666660] border-[#E6E6E3] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
+                        : 'bg-white text-[#666660] border-[#004b3F] hover:border-[#1D1D1B] hover:text-[#1D1D1B]'
                     }`}
                   >
                     {st}
@@ -835,14 +835,14 @@ export default function AdminPage() {
               Đang tải dữ liệu từ Google Sheet...
             </div>
           ) : filteredSubmissions.length === 0 ? (
-            <div className="py-16 text-center border border-[#E6E6E3] rounded bg-[#F7F7F5] text-sm text-[#666660]">
+            <div className="py-16 text-center border border-[#004b3F] rounded bg-[#F7F7F5] text-sm text-[#666660]">
               Không có mảnh ghép nào ở trạng thái "{statusFilter}".
             </div>
           ) : (
-            <div className="border border-[#E6E6E3] rounded overflow-x-auto">
+            <div className="border border-[#004b3F] rounded overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F7F7F5] border-b border-[#E6E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
+                  <tr className="bg-[#F7F7F5] border-b border-[#004b3F] text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
                     <th className="py-3 px-4">Mã</th>
                     <th className="py-3 px-4">Tên địa điểm</th>
                     <th className="py-3 px-4">Phân loại</th>
@@ -852,14 +852,14 @@ export default function AdminPage() {
                     <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6E6E3]">
+                <tbody className="divide-y divide-[#004b3F]">
                   {filteredSubmissions.map((item) => (
                     <tr
                       key={item.id}
                       onClick={() => handleOpenEditor(item)}
                       className="hover:bg-[#F7F7F5] cursor-pointer transition-colors"
                     >
-                      <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#BD2333] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#D23F3D] whitespace-nowrap">
                         {item.id}
                       </td>
                       <td className="py-3.5 px-4">
@@ -898,7 +898,7 @@ export default function AdminPage() {
                               title: item.headline || item.placeName,
                             });
                           }}
-                          className="px-2.5 py-1 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] hover:text-[#BD2333] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] hover:text-[#D23F3D] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
                           title="Xóa bài"
                         >
                           <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -917,9 +917,9 @@ export default function AdminPage() {
       {activeTab === 'cms' && draft && (
         /* Split View (45% Left Editor / 55% Right Live UI Preview) */
         <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-          <div className="sticky top-16 z-30 bg-white border border-[#E6E6E3] rounded px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="sticky top-16 z-30 bg-white border border-[#004b3F] rounded px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-xs">
-              <span className="font-mono font-semibold text-[#BD2333]">{draft.id}</span>
+              <span className="font-mono font-semibold text-[#D23F3D]">{draft.id}</span>
               <span
                 className={`px-2.5 py-0.5 rounded border text-[11px] font-semibold ${statusBadgeClass(
                   draft.status
@@ -939,7 +939,7 @@ export default function AdminPage() {
                     title: draft.headline || draft.placeName,
                   })
                 }
-                className="px-3.5 py-2 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] text-[#BD2333] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                className="px-3.5 py-2 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] text-[#D23F3D] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Xóa bài
               </button>
@@ -955,7 +955,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveStatus('Từ chối')}
-                className="px-4 py-2 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] hover:text-[#BD2333] text-[#666660] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] hover:text-[#D23F3D] text-[#666660] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
                 Gỡ bài / Từ chối
               </button>
@@ -963,7 +963,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveStatus('Đã lên web')}
-                className="px-5 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded bg-[#D23F3D] hover:bg-[#B53230] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 Đăng bài lên web
@@ -976,7 +976,7 @@ export default function AdminPage() {
               className={`p-4 rounded border flex flex-wrap items-center justify-between gap-3 text-sm ${
                 saveFeedback.type === 'success'
                   ? 'bg-[#F7F7F5] border-[#1D1D1B] text-[#1D1D1B]'
-                  : 'bg-[#F7F7F5] border-[#BD2333] text-[#BD2333]'
+                  : 'bg-[#F7F7F5] border-[#D23F3D] text-[#D23F3D]'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -988,7 +988,7 @@ export default function AdminPage() {
               {saveFeedback.postId && (
                 <Link
                   to={`/cau-chuyen/${encodeURIComponent(saveFeedback.postId)}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#BD2333] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#D23F3D] hover:underline"
                 >
                   Xem bài vừa đăng <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </Link>
@@ -998,7 +998,7 @@ export default function AdminPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left 45%: Editorial Form */}
-            <div className="lg:col-span-5 rounded border border-[#E6E6E3] bg-[#F7F7F5] p-5 space-y-4">
+            <div className="lg:col-span-5 rounded border border-[#004b3F] bg-[#F7F7F5] p-5 space-y-4">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#666660]">
                 Thông tin biên tập
               </h2>
@@ -1010,7 +1010,7 @@ export default function AdminPage() {
                   value={draft.headline}
                   onChange={(e) => setDraft({ ...draft, headline: e.target.value })}
                   placeholder="Tiêu đề biên tập..."
-                  className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                  className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                 />
               </div>
 
@@ -1021,7 +1021,7 @@ export default function AdminPage() {
                   value={draft.sapo}
                   onChange={(e) => setDraft({ ...draft, sapo: e.target.value })}
                   placeholder="Đoạn mở đầu tóm tắt 1-2 câu..."
-                  className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                  className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                 />
               </div>
 
@@ -1032,7 +1032,7 @@ export default function AdminPage() {
                     type="text"
                     value={draft.placeName}
                     onChange={(e) => setDraft({ ...draft, placeName: e.target.value })}
-                    className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                   />
                 </div>
                 <div>
@@ -1040,7 +1040,7 @@ export default function AdminPage() {
                   <select
                     value={draft.category}
                     onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -1058,7 +1058,7 @@ export default function AdminPage() {
                     type="text"
                     value={draft.address}
                     onChange={(e) => setDraft({ ...draft, address: e.target.value })}
-                    className="flex-1 px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    className="flex-1 px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                   />
                   <button
                     type="button"
@@ -1074,7 +1074,7 @@ export default function AdminPage() {
                     Định vị lại
                   </button>
                 </div>
-                {geoError && <p className="text-xs text-[#BD2333] mt-1">{geoError}</p>}
+                {geoError && <p className="text-xs text-[#D23F3D] mt-1">{geoError}</p>}
                 {typeof draft.lat === 'number' && typeof draft.lng === 'number' && (
                   <div className="mt-2 space-y-2">
                     <p className="text-[11px] font-mono text-[#666660]">
@@ -1107,7 +1107,7 @@ export default function AdminPage() {
                     value={draft.mediaUrl}
                     onChange={(e) => setDraft({ ...draft, mediaUrl: e.target.value })}
                     placeholder="https://... hoặc /images/stock/..."
-                    className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                   />
                 </div>
                 <div>
@@ -1116,7 +1116,7 @@ export default function AdminPage() {
                     type="text"
                     value={draft.author}
                     onChange={(e) => setDraft({ ...draft, author: e.target.value })}
-                    className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                   />
                 </div>
               </div>
@@ -1127,7 +1127,7 @@ export default function AdminPage() {
                   rows={6}
                   value={draft.story}
                   onChange={(e) => setDraft({ ...draft, story: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm leading-relaxed focus:outline-none focus:border-[#1D1D1B]"
+                  className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm leading-relaxed focus:outline-none focus:border-[#1D1D1B]"
                 />
               </div>
 
@@ -1138,14 +1138,14 @@ export default function AdminPage() {
                   value={draft.editorNote}
                   onChange={(e) => setDraft({ ...draft, editorNote: e.target.value })}
                   placeholder="Ghi chú kiểm chứng, nguồn ảnh..."
-                  className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                  className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
                 />
               </div>
             </div>
 
             {/* Right 55%: Live UI Preview */}
-            <div className="lg:col-span-7 rounded border border-[#E6E6E3] bg-white overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-[#E6E6E3] bg-[#F7F7F5] flex items-center justify-between gap-4">
+            <div className="lg:col-span-7 rounded border border-[#004b3F] bg-white overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#004b3F] bg-[#F7F7F5] flex items-center justify-between gap-4">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#666660]">
                   Giả lập giao diện thật
                 </span>
@@ -1158,7 +1158,7 @@ export default function AdminPage() {
                     className={`px-3 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
                       previewTab === 'article'
                         ? 'bg-[#1D1D1B] text-white'
-                        : 'bg-white text-[#666660] border border-[#E6E6E3]'
+                        : 'bg-white text-[#666660] border border-[#004b3F]'
                     }`}
                   >
                     Xem trước Trang bài viết
@@ -1171,7 +1171,7 @@ export default function AdminPage() {
                     className={`px-3 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
                       previewTab === 'card'
                         ? 'bg-[#1D1D1B] text-white'
-                        : 'bg-white text-[#666660] border border-[#E6E6E3]'
+                        : 'bg-white text-[#666660] border border-[#004b3F]'
                     }`}
                   >
                     Xem trước Thẻ bài
@@ -1198,12 +1198,12 @@ export default function AdminPage() {
           onClick={() => !deletingPost && setDeleteTarget(null)}
         >
           <div
-            className="max-w-md w-full rounded bg-white border border-[#E6E6E3] p-6 space-y-4"
+            className="max-w-md w-full rounded bg-white border border-[#004b3F] p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
                   Xác nhận xóa bài viết
                 </p>
                 <h3 className="font-serif-editorial text-xl font-semibold mt-1">
@@ -1213,7 +1213,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => !deletingPost && setDeleteTarget(null)}
-                className="p-1 rounded border border-[#E6E6E3] text-[#666660] hover:text-[#1D1D1B] cursor-pointer"
+                className="p-1 rounded border border-[#004b3F] text-[#666660] hover:text-[#1D1D1B] cursor-pointer"
                 aria-label="Đóng"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
@@ -1232,7 +1232,7 @@ export default function AdminPage() {
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 placeholder="Ví dụ: Trùng lặp, thông tin không chính xác..."
-                className="w-full px-3 py-2 rounded border border-[#E6E6E3] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
+                className="w-full px-3 py-2 rounded border border-[#004b3F] bg-[#F7F7F5] focus:bg-white focus:border-[#1D1D1B] focus:outline-none text-sm"
               />
             </div>
 
@@ -1241,7 +1241,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={deletingPost}
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded border border-[#E6E6E3] bg-white text-xs font-medium text-[#1D1D1B] cursor-pointer"
+                className="px-4 py-2 rounded border border-[#004b3F] bg-white text-xs font-medium text-[#1D1D1B] cursor-pointer"
               >
                 Hủy
               </button>
@@ -1249,7 +1249,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={deletingPost}
                 onClick={confirmDeletePost}
-                className="px-4 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 rounded bg-[#D23F3D] hover:bg-[#B53230] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {deletingPost ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 Xóa vĩnh viễn bài này
@@ -1266,16 +1266,16 @@ export default function AdminPage() {
           onClick={() => !moderatingId && setDeleteCommentTarget(null)}
         >
           <div
-            className="max-w-md w-full rounded bg-white border border-[#E6E6E3] p-6 space-y-4"
+            className="max-w-md w-full rounded bg-white border border-[#004b3F] p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
               Xác nhận xóa bình luận
             </p>
             <h3 className="font-serif-editorial text-lg font-semibold">
               Bình luận của {deleteCommentTarget.nickname} ({deleteCommentTarget.postId})
             </h3>
-            <p className="text-xs text-[#666660] bg-[#F7F7F5] border border-[#E6E6E3] rounded p-3">
+            <p className="text-xs text-[#666660] bg-[#F7F7F5] border border-[#004b3F] rounded p-3">
               "{deleteCommentTarget.content}"
             </p>
             <div className="flex items-center justify-end gap-2">
@@ -1283,7 +1283,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={Boolean(moderatingId)}
                 onClick={() => setDeleteCommentTarget(null)}
-                className="px-4 py-2 rounded border border-[#E6E6E3] bg-white text-xs font-medium cursor-pointer"
+                className="px-4 py-2 rounded border border-[#004b3F] bg-white text-xs font-medium cursor-pointer"
               >
                 Hủy
               </button>
@@ -1291,7 +1291,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={Boolean(moderatingId)}
                 onClick={confirmDeleteComment}
-                className="px-4 py-2 rounded bg-[#BD2333] hover:bg-[#9E1C2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 rounded bg-[#D23F3D] hover:bg-[#B53230] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {moderatingId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 Xóa bình luận

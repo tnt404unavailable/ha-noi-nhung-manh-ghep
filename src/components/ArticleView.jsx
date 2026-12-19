@@ -109,7 +109,7 @@ function renderStoryBlocks(storyText, fontSize) {
         <ScrollReveal key={idx}>
           <blockquote
             style={{ fontSize: `${fontSize}px` }}
-            className="border-l-[3px] border-[#BD2333] bg-[#F7F7F5] px-4 py-3 italic text-[#222222] leading-[1.7]"
+            className="border-l-[3px] border-[#D23F3D] bg-[#F7F7F5] px-4 py-3 italic text-[#222222] leading-[1.7]"
           >
             {renderInlineMarkdown(block.slice(2))}
           </blockquote>
@@ -254,7 +254,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
         >
           <div
             ref={progressBarRef}
-            className="h-full w-full bg-[#BD2333] origin-left"
+            className="h-full w-full bg-[#D23F3D] origin-left"
             style={{ transform: 'scaleX(0)' }}
           />
         </div>
@@ -286,7 +286,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
               onClick={() => navigate('/cau-chuyen')}
               title="Quay lại"
               aria-label="Quay lại"
-              className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#BD2333] hover:text-[#BD2333] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
+              className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#D23F3D] hover:text-[#D23F3D] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
             </button>
@@ -296,7 +296,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
               onClick={handleCopyLink}
               title="Sao chép liên kết"
               aria-label="Sao chép liên kết"
-              className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#BD2333] hover:text-[#BD2333] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
+              className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#D23F3D] hover:text-[#D23F3D] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
             >
               <Link2 className="w-4 h-4" strokeWidth={1.5} />
             </button>
@@ -306,11 +306,11 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
               onClick={scrollToComments}
               title="Cuộn tới phần Ý kiến"
               aria-label="Cuộn tới phần Ý kiến"
-              className="relative w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#BD2333] hover:text-[#BD2333] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
+              className="relative w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#D23F3D] hover:text-[#D23F3D] text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
             >
               <MessageSquare className="w-4 h-4" strokeWidth={1.5} />
               {liveCommentCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#BD2333] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#D23F3D] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center">
                   {liveCommentCount}
                 </span>
               )}
@@ -323,7 +323,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 disabled={fontSize <= FONT_SIZES[0]}
                 title="Giảm cỡ chữ"
                 aria-label="Giảm cỡ chữ"
-                className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#BD2333] disabled:opacity-40 text-[11px] font-bold text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
+                className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#D23F3D] disabled:opacity-40 text-[11px] font-bold text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
               >
                 A-
               </button>
@@ -333,7 +333,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 disabled={fontSize >= FONT_SIZES[FONT_SIZES.length - 1]}
                 title="Tăng cỡ chữ"
                 aria-label="Tăng cỡ chữ"
-                className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#BD2333] disabled:opacity-40 text-[11px] font-bold text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
+                className="w-9 h-9 rounded-full border border-[#E5E5E5] hover:border-[#D23F3D] disabled:opacity-40 text-[11px] font-bold text-[#4F4F4F] flex items-center justify-center transition-colors cursor-pointer bg-white"
               >
                 A+
               </button>
@@ -347,14 +347,14 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#757575]">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
               <Link to="/cau-chuyen#cong-dong" className="hover:text-[#222222]">
-                Hà Nội trong mắt tôi
+                Hà Nội trong tôi
               </Link>
               <span>›</span>
               <Link
-                to={`/kham-pha?cat=${encodeURIComponent(post.category || 'Góc Hà Nội')}`}
-                className="font-semibold text-[#BD2333] hover:underline"
+                to={`/kham-pha?cat=${encodeURIComponent(post.category || 'Tâm sự Hà Nội')}`}
+                className="font-semibold text-[#D23F3D] hover:underline"
               >
-                {post.category || 'Góc Hà Nội'}
+                {post.category || 'Tâm sự Hà Nội'}
               </Link>
             </nav>
             <time className="tabular-nums">{formatVnExpressDate(post.createdAt)}</time>
@@ -418,7 +418,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 <button
                   type="button"
                   onClick={() => navigate('/cau-chuyen')}
-                  className="px-3 py-1.5 rounded-[2px] border border-[#E5E5E5] hover:border-[#BD2333] text-xs font-medium text-[#4F4F4F] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-[2px] border border-[#E5E5E5] hover:border-[#D23F3D] text-xs font-medium text-[#4F4F4F] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Quay lại
                 </button>
@@ -426,7 +426,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3 py-1.5 rounded-[2px] border border-[#E5E5E5] hover:border-[#BD2333] text-xs font-medium text-[#4F4F4F] inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-[2px] border border-[#E5E5E5] hover:border-[#D23F3D] text-xs font-medium text-[#4F4F4F] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Link2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Sao chép liên kết
               </button>
@@ -490,7 +490,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
           <aside className="w-full space-y-6 lg:sticky lg:top-24">
             {/* 1. Location & Mini Leaflet Map */}
             <ScrollReveal className="border border-[#E5E5E5] bg-white p-4 space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#BD2333]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D23F3D]">
                 Địa điểm trong bài
               </p>
               <div>
@@ -499,7 +499,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 </h3>
                 {post.address && (
                   <p className="text-xs text-[#757575] flex items-start gap-1 mt-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#BD2333] shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <MapPin className="w-3.5 h-3.5 text-[#D23F3D] shrink-0 mt-0.5" strokeWidth={1.5} />
                     <span>{post.address}</span>
                   </p>
                 )}
@@ -519,18 +519,18 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                 href={gmapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2 px-3 rounded-[2px] border border-[#E5E5E5] hover:border-[#BD2333] hover:text-[#BD2333] text-xs font-medium text-[#222222] inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 px-3 rounded-[2px] border border-[#E5E5E5] hover:border-[#D23F3D] hover:text-[#D23F3D] text-xs font-medium text-[#222222] inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 Chỉ đường trên Google Maps
                 <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
             </ScrollReveal>
 
-            {/* 2. "Mảnh ghép khác" (Other Published Posts) */}
+            {/* 2. "Những câu chuyện khác" (Other Published Posts) */}
             {sidebarRelated.length > 0 && (
               <ScrollReveal delay={60} className="border border-[#E5E5E5] bg-white p-4">
-                <h3 className="font-article-serif text-lg font-bold text-[#222222] pb-2 border-b border-[#BD2333] inline-block">
-                  Mảnh ghép khác
+                <h3 className="font-article-serif text-lg font-bold text-[#222222] pb-2 border-b border-[#D23F3D] inline-block">
+                  Những câu chuyện khác
                 </h3>
                 <div className="divide-y divide-[#E5E5E5] mt-2">
                   {sidebarRelated.map((item) => {
@@ -560,7 +560,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-[13px] font-semibold text-[#222222] leading-snug line-clamp-3 group-hover:text-[#BD2333] transition-colors">
+                          <h4 className="text-[13px] font-semibold text-[#222222] leading-snug line-clamp-3 group-hover:text-[#D23F3D] transition-colors">
                             {item.headline || item.placeName}
                           </h4>
                           {item.commentCount > 0 && (
@@ -588,7 +588,7 @@ export default function ArticleView({ post, relatedPosts = [], previewMode = fal
               </p>
               <Link
                 to="/dong-gop"
-                className="inline-block text-xs font-semibold text-[#BD2333] hover:underline pt-1"
+                className="inline-block text-xs font-semibold text-[#D23F3D] hover:underline pt-1"
               >
                 Gửi câu chuyện ngay →
               </Link>

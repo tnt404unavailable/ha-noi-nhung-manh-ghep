@@ -14,9 +14,9 @@ export default function ItineraryResultPanel({
 
   if (loading) {
     return (
-      <div className="rounded-md border border-[#E6E6E3] bg-white p-6 sm:p-8 space-y-5">
+      <div className="rounded-md border border-[#004b3F] bg-white p-6 sm:p-8 space-y-5">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#BD2333]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#D23F3D]">
             Đang ghép lộ trình từ các mảnh ghép Hà Nội...
           </p>
         </div>
@@ -25,11 +25,11 @@ export default function ItineraryResultPanel({
           <div className="h-4 w-1/2 bg-[#F7F7F5] rounded" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-3">
             <div className="lg:col-span-7 space-y-3">
-              <div className="h-20 bg-[#F7F7F5] rounded border border-[#E6E6E3]" />
-              <div className="h-20 bg-[#F7F7F5] rounded border border-[#E6E6E3]" />
-              <div className="h-20 bg-[#F7F7F5] rounded border border-[#E6E6E3]" />
+              <div className="h-20 bg-[#F7F7F5] rounded border border-[#004b3F]" />
+              <div className="h-20 bg-[#F7F7F5] rounded border border-[#004b3F]" />
+              <div className="h-20 bg-[#F7F7F5] rounded border border-[#004b3F]" />
             </div>
-            <div className="lg:col-span-5 h-[280px] bg-[#F7F7F5] rounded border border-[#E6E6E3]" />
+            <div className="lg:col-span-5 h-[280px] bg-[#F7F7F5] rounded border border-[#004b3F]" />
           </div>
         </div>
       </div>
@@ -38,12 +38,12 @@ export default function ItineraryResultPanel({
 
   if (error) {
     return (
-      <div className="rounded-md border border-[#BD2333] bg-white p-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#BD2333]">{error}</p>
+      <div className="rounded-md border border-[#D23F3D] bg-white p-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#D23F3D]">{error}</p>
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1.5 rounded border border-[#E6E6E3] text-xs font-medium text-[#1D1D1B] hover:border-[#1D1D1B] cursor-pointer"
+          className="px-3 py-1.5 rounded border border-[#004b3F] text-xs font-medium text-[#1D1D1B] hover:border-[#1D1D1B] cursor-pointer"
         >
           Đóng
         </button>
@@ -56,9 +56,9 @@ export default function ItineraryResultPanel({
   );
 
   return (
-    <div className="rounded-md border border-[#E6E6E3] bg-white overflow-hidden">
+    <div className="rounded-md border border-[#004b3F] bg-white overflow-hidden">
       {/* Header */}
-      <div className="p-6 sm:p-8 border-b border-[#E6E6E3] bg-[#F7F7F5] flex flex-col md:flex-row md:items-start justify-between gap-4">
+      <div className="p-6 sm:p-8 border-b border-[#004b3F] bg-[#F7F7F5] flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
             {itinerary.duration && (
@@ -67,7 +67,7 @@ export default function ItineraryResultPanel({
               </span>
             )}
             {itinerary.vibe && (
-              <span className="px-2.5 py-0.5 rounded border border-[#E6E6E3] bg-white text-[#BD2333]">
+              <span className="px-2.5 py-0.5 rounded border border-[#004b3F] bg-white text-[#D23F3D]">
                 {itinerary.vibe}
               </span>
             )}
@@ -85,7 +85,7 @@ export default function ItineraryResultPanel({
             <button
               type="button"
               onClick={onReset}
-              className="px-3.5 py-1.5 rounded border border-[#E6E6E3] bg-white hover:border-[#1D1D1B] text-xs font-medium text-[#1D1D1B] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#1D1D1B] text-xs font-medium text-[#1D1D1B] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
               Tạo lộ trình khác
@@ -94,7 +94,7 @@ export default function ItineraryResultPanel({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded border border-[#E6E6E3] bg-white hover:border-[#BD2333] hover:text-[#BD2333] text-xs font-medium text-[#666660] inline-flex items-center gap-1 cursor-pointer"
+            className="px-3.5 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] hover:text-[#D23F3D] text-xs font-medium text-[#666660] inline-flex items-center gap-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" strokeWidth={1.5} />
             Đóng lộ trình
@@ -119,11 +119,11 @@ export default function ItineraryResultPanel({
               <ScrollReveal
                 key={`${numLabel}-${stop.placeName}`}
                 delay={Math.min(idx * 50, 240)}
-                className="relative pl-10 pb-6 border-b border-[#E6E6E3] last:border-b-0 last:pb-0"
+                className="relative pl-10 pb-6 border-b border-[#004b3F] last:border-b-0 last:pb-0"
               >
                 {/* Vertical connector line */}
                 {idx < itinerary.stops.length - 1 && (
-                  <span className="absolute left-3 top-7 bottom-0 w-px bg-[#E6E6E3]" />
+                  <span className="absolute left-3 top-7 bottom-0 w-px bg-[#004b3F]" />
                 )}
 
                 {/* Order Circle */}
@@ -134,16 +134,16 @@ export default function ItineraryResultPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {stop.time && (
-                      <span className="text-xs font-semibold tabular-nums text-[#BD2333]">
+                      <span className="text-xs font-semibold tabular-nums text-[#D23F3D]">
                         {stop.time}
                       </span>
                     )}
                     {stop.fromSite && stop.postId ? (
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#BD2333]/10 text-[#BD2333]">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#D23F3D]/10 text-[#D23F3D]">
                         Có bài trên Hanoi Pins
                       </span>
                     ) : (
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F7F7F5] border border-[#E6E6E3] text-[#666660]">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F7F7F5] border border-[#004b3F] text-[#666660]">
                         Gợi ý mở rộng
                       </span>
                     )}
@@ -156,7 +156,7 @@ export default function ItineraryResultPanel({
 
                 {stop.address && (
                   <p className="text-xs text-[#666660] flex items-center gap-1 mt-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#BD2333] shrink-0" strokeWidth={1.5} />
+                    <MapPin className="w-3.5 h-3.5 text-[#D23F3D] shrink-0" strokeWidth={1.5} />
                     <span>{stop.address}</span>
                   </p>
                 )}
@@ -173,7 +173,7 @@ export default function ItineraryResultPanel({
                   {stop.fromSite && stop.postId ? (
                     <Link
                       to={`/cau-chuyen/${encodeURIComponent(stop.postId)}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#BD2333] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#D23F3D] hover:underline"
                     >
                       Đọc bài viết →
                     </Link>
