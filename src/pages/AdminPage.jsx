@@ -302,7 +302,7 @@ export default function AdminPage() {
         type: 'success',
         message:
           nextStatus === 'Đã lên web'
-            ? `Đã xuất bản mảnh ghép ${updated.id} lên website.`
+            ? `Đã xuất bản điểm ghim ${updated.id} lên website.`
             : `Đã cập nhật trạng thái "${nextStatus}" cho ${updated.id}.`,
         postId: nextStatus === 'Đã lên web' ? updated.id : null,
       });
@@ -484,7 +484,7 @@ export default function AdminPage() {
               </p>
               <h1 className="font-serif-editorial text-xl font-semibold">
                 {draft && activeTab === 'cms'
-                  ? `Biên tập mảnh ghép ${draft.id}`
+                  ? `Biên tập điểm ghim ${draft.id}`
                   : 'Quản trị nội dung & cộng đồng'}
               </h1>
             </div>
@@ -826,7 +826,7 @@ export default function AdminPage() {
               })}
             </div>
             <span className="text-xs text-[#666660]">
-              Hiển thị {filteredSubmissions.length} / {submissions.length} mảnh ghép
+              Hiển thị {filteredSubmissions.length} / {submissions.length} điểm ghim
             </span>
           </div>
 
@@ -836,7 +836,7 @@ export default function AdminPage() {
             </div>
           ) : filteredSubmissions.length === 0 ? (
             <div className="py-16 text-center border border-[#004b3F] rounded bg-[#F7F7F5] text-sm text-[#666660]">
-              Không có mảnh ghép nào ở trạng thái "{statusFilter}".
+              Không có điểm ghim nào ở trạng thái "{statusFilter}".
             </div>
           ) : (
             <div className="border border-[#004b3F] rounded overflow-x-auto">

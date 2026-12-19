@@ -31,7 +31,7 @@ export default function EditorialPostCard({ post, isPreview = false }) {
         />
       </div>
       <p className="text-[11px] uppercase tracking-wider text-[#666660]">
-        <span className="text-[#D23F3D] font-semibold">{post.category || 'Góc Hà Nội'}</span> |{' '}
+        <span className="text-[#D23F3D] font-semibold">{post.category || 'Tâm sự Hà Nội'}</span> |{' '}
         {post.placeName || 'Hà Nội'}
       </p>
       <h3 className="text-lg font-semibold mt-1.5 leading-snug text-[#1D1D1B] group-hover:underline decoration-1 underline-offset-4">

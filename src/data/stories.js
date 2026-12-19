@@ -139,7 +139,7 @@ export const communityStories = [
     tag: 'Góc ngắm hoàng hôn',
     image: '/images/stock/hoan-kiem-lake.jpg',
     excerpt:
-      'Mỗi lần công việc quá tải, mình lại vác xe chạy ra đoạn bậc thềm nhìn sang phía đường Thanh Niên lúc năm giờ chiều, ngồi đó ngắm hết hoàng hôn, để cho gió lộng mặt hồ thổi bay hết những điều đang đè nén trong đầu.',
+      'Mỗi lần công việc quá tải, mình lại chạy xe ra đoạn bậc thềm nhìn sang phía đường Thanh Niên lúc năm giờ chiều, ngồi đó ngắm hết hoàng hôn, để cho gió lộng mặt hồ thổi bay hết những điều đang đè nén trong đầu.',
     fullStory:
       'Hà Nội đã chứng kiến 7 năm cuộc đời tôi, từ lúc còn là thằng sinh viên năm nhất chập chững lên Thủ đô đến giờ là thằng kỹ sư ngày ngày cắm cọc trên ghế gõ code. Bảy năm ấy có những ngày vui đến mức chỉ muốn kéo dài mãi, cũng có những lúc công việc, cuộc sống dồn dập khiến tôi chẳng biết phải bắt đầu tháo gỡ từ đâu.\n\nNhững ngày bộn bề quá, tôi thường tự thưởng cho mình một buổi chiều ở góc hồ Trúc Bạch, đoạn ít hàng quán. Chẳng cần đồ uống gì cầu kỳ, chỉ cần mua cốc trà đá rồi ngồi nhìn những chiếc thuyền vịt neo sát bờ, ngắm ánh nắng cuối ngày hắt lên hàng liễu và để gió hồ khẽ lùa qua. Có những lúc mệt quá, buồn quá mà chẳng thiết tha gì nữa, tôi cứ ngồi lặng yên như thế, để cho não bộ trống rỗng. Giữa thành phố rộng lớn và náo nhiệt, góc hồ quen thuộc ấy dường như thu cả thế giới lại vừa bằng một hơi thở sâu.\n\nChốn nhỏ bên hồ đó đã thành một chốn neo cho tâm hồn già cỗi của tôi, thành một góc Hà Nội mà tôi giữ riêng cho mình.',
     reason: 'Một khoảng trống miễn phí và yên bình ngay giữa trung tâm thành phố.',
@@ -154,7 +154,7 @@ export const communityStories = [
     tag: 'Quán cà phê quen',
     image: '/images/stock/hanoi-black-coffee.jpg',
     excerpt:
-      'Quán khá yên tĩnh, không bị ảnh hưởng nhiều bởi tiếng xe ngoài đường, mọi người đến đây cũng đều có ý thức giữ trật tự. Tôi thường chọn một chỗ ngồi quen thuộc, gọi đồ uống rồi bắt đầu làm việc.',
+      'Quán khá yên tĩnh, không bị ảnh hưởng nhiều bởi tiếng xe ngoài đường, mọi người đến đây cũng đều có ý thức giữ trật tự. Tôi thường chọn một chỗ ngồi quen thuộc, gọi đồ uống rồi bắt đầu làm việc. Có hôm ngồi từ đầu giờ chiều đến tận tối, tôi hoàn thành được kha khá bản thảo. Dần dần, nơi này trở thành địa điểm quen thuộc mỗi khi tôi cần tìm một chỗ yên tĩnh để tập trung.',
     fullStory:
       'Cầu thang dẫn lên gác xép hơi dốc và hẹp, vì thế quán ít khi đông khách vãng lai. Tôi thích cái vẻ vắng vẻ ấy, nhất là vào những buổi sáng thứ Tư. Khi ấy, bác chủ quán thường mở hé cánh cửa gỗ, để một chút gió lạnh len qua khe cửa, mang theo cả âm thanh phố xá bên ngoài. Tôi chọn chiếc bàn quen thuộc, gọi một ly nâu nóng rồi thong thả ngồi nhâm nhi. Hơi cà phê ấm quyện trong mùi gỗ cũ, bên ngoài nắng sớm khẽ chạm lên những ô cửa. Có hôm tôi mang theo sách, có hôm lại mở máy tính làm việc, cũng có khi chẳng làm gì, chỉ ngồi nhìn người qua lại dưới phố. Hai tiếng đồng hồ trôi qua thật nhẹ nhàng, không ai giục giã, cũng chẳng có điều gì phải vội. Quán nhỏ ấy cứ thế trở thành một phần quen thuộc của Hà Nội trong tôi, là nơi tôi tìm đến để tận hưởng chút bình yên của riêng mình.',
     reason: 'Không gian giữ được sự tĩnh lặng hiếm hoi giữa những con phố ngày càng ồn ào.',
@@ -167,6 +167,7 @@ export const communityStories = [
     readTime: '3 phút',
     author: 'Bảo Trâm (Sinh viên năm 2)',
     tag: 'Điểm check-in',
+    coords: [21.0285, 105.8542],
     image: '/images/stock/the-huc-bridge.jpg',
     excerpt:
       'Mỗi lần cùng bạn bè dạo chơi trên con phố này, mình lại thấy Hà Nội đáng yêu hơn một chút.',
@@ -183,6 +184,7 @@ export const communityStories = [
     readTime: '3 phút',
     author: 'Thanh Hương (Sinh viên)',
     tag: 'Ẩm thực đường phố',
+    coords: [21.0378, 105.7834],
     image: '/images/stock/night-storefronts.jpg',
     excerpt:
       'Cao lương mĩ vị cũng không khiến mình hạnh phúc bằng lúc ngồi nhâm nhi xiên chiên cùng bạn bè, rì rầm trò chuyện lúc 2 giờ đêm.',

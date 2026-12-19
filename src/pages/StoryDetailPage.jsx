@@ -37,7 +37,7 @@ export default function StoryDetailPage() {
             Không tìm thấy bài viết
           </h1>
           <p className="text-sm text-[#757575]">
-            Mảnh ghép này chưa được xuất bản hoặc không tồn tại.
+            Câu chuyện này chưa được xuất bản hoặc không tồn tại.
           </p>
           <Link
             to="/cau-chuyen"

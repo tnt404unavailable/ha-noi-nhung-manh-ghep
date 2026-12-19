@@ -22,7 +22,7 @@ const EDITORIAL_STEPS = [
   {
     step: 'Bước 03',
     title: 'Xuất bản lên bản đồ & chuyên mục',
-    desc: 'Mảnh ghép được đưa vào kho dữ liệu biên tập (src/data/), gắn ghim lên Bản đồ số và hiển thị tại mục Hà Nội trong tôi.',
+    desc: 'Câu chuyện và điểm ghim được đưa vào kho dữ liệu biên tập (src/data/), gắn ghim lên Bản đồ số và hiển thị tại mục Hà Nội trong tôi.',
     icon: Globe,
   },
 ];
@@ -124,7 +124,7 @@ export default function ContributePage() {
       });
     } catch (err) {
       if (err?.name === 'AbortError') return;
-      setError(err.message || 'Không thể gửi mảnh ghép lúc này. Vui lòng thử lại.');
+      setError(err.message || 'Không thể gửi câu chuyện lúc này. Vui lòng thử lại.');
     } finally {
       setSubmitting(false);
     }
@@ -160,11 +160,11 @@ export default function ContributePage() {
                     Mã tiếp nhận: {submittedItem.receiptId} | Trạng thái: Chờ duyệt
                   </p>
                   <h2 className="text-xl font-semibold mt-1">
-                    Đã ghi nhận mảnh ghép của bạn
+                    Đã ghi nhận câu chuyện của bạn
                   </h2>
                   <p className="text-sm text-[#666660] mt-1 leading-relaxed">
                     Cảm ơn <strong className="text-[#1D1D1B]">{submittedItem.authorName}</strong>.
-                    Mảnh ghép đang ở trạng thái <strong className="text-[#1D1D1B]">Chờ duyệt</strong>{' '}
+                    Câu chuyện đang ở trạng thái <strong className="text-[#1D1D1B]">Chờ duyệt</strong>{' '}
                     trong quy trình biên tập thủ công 3 bước của phiên bản thử nghiệm MVP trước khi
                     được xuất bản lên bản đồ.
                   </p>
@@ -216,7 +216,7 @@ export default function ContributePage() {
                 }}
                 className="px-5 py-2.5 rounded bg-[#D23F3D] hover:bg-[#B53230] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
               >
-                Gửi thêm một mảnh ghép khác
+                Gửi thêm một câu chuyện khác
               </button>
             </div>
           ) : (
@@ -260,7 +260,7 @@ export default function ContributePage() {
                   <ArticleView
                     previewMode={true}
                     post={{
-                      headline: form.placeName || 'Tiêu đề mảnh ghép Hà Nội',
+                      headline: form.placeName || 'Tiêu đề câu chuyện Hà Nội',
                       placeName: form.placeName || 'Địa điểm chưa đặt tên',
                       address: form.address || 'Hà Nội',
                       category: form.category,
@@ -449,7 +449,7 @@ export default function ContributePage() {
                 className="w-full sm:w-auto px-7 py-3 rounded bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-60 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                {submitting ? 'Đang gửi...' : 'Gửi mảnh ghép'}
+                {submitting ? 'Đang gửi...' : 'Gửi gắm câu chuyện'}
               </button>
             </form>
               )}

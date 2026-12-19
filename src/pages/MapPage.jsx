@@ -177,7 +177,7 @@ export default function MapPage() {
           {searchPin && nearestPlaces.length > 0 && (
             <div className="p-3.5 bg-[#F7F7F5] border-b border-[#004b3F]">
               <div className="flex items-center justify-between text-xs font-semibold text-[#D23F3D] mb-2">
-                <span>Mảnh ghép gần vị trí vừa tìm</span>
+                <span>Điểm ghim gần vị trí vừa tìm</span>
                 <button
                   type="button"
                   onClick={clearSearch}

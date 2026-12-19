@@ -325,7 +325,7 @@ export default function Layout({ children }) {
       <footer className="border-t border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <p className="font-accent-script text-xl text-[#1D1D1B]">
+            <p className="font-serif-editorial font-bold text-xl tracking-tight text-[#1D1D1B]">
               Hanoi Pins
             </p>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D23F3D] mt-2">

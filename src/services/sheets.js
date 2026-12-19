@@ -34,7 +34,7 @@ export async function submitContributionToSheet(payload, { signal } = {}) {
 
   if (!resp.ok || !data?.ok) {
     throw new Error(
-      data?.error || 'Hệ thống chưa thể ghi nhận mảnh ghép lúc này. Vui lòng thử lại sau.'
+      data?.error || 'Hệ thống chưa thể ghi nhận câu chuyện lúc này. Vui lòng thử lại sau.'
     );
   }
 

@@ -17,7 +17,7 @@ export default function ItineraryResultPanel({
       <div className="rounded-md border border-[#004b3F] bg-white p-6 sm:p-8 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#D23F3D]">
-            Đang ghép lộ trình từ các mảnh ghép Hà Nội...
+            Đang ghép lộ trình từ các điểm ghim Hà Nội...
           </p>
         </div>
         <div className="space-y-3 animate-pulse">
