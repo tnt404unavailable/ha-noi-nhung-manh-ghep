@@ -1014,8 +1014,30 @@ export default {
       return jsonResponse({ ok: false, error: `Admin endpoint không tồn tại: ${url.pathname}` }, 404, request);
     }
 
-    // Fallback to static Astro build in ./dist
+    // Fallback to static Astro build in ./dist (with subdomain routing for m.hanoipins.io.vn -> /m/*)
     if (env.ASSETS) {
+      const isMobileHost = url.hostname === 'm.hanoipins.io.vn';
+      const isPageMethod = request.method === 'GET' || request.method === 'HEAD';
+      const isStaticAssetPath =
+        url.pathname.startsWith('/_astro/') ||
+        url.pathname.startsWith('/images/') ||
+        url.pathname.startsWith('/audio/') ||
+        url.pathname.startsWith('/m/') ||
+        url.pathname === '/m' ||
+        url.pathname.startsWith('/admin') ||
+        url.pathname.startsWith('/favicon') ||
+        url.pathname.startsWith('/logo') ||
+        /\.[a-z0-9]{2,8}$/i.test(url.pathname);
+
+      if (isMobileHost && isPageMethod && !isStaticAssetPath) {
+        const mappedPath = url.pathname === '/' ? '/m/' : `/m${url.pathname}`;
+        const mobileUrl = new URL(mappedPath + url.search, url.origin);
+        const mobileRes = await env.ASSETS.fetch(new Request(mobileUrl.toString(), request));
+        if (mobileRes.status < 400) {
+          return mobileRes;
+        }
+      }
+
       return env.ASSETS.fetch(request);
     }
     return new Response('Not Found', { status: 404 });

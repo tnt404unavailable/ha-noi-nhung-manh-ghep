@@ -1,0 +1,248 @@
+---
+import MobileLayout from '../../layouts/MobileLayout.astro';
+import { places } from '../../data/places.js';
+import { communityStories, flagshipStory } from '../../data/stories.js';
+
+const eatCount = places.filter((p) => p.category === 'Đi đâu ăn gì').length;
+const playCount = places.filter((p) => p.category === 'Đi đâu chơi gì').length;
+const featuredPlaces = places.filter((p) => p.featured).slice(0, 4);
+const fallbackPlaces = featuredPlaces.length >= 4 ? featuredPlaces : places.slice(0, 4);
+const latestStories = communityStories.slice(0, 3);
+---
+
+<MobileLayout
+  title="Hanoi Pins | Mỗi điểm ghim, một câu chuyện."
+  description="Khám phá ăn uống, điểm chơi và những câu chuyện Hà Nội đời thường trên phiên bản di động siêu nhẹ."
+  canonicalPath="/"
+  activeTab="home"
+  preloadImage="/images/stock/hoan-kiem-lake.webp"
+>
+  <!-- Hero Card -->
+  <section class="hp-m-card relative mb-4" aria-label="Giới thiệu Hanoi Pins">
+    <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#120E05]">
+      <img
+        src="/images/stock/hoan-kiem-lake.webp"
+        alt="Hồ Hoàn Kiếm, Hà Nội"
+        width="640"
+        height="400"
+        loading="eager"
+        fetchpriority="high"
+        decoding="sync"
+        class="h-full w-full object-cover"
+      />
+      <div
+        class="absolute inset-0"
+        style="background: linear-gradient(180deg, rgba(18,14,5,0.12) 0%, rgba(18,14,5,0.82) 100%);"
+      ></div>
+      <div class="absolute inset-x-0 bottom-0 p-4 text-white">
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#F5C438] mb-1">
+          Hanoi Pins · Bản siêu nhẹ
+        </p>
+        <h1 class="text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em] m-0">
+          Mỗi điểm ghim, một câu chuyện.
+        </h1>
+        <p class="text-[13px] leading-[1.45] text-white/85 mt-1.5 mb-0">
+          {places.length} địa điểm Hà Nội chọn lọc & ký ức bạn đọc.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Pillar Quick Links -->
+  <section class="grid grid-cols-2 gap-2.5 mb-5" aria-label="Chọn nhanh chuyên mục">
+    <a
+      href="/m/kham-pha/?cat=eat"
+      class="hp-m-surface p-3.5 no-underline flex flex-col gap-1"
+      style="color: var(--m-ink);"
+    >
+      <span class="text-[11px] font-bold uppercase tracking-[0.06em]" style="color: var(--m-accent-text);">
+        Chuyên mục 01
+      </span>
+      <span class="text-[15px] font-extrabold leading-tight">Đi đâu ăn gì</span>
+      <span class="text-[12px]" style="color: var(--m-ink-muted);">{eatCount} quán quen</span>
+    </a>
+    <a
+      href="/m/kham-pha/?cat=play"
+      class="hp-m-surface p-3.5 no-underline flex flex-col gap-1"
+      style="color: var(--m-ink);"
+    >
+      <span class="text-[11px] font-bold uppercase tracking-[0.06em]" style="color: var(--m-accent-text);">
+        Chuyên mục 02
+      </span>
+      <span class="text-[15px] font-extrabold leading-tight">Đi đâu chơi gì</span>
+      <span class="text-[12px]" style="color: var(--m-ink-muted);">{playCount} góc Hà Nội</span>
+    </a>
+  </section>
+
+  <!-- Live D1 Published Posts (hydrated with tiny vanilla fetch) -->
+  <section id="hp-m-live-section" class="mb-5" style="display:none;" aria-label="Bài viết mới từ bạn đọc">
+    <div class="flex items-center justify-between mb-2.5">
+      <h2 class="text-[16px] font-extrabold m-0">Vừa lên sóng</h2>
+      <a href="/m/cau-chuyen/" class="text-[12px] font-semibold no-underline" style="color: var(--m-accent-text);">
+        Xem tất cả →
+      </a>
+    </div>
+    <div id="hp-m-live-list" class="flex flex-col gap-2.5"></div>
+  </section>
+
+  <!-- Flagship Story Card -->
+  <section class="mb-5" aria-label="Phóng sự nổi bật">
+    <div class="flex items-center justify-between mb-2.5">
+      <h2 class="text-[16px] font-extrabold m-0">Phóng sự nổi bật</h2>
+      <a href="/m/cau-chuyen/" class="text-[12px] font-semibold no-underline" style="color: var(--m-accent-text);">
+        Đọc ngay →
+      </a>
+    </div>
+    <a href="/m/cau-chuyen/#flagship" class="hp-m-card block no-underline" style="color: var(--m-ink);">
+      <div class="aspect-[16/9] w-full overflow-hidden bg-[#120E05]">
+        <img
+          src={flagshipStory.coverImage}
+          alt={flagshipStory.title}
+          width="640"
+          height="360"
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover"
+        />
+      </div>
+      <div class="p-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-[0.08em] m-0 mb-1" style="color: var(--m-accent-text);">
+          {flagshipStory.category} · {flagshipStory.readTime}
+        </p>
+        <h3 class="text-[16px] font-extrabold leading-snug m-0">{flagshipStory.title}</h3>
+        <p class="text-[13px] leading-relaxed mt-1.5 mb-0 hp-m-line-clamp-2" style="color: var(--m-ink-muted);">
+          {flagshipStory.subtitle}
+        </p>
+      </div>
+    </a>
+  </section>
+
+  <!-- Featured Places Grid -->
+  <section class="mb-5" aria-label="Địa điểm gợi ý">
+    <div class="flex items-center justify-between mb-2.5">
+      <h2 class="text-[16px] font-extrabold m-0">Điểm ghim nổi bật</h2>
+      <a href="/m/kham-pha/" class="text-[12px] font-semibold no-underline" style="color: var(--m-accent-text);">
+        Tất cả {places.length} →
+      </a>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">
+      {fallbackPlaces.map((place) => (
+        <a
+          href={`/m/kham-pha/?q=${encodeURIComponent(place.name)}`}
+          class="hp-m-card block no-underline"
+          style="color: var(--m-ink);"
+        >
+          <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--m-surface);">
+            <img
+              src={place.image}
+              alt={place.name}
+              width="320"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          <div class="p-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0 mb-0.5" style="color: var(--m-accent-text);">
+              {place.district}
+            </p>
+            <h3 class="text-[13px] font-bold leading-snug m-0 hp-m-line-clamp-2">{place.name}</h3>
+            <p class="text-[11px] m-0 mt-1" style="color: var(--m-ink-muted);">{place.spaceOrPrice}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Latest Community Stories -->
+  <section class="mb-5" aria-label="Câu chuyện cộng đồng">
+    <div class="flex items-center justify-between mb-2.5">
+      <h2 class="text-[16px] font-extrabold m-0">Hà Nội trong mắt tôi</h2>
+      <a href="/m/cau-chuyen/" class="text-[12px] font-semibold no-underline" style="color: var(--m-accent-text);">
+        Xem thêm →
+      </a>
+    </div>
+    <div class="flex flex-col gap-2.5">
+      {latestStories.map((story) => (
+        <a
+          href={`/cau-chuyen/?bai=${encodeURIComponent(story.id)}`}
+          class="hp-m-card flex gap-3 p-2.5 no-underline items-center"
+          style="color: var(--m-ink);"
+        >
+          <img
+            src={story.image}
+            alt={story.placeName}
+            width="84"
+            height="84"
+            loading="lazy"
+            decoding="async"
+            class="w-[84px] h-[84px] rounded-lg object-cover shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0 mb-0.5" style="color: var(--m-accent-text);">
+              {story.tag} · {story.readTime}
+            </p>
+            <h3 class="text-[14px] font-bold leading-snug m-0 hp-m-line-clamp-2">{story.placeName}</h3>
+            <p class="text-[12px] m-0 mt-1 truncate" style="color: var(--m-ink-muted);">{story.author}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- CTA Contribute -->
+  <section class="hp-m-surface p-4 mb-2" aria-label="Đóng góp địa điểm">
+    <p class="text-[11px] font-bold uppercase tracking-[0.08em] m-0 mb-1" style="color: var(--m-accent-text);">
+      Tòa soạn mở
+    </p>
+    <h2 class="text-[17px] font-extrabold m-0 leading-snug">Gửi một điểm ghim của riêng bạn</h2>
+    <p class="text-[13px] leading-relaxed mt-1.5 mb-3" style="color: var(--m-ink-muted);">
+      Chia sẻ quán quen, góc phố yên tĩnh hoặc ảnh/video Hà Nội trực tiếp từ điện thoại.
+    </p>
+    <a href="/m/dong-gop/" class="hp-m-btn-primary w-full">Gửi mảnh ghép ngay →</a>
+  </section>
+
+  <script>
+    async function loadLiveMobilePosts() {
+      const section = document.getElementById('hp-m-live-section');
+      const list = document.getElementById('hp-m-live-list');
+      if (!section || !list || list.dataset.loaded === '1') return;
+      list.dataset.loaded = '1';
+      try {
+        const res = await fetch('/api/posts', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = Array.isArray(data?.items) ? data.items.slice(0, 3) : [];
+        if (!items.length) return;
+        list.innerHTML = '';
+        for (const item of items) {
+          const a = document.createElement('a');
+          a.href = `/cau-chuyen/?bai=${encodeURIComponent(item.id)}`;
+          a.className = 'hp-m-card flex gap-3 p-2.5 no-underline items-center';
+          a.style.color = 'var(--m-ink)';
+          const isVideo = /\.(mp4|mov|webm|m4v|3gp|ogv)(\?|$)/i.test(item.mediaUrl || '');
+          const thumbHtml =
+            item.mediaUrl && !isVideo
+              ? `<img src="${item.mediaUrl.replace(/"/g, '&quot;')}" alt="" width="72" height="72" loading="lazy" class="w-[72px] h-[72px] rounded-lg object-cover shrink-0" />`
+              : `<div class="w-[72px] h-[72px] rounded-lg shrink-0 flex items-center justify-center text-[11px] font-bold" style="background: var(--m-surface); color: var(--m-accent-text); border: 1px solid var(--m-border);">${isVideo ? 'VIDEO' : 'MỚI'}</div>`;
+          const safeTitle = String(item.headline || item.placeName || 'Điểm ghim mới')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          const safeMeta = String(`${item.category || 'Tâm sự Hà Nội'} · ${item.author || 'Bạn đọc'}`)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          a.innerHTML = `${thumbHtml}<div class="min-w-0 flex-1"><p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0 mb-0.5" style="color: var(--m-accent-text);">Bài cộng đồng</p><h3 class="text-[14px] font-bold leading-snug m-0 hp-m-line-clamp-2">${safeTitle}</h3><p class="text-[12px] m-0 mt-1 truncate" style="color: var(--m-ink-muted);">${safeMeta}</p></div>`;
+          list.appendChild(a);
+        }
+        section.style.display = 'block';
+      } catch {
+        // Silent fail: static content stays visible immediately
+      }
+    }
+    document.addEventListener('astro:page-load', loadLiveMobilePosts);
+    loadLiveMobilePosts();
+  </script>
+</MobileLayout>

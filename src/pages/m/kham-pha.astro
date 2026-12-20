@@ -1,0 +1,252 @@
+---
+import MobileLayout from '../../layouts/MobileLayout.astro';
+import { places, PLACE_CATEGORIES } from '../../data/places.js';
+---
+
+<MobileLayout
+  title="Khám phá 40 địa điểm Hà Nội | Hanoi Pins Mobile"
+  description="Danh sách 40 quán ăn và điểm chơi Hà Nội được chọn lọc, lọc nhanh và mở chỉ đường tức thì."
+  canonicalPath="/kham-pha/"
+  activeTab="explore"
+>
+  <header class="mb-3">
+    <p class="text-[11px] font-bold uppercase tracking-[0.1em] m-0" style="color: var(--m-accent-text);">
+      Cẩm nang bỏ túi
+    </p>
+    <h1 class="text-[22px] font-extrabold leading-tight m-0 mt-0.5">Khám phá Hà Nội</h1>
+    <p class="text-[13px] m-0 mt-1" style="color: var(--m-ink-muted);">
+      <span id="hp-m-place-count">{places.length}</span> địa điểm · chạm để xem chi tiết & chỉ đường.
+    </p>
+  </header>
+
+  <!-- Search + Filter -->
+  <div class="sticky top-[54px] z-20 pb-3 pt-1" style="background-color: var(--m-bg);">
+    <input
+      type="search"
+      id="hp-m-search"
+      class="hp-m-input mb-2.5"
+      placeholder="Tìm tên quán, phố, quận..."
+      aria-label="Tìm kiếm địa điểm Hà Nội"
+    />
+    <div class="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Lọc danh mục">
+      {PLACE_CATEGORIES.map((cat, idx) => (
+        <button
+          type="button"
+          class={`hp-m-chip ${idx === 0 ? 'is-active' : ''}`}
+          data-filter-cat={cat}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Places List -->
+  <div id="hp-m-places-grid" class="grid grid-cols-1 gap-3">
+    {places.map((p) => {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        p.address || `${p.name}, Hà Nội`
+      )}`;
+      return (
+        <article
+          class="hp-m-card flex gap-3 p-2.5 cursor-pointer"
+          data-place-card
+          data-category={p.category}
+          data-search={`${p.name} ${p.district} ${p.address} ${p.shortStory}`.toLowerCase()}
+          data-json={JSON.stringify({
+            name: p.name,
+            category: p.category,
+            district: p.district,
+            address: p.address,
+            spaceOrPrice: p.spaceOrPrice,
+            bestTime: p.bestTime,
+            image: p.image,
+            photoCredit: p.photoCredit || '',
+            shortStory: p.shortStory,
+            fullNote: p.fullNote,
+            mapsUrl,
+          })}
+        >
+          <img
+            src={p.image}
+            alt={p.name}
+            width="96"
+            height="96"
+            loading="lazy"
+            decoding="async"
+            class="w-[96px] h-[96px] rounded-lg object-cover shrink-0"
+            style="background: var(--m-surface);"
+          />
+          <div class="min-w-0 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0" style="color: var(--m-accent-text);">
+                {p.category} · {p.district}
+              </p>
+              <h2 class="text-[15px] font-extrabold leading-snug m-0 mt-0.5 hp-m-line-clamp-2">{p.name}</h2>
+              <p class="text-[12px] leading-snug m-0 mt-1 hp-m-line-clamp-2" style="color: var(--m-ink-muted);">
+                {p.shortStory}
+              </p>
+            </div>
+            <p class="text-[11px] font-semibold m-0 mt-1.5 truncate" style="color: var(--m-ink);">
+              {p.spaceOrPrice}
+            </p>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <p id="hp-m-empty-state" class="text-center text-[13px] py-10" style="display:none; color: var(--m-ink-muted);">
+    Không tìm thấy địa điểm nào khớp từ khóa.
+  </p>
+
+  <!-- Native HTML Dialog for Place Detail -->
+  <dialog id="hp-m-place-dialog" class="hp-m-dialog" aria-labelledby="dlg-title">
+    <div class="flex flex-col max-h-[90dvh]">
+      <div class="relative aspect-[16/10] w-full shrink-0 bg-[#120E05]">
+        <img id="dlg-img" src="" alt="" class="w-full h-full object-cover" />
+        <button
+          type="button"
+          id="dlg-close"
+          class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center text-[18px] font-bold cursor-pointer border-0"
+          style="background: rgba(18,14,5,0.78); color: #FFFFFF;"
+          aria-label="Đóng"
+        >
+          ×
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <p id="dlg-meta" class="text-[11px] font-bold uppercase tracking-[0.08em] m-0" style="color: var(--m-accent-text);"></p>
+        <h2 id="dlg-title" class="text-[20px] font-extrabold leading-snug m-0 mt-1"></h2>
+        <p id="dlg-credit" class="text-[11px] m-0 mt-1" style="color: var(--m-ink-muted);"></p>
+
+        <div class="hp-m-surface p-3 mt-3 text-[13px] space-y-1.5">
+          <div><strong>Địa chỉ:</strong> <span id="dlg-address"></span></div>
+          <div><strong>Chi phí / không gian:</strong> <span id="dlg-price"></span></div>
+          <div><strong>Thời điểm đẹp nhất:</strong> <span id="dlg-time"></span></div>
+        </div>
+
+        <p id="dlg-story" class="text-[14px] leading-relaxed mt-3 mb-2"></p>
+        <p id="dlg-note" class="text-[13px] leading-relaxed m-0" style="color: var(--m-ink-muted);"></p>
+      </div>
+      <div class="p-3 border-t flex gap-2" style="border-color: var(--m-border); background: var(--m-bg);">
+        <a
+          id="dlg-maps"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hp-m-btn-primary flex-1"
+        >
+          Mở Google Maps →
+        </a>
+        <button type="button" id="dlg-close-btn" class="hp-m-btn-outline">Đóng</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    function initExploreMobile() {
+      const searchInput = document.getElementById('hp-m-search') as HTMLInputElement | null;
+      const countEl = document.getElementById('hp-m-place-count');
+      const emptyEl = document.getElementById('hp-m-empty-state');
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-place-card]'));
+      const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]'));
+      const dialog = document.getElementById('hp-m-place-dialog') as HTMLDialogElement | null;
+
+      if (!cards.length) return;
+      let activeCat = 'Tất cả';
+
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      if (catParam === 'eat') activeCat = 'Đi đâu ăn gì';
+      else if (catParam === 'play') activeCat = 'Đi đâu chơi gì';
+      const qParam = params.get('q');
+      if (qParam && searchInput) searchInput.value = qParam;
+
+      function applyFilter() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let shown = 0;
+        for (const card of cards) {
+          const catOk = activeCat === 'Tất cả' || card.dataset.category === activeCat;
+          const qOk = !q || (card.dataset.search || '').includes(q);
+          const visible = catOk && qOk;
+          card.style.display = visible ? 'flex' : 'none';
+          if (visible) shown++;
+        }
+        if (countEl) countEl.textContent = String(shown);
+        if (emptyEl) emptyEl.style.display = shown === 0 ? 'block' : 'none';
+        for (const chip of chips) {
+          chip.classList.toggle('is-active', chip.dataset.filterCat === activeCat);
+        }
+      }
+
+      for (const chip of chips) {
+        if (chip.dataset.bound === '1') continue;
+        chip.dataset.bound = '1';
+        chip.addEventListener('click', () => {
+          activeCat = chip.dataset.filterCat || 'Tất cả';
+          applyFilter();
+        });
+      }
+
+      if (searchInput && searchInput.dataset.bound !== '1') {
+        searchInput.dataset.bound = '1';
+        searchInput.addEventListener('input', applyFilter);
+      }
+
+      for (const card of cards) {
+        if (card.dataset.bound === '1') continue;
+        card.dataset.bound = '1';
+        card.addEventListener('click', () => {
+          if (!dialog || !card.dataset.json) return;
+          try {
+            const p = JSON.parse(card.dataset.json);
+            const img = document.getElementById('dlg-img') as HTMLImageElement | null;
+            if (img) {
+              img.src = p.image || '';
+              img.alt = p.name || '';
+            }
+            const setTxt = (id: string, v: string) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = v || '';
+            };
+            setTxt('dlg-meta', `${p.category} · ${p.district}`);
+            setTxt('dlg-title', p.name);
+            setTxt('dlg-credit', p.photoCredit || '');
+            setTxt('dlg-address', p.address);
+            setTxt('dlg-price', p.spaceOrPrice);
+            setTxt('dlg-time', p.bestTime);
+            setTxt('dlg-story', p.shortStory);
+            setTxt('dlg-note', p.fullNote);
+            const maps = document.getElementById('dlg-maps') as HTMLAnchorElement | null;
+            if (maps) maps.href = p.mapsUrl || '#';
+            dialog.showModal();
+          } catch {}
+        });
+      }
+
+      const closeDialog = () => dialog?.close();
+      const closeX = document.getElementById('dlg-close');
+      const closeBtn = document.getElementById('dlg-close-btn');
+      if (closeX && closeX.dataset.bound !== '1') {
+        closeX.dataset.bound = '1';
+        closeX.addEventListener('click', closeDialog);
+      }
+      if (closeBtn && closeBtn.dataset.bound !== '1') {
+        closeBtn.dataset.bound = '1';
+        closeBtn.addEventListener('click', closeDialog);
+      }
+      if (dialog && dialog.dataset.bound !== '1') {
+        dialog.dataset.bound = '1';
+        dialog.addEventListener('click', (e) => {
+          if (e.target === dialog) closeDialog();
+        });
+      }
+
+      applyFilter();
+    }
+
+    document.addEventListener('astro:page-load', initExploreMobile);
+    initExploreMobile();
+  </script>
+</MobileLayout>

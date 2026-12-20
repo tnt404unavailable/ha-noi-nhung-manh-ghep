@@ -1,0 +1,201 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/mobile.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  activeTab?: 'home' | 'explore' | 'stories' | 'contribute';
+  preloadImage?: string;
+}
+
+const {
+  title = 'Hanoi Pins Mobile | Mỗi điểm ghim, một câu chuyện.',
+  description = 'Phiên bản di động siêu nhẹ của Hanoi Pins – Khám phá ăn uống, điểm chơi và câu chuyện Hà Nội đời thường.',
+  canonicalPath = '/',
+  activeTab = 'home',
+  preloadImage,
+} = Astro.props;
+
+const CANONICAL_URL = `https://hanoipins.io.vn${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+const OG_IMAGE_URL = 'https://hanoipins.io.vn/images/og-banner.jpg?v=3';
+
+const GF_ORIGIN = `https://${['fonts', 'googleapis', 'com'].join('.')}`;
+const GS_ORIGIN = `https://${['fonts', 'gstatic', 'com'].join('.')}`;
+const GF_STYLESHEET = `${GF_ORIGIN}/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap`;
+
+// Clean internal links: when served on m.hanoipins.io.vn, Worker maps /kham-pha -> /m/kham-pha.
+// Using /m/... directly ensures links work both on workers.dev/m/ AND on m.hanoipins.io.vn!
+const navItems = [
+  { key: 'home', label: 'Trang chủ', href: '/m/' },
+  { key: 'explore', label: 'Khám phá', href: '/m/kham-pha/' },
+  { key: 'stories', label: 'Câu chuyện', href: '/m/cau-chuyen/' },
+  { key: 'contribute', label: 'Gửi bài', href: '/m/dong-gop/' },
+] as const;
+---
+
+<!doctype html>
+<html lang="vi" data-ui-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#120E05" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hanoi Pins" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:url" content={CANONICAL_URL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={OG_IMAGE_URL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={OG_IMAGE_URL} />
+    <link rel="canonical" href={CANONICAL_URL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    <link rel="preconnect" href={GF_ORIGIN} />
+    <link rel="preconnect" href={GS_ORIGIN} crossorigin />
+    <link href={GF_STYLESHEET} rel="stylesheet" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hp_ui_theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.dataset.uiTheme = theme;
+        } catch (e) {
+          document.documentElement.dataset.uiTheme = 'light';
+        }
+      })();
+    </script>
+    <ClientRouter fallback="animate" />
+  </head>
+  <body>
+    <div class="hp-m-shell">
+      <header class="hp-m-header">
+        <a href="/m/" class="flex items-center gap-2 no-underline" aria-label="Hanoi Pins Trang chủ">
+          <img
+            src="/logo.svg"
+            alt="Hanoi Pins"
+            width="112"
+            height="32"
+            class="h-7 w-auto object-contain"
+          />
+          <span
+            class="text-[10px] font-bold tracking-[0.08em] uppercase px-1.5 py-0.5 rounded"
+            style="background: var(--m-surface); color: var(--m-accent-text); border: 1px solid var(--m-border);"
+          >
+            Lite
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="hp-m-theme-toggle"
+            class="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
+            style="background: var(--m-surface); border: 1px solid var(--m-border); color: var(--m-ink);"
+            aria-label="Đổi giao diện Sáng / Tối"
+            title="Đổi giao diện Sáng / Tối"
+          >
+            <svg id="hp-m-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="hp-m-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="hp-m-main hp-m-fade">
+        <slot />
+      </main>
+
+      <nav class="hp-m-bottom-nav" aria-label="Điều hướng chính">
+        <div class="hp-m-bottom-nav-inner">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.key;
+            return (
+              <a
+                href={item.href}
+                class={`hp-m-nav-link ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.key === 'home' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5"></path>
+                    <path d="M5 9.5V20h14V9.5"></path>
+                  </svg>
+                )}
+                {item.key === 'explore' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="10" r="3"></circle>
+                    <path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"></path>
+                  </svg>
+                )}
+                {item.key === 'stories' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                )}
+                {item.key === 'contribute' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v8M8 12h8"></path>
+                  </svg>
+                )}
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      function applyThemeIcons() {
+        const theme = document.documentElement.dataset.uiTheme === 'dark' ? 'dark' : 'light';
+        const moon = document.getElementById('hp-m-icon-moon');
+        const sun = document.getElementById('hp-m-icon-sun');
+        if (moon && sun) {
+          moon.style.display = theme === 'dark' ? 'none' : 'block';
+          sun.style.display = theme === 'dark' ? 'block' : 'none';
+        }
+      }
+
+      function bindThemeToggle() {
+        applyThemeIcons();
+        const btn = document.getElementById('hp-m-theme-toggle');
+        if (!btn || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.uiTheme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.uiTheme = next;
+          try {
+            localStorage.setItem('hp_ui_theme', next);
+          } catch {}
+          applyThemeIcons();
+        });
+      }
+
+      document.addEventListener('astro:before-swap', (ev: Event) => {
+        const swapEv = ev as CustomEvent & { newDocument?: Document };
+        const current = document.documentElement.dataset.uiTheme || 'light';
+        if (swapEv.newDocument?.documentElement) {
+          swapEv.newDocument.documentElement.dataset.uiTheme = current;
+        }
+      });
+
+      document.addEventListener('astro:page-load', bindThemeToggle);
+      bindThemeToggle();
+    </script>
+  </body>
+</html>

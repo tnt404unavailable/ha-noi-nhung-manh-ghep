@@ -1,0 +1,294 @@
+---
+import MobileLayout from '../../layouts/MobileLayout.astro';
+import { CONTRIBUTE_CATEGORIES } from '../../data/places.js';
+---
+
+<MobileLayout
+  title="Gửi mảnh ghép Hà Nội | Hanoi Pins Mobile"
+  description="Gửi nhanh địa điểm, câu chuyện, ảnh hoặc video Hà Nội trực tiếp từ điện thoại lên hệ thống Hanoi Pins."
+  canonicalPath="/dong-gop/"
+  activeTab="contribute"
+>
+  <header class="mb-4">
+    <p class="text-[11px] font-bold uppercase tracking-[0.1em] m-0" style="color: var(--m-accent-text);">
+      Tòa soạn mở
+    </p>
+    <h1 class="text-[22px] font-extrabold leading-tight m-0 mt-0.5">Gửi một mảnh ghép</h1>
+    <p class="text-[13px] m-0 mt-1" style="color: var(--m-ink-muted);">
+      Ảnh/video tải thẳng lên Cloudflare R2 siêu nhanh, bài được biên tập duyệt trước khi đăng.
+    </p>
+  </header>
+
+  <div id="hp-m-success" class="hp-m-surface p-4 mb-4" style="display:none;">
+    <p class="text-[11px] font-bold uppercase tracking-[0.08em] m-0" style="color: var(--m-accent-text);">
+      Đã tiếp nhận
+    </p>
+    <h2 class="text-[18px] font-extrabold m-0 mt-1">Cảm ơn bạn đã gửi câu chuyện!</h2>
+    <p class="text-[13px] leading-relaxed mt-1.5 mb-3" style="color: var(--m-ink-muted);">
+      Mã tiếp nhận: <strong id="hp-m-success-id"></strong>. Bài đang ở trạng thái <strong>Chờ duyệt</strong>.
+    </p>
+    <button type="button" id="hp-m-reset-btn" class="hp-m-btn-primary w-full">
+      Gửi thêm mảnh ghép khác
+    </button>
+  </div>
+
+  <form id="hp-m-contrib-form" class="hp-m-card p-4 space-y-3.5" novalidate>
+    <div>
+      <label class="block text-[12px] font-bold mb-1" for="f-place">Tên địa điểm / Góc phố *</label>
+      <input id="f-place" name="placeName" type="text" required class="hp-m-input" placeholder="VD: Cà phê gác xép Hàng Đào" />
+    </div>
+
+    <div>
+      <label class="block text-[12px] font-bold mb-1" for="f-address">Địa chỉ / Khu vực *</label>
+      <input id="f-address" name="address" type="text" required class="hp-m-input" placeholder="VD: Ngõ 12 Hàng Đào, Hoàn Kiếm" />
+    </div>
+
+    <div>
+      <label class="block text-[12px] font-bold mb-1" for="f-cat">Chuyên mục *</label>
+      <select id="f-cat" name="category" class="hp-m-select">
+        {CONTRIBUTE_CATEGORIES.map((c) => (
+          <option value={c}>{c}</option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-[12px] font-bold mb-1" for="f-story">Câu chuyện / Cảm nhận *</label>
+      <textarea
+        id="f-story"
+        name="story"
+        rows="4"
+        required
+        class="hp-m-textarea"
+        placeholder="Kể một kỷ niệm, hương vị, hoặc khoảnh khắc đáng nhớ của bạn ở nơi này..."
+      ></textarea>
+    </div>
+
+    <!-- Media Upload to R2 or External URL -->
+    <div class="hp-m-surface p-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[12px] font-bold">Ảnh hoặc video (tùy chọn)</span>
+        <span class="text-[11px]" style="color: var(--m-ink-muted);">Ảnh ≤ 10MB · Video ≤ 50MB</span>
+      </div>
+
+      <label class="hp-m-btn-outline w-full cursor-pointer text-center">
+        <span>Chọn ảnh / video từ điện thoại</span>
+        <input id="f-file" type="file" accept="image/*,video/*" class="hidden" />
+      </label>
+
+      <input
+        id="f-media-url"
+        name="mediaUrl"
+        type="url"
+        class="hp-m-input"
+        placeholder="Hoặc dán link ảnh / Google Drive..."
+      />
+
+      <p id="f-upload-status" class="text-[12px] m-0" style="display:none; color: var(--m-accent-text);"></p>
+      <div id="f-media-preview" style="display:none;"></div>
+    </div>
+
+    <div>
+      <label class="block text-[12px] font-bold mb-1" for="f-author">Bút danh của bạn *</label>
+      <input id="f-author" name="author" type="text" required class="hp-m-input" placeholder="VD: Minh Anh (Cầu Giấy)" />
+    </div>
+
+    <label class="flex items-start gap-2.5 text-[12px] leading-relaxed cursor-pointer">
+      <input id="f-consent" type="checkbox" class="mt-0.5 w-4 h-4 shrink-0 accent-[#B47B00]" />
+      <span style="color: var(--m-ink-muted);">
+        Tôi đồng ý để Hanoi Pins biên tập và đăng tải câu chuyện, hình ảnh/video này kèm bút danh.
+      </span>
+    </label>
+
+    <p id="hp-m-error" class="text-[12px] font-semibold m-0 p-2.5 rounded-lg" style="display:none; background: #FEE2E2; color: #991B1B;"></p>
+
+    <button type="submit" id="hp-m-submit-btn" class="hp-m-btn-primary w-full">
+      Gửi mảnh ghép
+    </button>
+  </form>
+
+  <script>
+    const MAX_IMG = 10 * 1024 * 1024;
+    const MAX_VID = 50 * 1024 * 1024;
+    const isVideoName = (s: string) => /\.(mp4|mov|webm|m4v|3gp|ogv)(\?|$)/i.test(s || '');
+
+    function initMobileContribute() {
+      const form = document.getElementById('hp-m-contrib-form') as HTMLFormElement | null;
+      if (!form || form.dataset.bound === '1') return;
+      form.dataset.bound = '1';
+
+      const fileInput = document.getElementById('f-file') as HTMLInputElement;
+      const urlInput = document.getElementById('f-media-url') as HTMLInputElement;
+      const statusEl = document.getElementById('f-upload-status')!;
+      const previewEl = document.getElementById('f-media-preview')!;
+      const errEl = document.getElementById('hp-m-error')!;
+      const submitBtn = document.getElementById('hp-m-submit-btn') as HTMLButtonElement;
+      const successBox = document.getElementById('hp-m-success')!;
+      const successId = document.getElementById('hp-m-success-id')!;
+      const resetBtn = document.getElementById('hp-m-reset-btn')!;
+
+      let uploadedUrl = '';
+
+      const showError = (msg: string) => {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+      };
+      const clearError = () => {
+        errEl.style.display = 'none';
+      };
+
+      const renderPreview = (src: string, isVid: boolean) => {
+        previewEl.innerHTML = '';
+        if (isVid) {
+          const v = document.createElement('video');
+          v.src = src;
+          v.controls = true;
+          v.playsInline = true;
+          v.muted = true;
+          v.className = 'w-full rounded-lg max-h-[240px] bg-black';
+          previewEl.appendChild(v);
+        } else {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = 'Xem trước';
+          img.className = 'w-full rounded-lg max-h-[220px] object-cover';
+          previewEl.appendChild(img);
+        }
+        previewEl.style.display = 'block';
+      };
+
+      fileInput.addEventListener('change', async () => {
+        clearError();
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const isVid = file.type.startsWith('video/') || isVideoName(file.name);
+        if (isVid && file.size > MAX_VID) {
+          showError('Video vượt quá giới hạn 50 MB.');
+          fileInput.value = '';
+          return;
+        }
+        if (!isVid && file.size > MAX_IMG) {
+          showError('Ảnh vượt quá giới hạn 10 MB.');
+          fileInput.value = '';
+          return;
+        }
+
+        const localBlob = URL.createObjectURL(file);
+        renderPreview(localBlob, isVid);
+        statusEl.textContent = isVid ? 'Đang tải video lên R2...' : 'Đang tải ảnh lên R2...';
+        statusEl.style.display = 'block';
+        submitBtn.disabled = true;
+
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || !data?.ok || !data?.url) {
+            throw new Error(data?.error || 'Tải tệp lên thất bại.');
+          }
+          uploadedUrl = data.url;
+          urlInput.value = data.url;
+          statusEl.textContent = 'Đã tải lên R2 thành công.';
+        } catch (err: any) {
+          uploadedUrl = '';
+          statusEl.style.display = 'none';
+          showError(err?.message || 'Không thể tải tệp lên. Bạn có thể dán link ảnh bên dưới.');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      urlInput.addEventListener('input', () => {
+        const val = urlInput.value.trim();
+        if (!val) {
+          previewEl.style.display = 'none';
+          return;
+        }
+        if (/^https?:\/\//i.test(val)) {
+          renderPreview(val, isVideoName(val));
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearError();
+        const placeName = (document.getElementById('f-place') as HTMLInputElement).value.trim();
+        const address = (document.getElementById('f-address') as HTMLInputElement).value.trim();
+        const category = (document.getElementById('f-cat') as HTMLSelectElement).value;
+        const story = (document.getElementById('f-story') as HTMLTextAreaElement).value.trim();
+        const author = (document.getElementById('f-author') as HTMLInputElement).value.trim();
+        const consent = (document.getElementById('f-consent') as HTMLInputElement).checked;
+        let mediaUrl = (uploadedUrl || urlInput.value.trim());
+
+        if (!placeName || !address || !story || !author) {
+          showError('Vui lòng điền đủ tên địa điểm, địa chỉ, câu chuyện và bút danh.');
+          return;
+        }
+        if (!consent) {
+          showError('Vui lòng tích đồng ý cho phép biên tập và đăng tải.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang gửi...';
+
+        try {
+          if (mediaUrl && !mediaUrl.includes('/api/media/uploads/') && /^https?:\/\//i.test(mediaUrl)) {
+            statusEl.textContent = 'Đang lưu ảnh vào kho R2...';
+            statusEl.style.display = 'block';
+            try {
+              const mr = await fetch('/api/mirror-to-r2', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: mediaUrl }),
+              });
+              const md = await mr.json();
+              if (mr.ok && md?.ok && md?.url) mediaUrl = md.url;
+            } catch {}
+          }
+
+          const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              placeName,
+              address,
+              category,
+              story,
+              mediaUrl,
+              author,
+              consent: true,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data?.ok) {
+            throw new Error(data?.error || 'Gửi bài chưa thành công. Vui lòng thử lại.');
+          }
+          successId.textContent = data.id || 'MG-NEW';
+          form.style.display = 'none';
+          successBox.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err: any) {
+          showError(err?.message || 'Lỗi kết nối. Vui lòng thử lại sau.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Gửi mảnh ghép';
+          statusEl.style.display = 'none';
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        uploadedUrl = '';
+        previewEl.style.display = 'none';
+        statusEl.style.display = 'none';
+        successBox.style.display = 'none';
+        form.style.display = 'block';
+      });
+    }
+
+    document.addEventListener('astro:page-load', initMobileContribute);
+    initMobileContribute();
+  </script>
+</MobileLayout>

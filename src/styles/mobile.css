@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+:root,
+html[data-ui-theme="light"] {
+  --m-bg: #FFFFFF;
+  --m-surface: #FAF8F2;
+  --m-surface-elevated: #FFFFFF;
+  --m-border: #E8E1CC;
+  --m-border-strong: #D5C8A3;
+  --m-ink: #171510;
+  --m-ink-muted: #666155;
+  --m-gold: #F5C438;
+  --m-gold-deep: #B47B00;
+  --m-accent-text: #8F6100;
+  --m-header-bg: #FFFFFF;
+  --m-nav-bg: #FFFFFF;
+  --m-chip-active-bg: #171510;
+  --m-chip-active-ink: #F5C438;
+  color-scheme: light;
+}
+
+html[data-ui-theme="dark"] {
+  --m-bg: #120E05;
+  --m-surface: #1B160B;
+  --m-surface-elevated: #221C0E;
+  --m-border: rgba(245, 196, 56, 0.22);
+  --m-border-strong: rgba(245, 196, 56, 0.42);
+  --m-ink: #F8F4E8;
+  --m-ink-muted: #B9B09A;
+  --m-gold: #F5C438;
+  --m-gold-deep: #F5C438;
+  --m-accent-text: #F5C438;
+  --m-header-bg: #120E05;
+  --m-nav-bg: #120E05;
+  --m-chip-active-bg: #F5C438;
+  --m-chip-active-ink: #120E05;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--m-bg);
+  color: var(--m-ink);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hp-m-shell {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--m-bg);
+  color: var(--m-ink);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.hp-m-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 54px;
+  padding: 0 14px;
+  padding-top: env(safe-area-inset-top);
+  background-color: var(--m-header-bg);
+  border-bottom: 1px solid var(--m-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hp-m-main {
+  flex: 1 1 auto;
+  padding: 14px 14px calc(76px + env(safe-area-inset-bottom));
+}
+
+.hp-m-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hp-m-bottom-nav-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  background-color: var(--m-nav-bg);
+  border-top: 1px solid var(--m-border);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+}
+
+.hp-m-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--m-ink-muted);
+  text-decoration: none;
+  border-radius: 10px;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.hp-m-nav-link.is-active {
+  color: var(--m-accent-text);
+  background-color: var(--m-surface);
+}
+
+.hp-m-nav-link:active {
+  transform: scale(0.96);
+}
+
+.hp-m-card {
+  background-color: var(--m-surface-elevated);
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.hp-m-surface {
+  background-color: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+}
+
+.hp-m-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background-color: var(--m-gold);
+  color: #120E05;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+
+.hp-m-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.hp-m-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--m-ink);
+  border: 1px solid var(--m-border-strong);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hp-m-btn-outline:active {
+  transform: scale(0.98);
+}
+
+.hp-m-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--m-border);
+  background-color: var(--m-surface);
+  color: var(--m-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hp-m-chip.is-active {
+  background-color: var(--m-chip-active-bg);
+  color: var(--m-chip-active-ink);
+  border-color: var(--m-chip-active-bg);
+}
+
+.hp-m-fade {
+  animation: hpFadeIn 180ms ease-out both;
+}
+
+@keyframes hpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-m-fade {
+    animation: none;
+  }
+}
+
+dialog.hp-m-dialog {
+  width: min(96vw, 540px);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 16px;
+  background-color: var(--m-bg);
+  color: var(--m-ink);
+  overflow: hidden;
+}
+
+dialog.hp-m-dialog::backdrop {
+  background-color: rgba(18, 14, 5, 0.72);
+}
+
+.hp-m-input,
+.hp-m-textarea,
+.hp-m-select {
+  width: 100%;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 10px;
+  background-color: var(--m-bg);
+  color: var(--m-ink);
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.hp-m-input:focus,
+.hp-m-textarea:focus,
+.hp-m-select:focus {
+  border-color: var(--m-gold-deep);
+}
+
+.hp-m-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hp-m-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
