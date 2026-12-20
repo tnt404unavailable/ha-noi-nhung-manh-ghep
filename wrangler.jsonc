@@ -7,6 +7,12 @@
     "not_found_handling": "404-page",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "76cbb934-cb56-4750-9e6e-72b24194c5f7"
+    }
+  ],
   "r2_buckets": [
     {
       "binding": "MEDIA_BUCKET",
