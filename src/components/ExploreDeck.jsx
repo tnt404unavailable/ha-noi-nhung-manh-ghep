@@ -23,7 +23,7 @@ import { assetUrl } from '../lib/assetUrl';
 import ThemeToggle from './ThemeToggle';
 import VcbArticleDetail from './VcbArticleDetail';
 
-const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.jpg';
+const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 const LOGO_IMG = '/logo.svg';
 const EASE_CINEMA = [0.22, 1, 0.36, 1];
 
@@ -708,7 +708,7 @@ export default function ExploreDeck() {
                   >
                     <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
                       <img
-                        src={resolveImg(eatPlaces[0]?.image || '/images/stock/pho-beef.jpg')}
+                        src={resolveImg(eatPlaces[0]?.image || '/images/stock/pho-beef.webp')}
                         alt="Đi đâu ăn gì"
                         className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-600 ease-out"
                       />
@@ -760,7 +760,7 @@ export default function ExploreDeck() {
                   >
                     <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
                       <img
-                        src={resolveImg(playPlaces[0]?.image || '/images/stock/long-bien-dusk.jpg')}
+                        src={resolveImg(playPlaces[0]?.image || '/images/stock/long-bien-dusk.webp')}
                         alt="Đi đâu chơi gì"
                         className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-600 ease-out"
                       />

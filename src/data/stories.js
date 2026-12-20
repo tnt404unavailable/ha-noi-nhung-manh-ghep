@@ -9,13 +9,13 @@ export const flagshipStory = {
   readTime: '7 phút đọc',
   category: 'Phóng sự nổi bật',
   location: 'Hoàn Kiếm – Ba Đình – Long Biên, Hà Nội',
-  coverImage: '/images/stock/long-bien-dusk.jpg',
+  coverImage: '/images/stock/long-bien-dusk.webp',
   coverCaption: 'Chiều cuối năm bên cầu Long Biên và khu phố cổ Hà Nội.',
   videoClip: {
     title: 'Phố phường ngày giáp Tết.',
     caption:
       'Hà Nội chuyển mình từ ánh chiều tà ấm áp đến những ánh đèn rực rỡ trong trời đêm.',
-    poster: '/images/stock/long-bien-dusk.jpg',
+    poster: '/images/stock/long-bien-dusk.webp',
     duration: '00:45',
   },
   slices: [
@@ -23,21 +23,21 @@ export const flagshipStory = {
       id: 'slice-1',
       label: 'Buổi sáng mùa đông',
       title: 'Gánh hàng hoa và hơi nước từ nồi phở sáu giờ sáng',
-      image: '/images/stock/hanoi-street-vendor.jpg',
+      image: '/images/stock/hanoi-street-vendor.webp',
       caption: 'Nhịp mưu sinh lặng lẽ bắt đầu trước khi phố bật đèn giao thông.',
     },
     {
       id: 'slice-2',
       label: 'Hàng cây',
       title: 'Nắng hanh rớt qua tán sấu già trên phố Phan Đình Phùng',
-      image: '/images/stock/hanoi-tree-street.jpg',
+      image: '/images/stock/hanoi-tree-street.webp',
       caption: 'Khoảng lặng giữa giờ trưa khi lá khô rơi đầy vỉa hè.',
     },
     {
       id: 'slice-3',
       label: 'Phố đêm',
       title: 'Ánh đèn vàng trên cầu Long Biên và ngõ nhỏ phố cổ',
-      image: '/images/stock/long-bien-night.jpg',
+      image: '/images/stock/long-bien-night.webp',
       caption: 'Thành phố thu nhỏ lại bên bếp than hồng và tách trà nóng.',
     },
   ],
@@ -49,7 +49,7 @@ export const flagshipStory = {
       title: 'Sương mỏng trên mặt hồ và hàng phở đầu ngày',
       placeName: 'Hồ Hoàn Kiếm & Phố Bát Đàn',
       coords: [21.031, 105.849],
-      image: '/images/stock/pho-beef.jpg',
+      image: '/images/stock/pho-beef.webp',
       imageCaption: 'Bát phở nghi ngút khói lúc sáu giờ rưỡi sáng trên phố Bát Đàn.',
       paragraphs: [
         'Sáng mùa đông, mặt hồ Gươm phủ mờ những làn sương trắng. Sương giăng kín trên tán cây, sà xuống mặt đất và làm mờ cả những biển hiệu rực rỡ sắc màu.',
@@ -63,7 +63,7 @@ export const flagshipStory = {
       title: 'Nắng hanh rớt qua tán lá trên đường Phan Đình Phùng',
       placeName: 'Phố Phan Đình Phùng, Ba Đình',
       coords: [21.0405, 105.8398],
-      image: '/images/stock/hanoi-tree-street.jpg',
+      image: '/images/stock/hanoi-tree-street.webp',
       imageCaption: 'Ánh nắng mùa đông đổ dài trên vỉa hè phủ lá sấu khô.',
       paragraphs: [
         'Đến đầu giờ chiều, trời bắt đầu có nắng. Ánh nắng mùa đông không quá gắt, chỉ nhẹ nhàng chiếu xuống những hàng cây và dãy nhà cũ một màu ấm áp dịu dàng. Vượt qua buổi sáng se lạnh, con phố như trở nên sáng sủa và dễ chịu hơn.',
@@ -77,7 +77,7 @@ export const flagshipStory = {
       title: 'Khoảng lặng trên cầu Long Biên',
       placeName: 'Cầu Long Biên, Sông Hồng',
       coords: [21.0439, 105.8594],
-      image: '/images/stock/long-bien-dusk.jpg',
+      image: '/images/stock/long-bien-dusk.webp',
       imageCaption: 'Dòng xe hối hả qua cầu khi mặt trời lặn dần.',
       paragraphs: [
         'Mùa đông, Hà Nội cũng chìm vào trời đêm sớm hơn. Bầu trời đã dần tối từ lúc bốn, năm giờ chiều. Đứng trên cầu nhìn ra xa, nền trời dần chuyển sang màu hổ phách pha xám. Những gánh hàng rau từ bãi giữa lặng lẽ đẩy xe lên dốc cầu, hòa vào dòng người tan ca trở về phía bên kia sông.',
@@ -91,7 +91,7 @@ export const flagshipStory = {
       title: 'Chuyện chưa kể bên bếp than hồng.',
       placeName: 'Ô Quan Chưởng & Phố Hàng Chiếu',
       coords: [21.0365, 105.8515],
-      image: '/images/stock/night-storefronts.jpg',
+      image: '/images/stock/night-storefronts.webp',
       imageCaption: 'Ánh đèn vàng bao phủ con phố tĩnh mịch khi đêm xuống.',
       paragraphs: [
         'Khi những cửa hàng ven phố lần lượt khép cửa, Hà Nội cũng dần khoác lên mình dáng vẻ khác của màn đêm. Ở những góc ngã tư, vài bếp than vẫn đỏ lửa, những bắp ngô nướng tỏa khói nghi ngút trong cái lạnh cuối năm. Bên cạnh là mấy chiếc ghế nhựa thấp, một ấm trà nóng và đôi ba câu chuyện chưa có hồi kết. Ánh lửa bập bùng hắt lên những gương mặt đã nhuốm màu thời gian, khiến góc phố nhỏ bỗng trở nên ấm áp lạ thường.',
@@ -114,7 +114,7 @@ export const communityStories = [
     tag: 'Quán ăn sinh viên',
     category: 'Đi đâu ăn gì',
     coords: [21.0186, 105.8384],
-    image: '/images/stock/sidewalk-dining.jpg',
+    image: '/images/stock/sidewalk-dining.webp',
     excerpt:
       'Sau buổi hẹn hò đầu tiên ở một quán đồ Tây, anh chở mình về rồi đột nhiên mình đòi ăn chè. Bát chè sắn nóng giữa tháng 12 ấy đã kéo chúng mình lại gần nhau hơn, cũng làm mình yêu Hà Nội hơn.',
     fullStory:
@@ -133,7 +133,7 @@ export const communityStories = [
     tag: 'Góc ngắm hoàng hôn',
     category: 'Tâm sự Hà Nội',
     coords: [21.0454, 105.8406],
-    image: '/images/stock/hoan-kiem-lake.jpg',
+    image: '/images/stock/hoan-kiem-lake.webp',
     excerpt:
       'Mỗi lần công việc quá tải, mình lại chạy xe ra đoạn bậc thềm nhìn sang phía đường Thanh Niên lúc năm giờ chiều, ngồi đó ngắm hết hoàng hôn, để cho gió lộng mặt hồ thổi bay hết những điều đang đè nén trong đầu.',
     fullStory:
@@ -152,7 +152,7 @@ export const communityStories = [
     tag: 'Quán cà phê quen',
     category: 'Tâm sự Hà Nội',
     coords: [21.0218, 105.8477],
-    image: '/images/stock/hanoi-black-coffee.jpg',
+    image: '/images/stock/hanoi-black-coffee.webp',
     excerpt:
       'Quán khá yên tĩnh, không bị ảnh hưởng nhiều bởi tiếng xe ngoài đường, mọi người đến đây cũng đều có ý thức giữ trật tự. Tôi thường chọn một chỗ ngồi quen thuộc, gọi đồ uống rồi bắt đầu làm việc.',
     fullStory:
@@ -171,7 +171,7 @@ export const communityStories = [
     tag: 'Điểm check-in',
     category: 'Đi đâu chơi gì',
     coords: [21.0285, 105.8542],
-    image: '/images/stock/the-huc-bridge.jpg',
+    image: '/images/stock/the-huc-bridge.webp',
     excerpt:
       'Mỗi lần cùng bạn bè dạo chơi trên con phố này, mình lại thấy Hà Nội đáng yêu hơn một chút.',
     fullStory:
@@ -191,7 +191,7 @@ export const communityStories = [
     tag: 'Ẩm thực đường phố',
     category: 'Đi đâu ăn gì',
     coords: [21.0378, 105.7834],
-    image: '/images/stock/night-storefronts.jpg',
+    image: '/images/stock/night-storefronts.webp',
     excerpt:
       'Cao lương mĩ vị cũng không khiến mình hạnh phúc bằng lúc ngồi nhâm nhi xiên chiên cùng bạn bè, rì rầm trò chuyện lúc 2 giờ đêm.',
     fullStory:

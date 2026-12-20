@@ -8,13 +8,14 @@ const baseRaw = import.meta.env.BASE_URL || '/';
 const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
 const href = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
 
-const INITIAL_BG = href('/images/stock/pho-beef.jpg');
+const INITIAL_BG = href('/images/stock/pho-beef.webp');
 ---
 
 <BaseLayout
   title="Khám phá Hà Nội | HANOI PINS"
   description="Đi đâu ăn gì và Đi đâu chơi gì tại Hà Nội — tuyển chọn địa điểm đời thường, khung giờ đẹp và câu chuyện ngắn từ Hanoi Pins."
   lockViewport={true}
+  preloadImage={INITIAL_BG}
 >
   <!-- Astro-Native Scoped Effects Layer synced with Landing Page Hanoi Gold Palette -->
   <AstroEffectsLayer initialBg={INITIAL_BG} theme="gold" />

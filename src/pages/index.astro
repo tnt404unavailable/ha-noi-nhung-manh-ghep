@@ -8,13 +8,14 @@ const baseRaw = import.meta.env.BASE_URL || '/';
 const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
 const href = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
 
-const INITIAL_BG = href('/images/stock/hoan-kiem-lake.jpg');
+const INITIAL_BG = href('/images/stock/hoan-kiem-lake.webp');
 ---
 
 <BaseLayout
   title="HANOI PINS | Mỗi điểm ghim, một câu chuyện."
   description="Hanoi Pins – Mỗi điểm ghim, một câu chuyện. Sản phẩm đa phương tiện và bản đồ khám phá Hà Nội từ góc nhìn đời thường."
   lockViewport={true}
+  preloadImage={INITIAL_BG}
 >
   <!-- Astro-Native Scoped Effects Layer (Astrolabe, Sunbeams, Meteors, Warp Streaks, Canvas, Reticle) -->
   <AstroEffectsLayer initialBg={INITIAL_BG} />

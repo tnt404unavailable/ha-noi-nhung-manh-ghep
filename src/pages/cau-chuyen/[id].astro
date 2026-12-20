@@ -24,7 +24,7 @@ const href = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
 
 const initialBg = article?.mediaUrl?.startsWith('http')
   ? article.mediaUrl
-  : href(article?.mediaUrl || '/images/stock/long-bien-dusk.jpg');
+  : href(article?.mediaUrl || '/images/stock/long-bien-dusk.webp');
 ---
 
 <BaseLayout title={title} description={description} lockViewport={false}>

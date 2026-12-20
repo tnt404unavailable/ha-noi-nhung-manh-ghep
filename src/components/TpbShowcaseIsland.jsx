@@ -17,7 +17,7 @@ import { journeys } from '../data/journeys';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
 
-const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.jpg';
+const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 
 function withBase(path) {
   const base = import.meta.env.BASE_URL || '/';
@@ -75,7 +75,7 @@ const DIGITAL_FEATURES = [
     desc: 'Tìm kiếm phố, ngõ thật tại Hà Nội qua GoGoDuk API và xem ngay câu chuyện gắn với tọa độ đó.',
     stat: '11+ điểm ghim',
     coords: '21.0285° N, 105.8542° E',
-    image: '/images/stock/hoan-kiem-lake.jpg',
+    image: '/images/stock/hoan-kiem-lake.webp',
     href: '/kham-pha#ban-do-so',
   },
   {
@@ -85,7 +85,7 @@ const DIGITAL_FEATURES = [
     desc: 'Từ bát phở Bát Đàn nghi ngút khói sáu giờ sáng, tách cà phê trứng ngõ nhỏ đến bát bánh đúc nóng chiều gió bấc.',
     stat: '3+ tọa độ ẩm thực',
     coords: '49 Bát Đàn, Hoàn Kiếm',
-    image: '/images/stock/pho-beef.jpg',
+    image: '/images/stock/pho-beef.webp',
     href: '/kham-pha?cat=%C4%90i%20%C4%91%C3%A2u%20%C4%83n%20g%C3%AC',
   },
   {
@@ -95,7 +95,7 @@ const DIGITAL_FEATURES = [
     desc: 'Dạo bộ dưới hàng sấu Phan Đình Phùng, đón hoàng hôn cầu Long Biên hay nán lại phố sách 19/12 cuối tuần.',
     stat: '8+ không gian mở',
     coords: 'Phan Đình Phùng, Ba Đình',
-    image: '/images/stock/hanoi-tree-street.jpg',
+    image: '/images/stock/hanoi-tree-street.webp',
     href: '/kham-pha?cat=%C4%90i%20%C4%91%C3%A2u%20ch%C6%A1i%20g%C3%AC',
   },
   {
@@ -105,7 +105,7 @@ const DIGITAL_FEATURES = [
     desc: 'Đọc những lát cắt chân thật từ sinh viên, kỹ sư và biên tập viên đang sống, yêu và lớn lên cùng thành phố.',
     stat: '5+ bài cộng đồng',
     coords: 'Ngõ Chợ Khâm Thiên',
-    image: '/images/stock/sidewalk-dining.jpg',
+    image: '/images/stock/sidewalk-dining.webp',
     href: '/cau-chuyen',
   },
   {
@@ -115,7 +115,7 @@ const DIGITAL_FEATURES = [
     desc: 'Không cần tài khoản — chỉ mất 2 phút để ghim tọa độ, tải ảnh và kể lại kỷ niệm đáng nhớ nhất của bạn.',
     stat: 'Duyệt 3 bước',
     coords: 'Google Sheets CMS',
-    image: '/images/stock/egg-coffee.jpg',
+    image: '/images/stock/egg-coffee.webp',
     href: '/dong-gop',
   },
 ];
@@ -126,7 +126,7 @@ const SPOTLIGHT_SLIDES = [
     badge: 'PHÓNG SỰ NỔI BẬT',
     title: flagshipStory.title,
     tagline: 'Bốn nhịp thời gian từ 06:30 đến 21:30',
-    image: '/images/stock/long-bien-dusk.jpg',
+    image: '/images/stock/long-bien-dusk.webp',
     highlights: [
       {
         heading: '4 chương giàu hình ảnh',
@@ -147,7 +147,7 @@ const SPOTLIGHT_SLIDES = [
     badge: 'ĐI ĐÂU ĂN GÌ • HOÀN KIẾM',
     title: 'Phở Gia Truyền Bát Đàn & Cà phê Giảng',
     tagline: 'Hai hương vị giữ trọn nếp sống phố cổ',
-    image: '/images/stock/egg-coffee.jpg',
+    image: '/images/stock/egg-coffee.webp',
     highlights: [
       {
         heading: 'Sáu giờ sáng mùa đông',
@@ -168,7 +168,7 @@ const SPOTLIGHT_SLIDES = [
     badge: 'ĐI ĐÂU CHƠI GÌ • BA ĐÌNH',
     title: 'Hoàng hôn Hồ Trúc Bạch & Phố Phan Đình Phùng',
     tagline: 'Liều thuốc chậm lại giữa tuần làm việc bận rộn',
-    image: '/images/stock/hanoi-tree-street.jpg',
+    image: '/images/stock/hanoi-tree-street.webp',
     highlights: [
       {
         heading: 'Nắng hanh dưới tán sấu già',
@@ -198,28 +198,28 @@ const PERSONA_COMBOS = [
         tag: '06:15 • Điểm dừng 01',
         title: 'Hồ Hoàn Kiếm – Vườn hoa Lý Thái Tổ',
         desc: 'Đi bộ nửa vòng hồ khi mặt nước còn phủ sương và phố chưa lên đèn giao thông.',
-        image: '/images/stock/lantern-street.jpg',
+        image: '/images/stock/lantern-street.webp',
         href: '/kham-pha?place=ho-hoan-kiem-nhung-ngay-cuoi-nam',
       },
       {
         tag: '07:00 • Điểm dừng 02',
         title: 'Phở Gia Truyền Bát Đàn',
         desc: 'Tự bưng bát phở bò tái chín nóng hổi giữa cái rét ngọt đầu ngày.',
-        image: '/images/stock/pho-beef.jpg',
+        image: '/images/stock/pho-beef.webp',
         href: '/kham-pha?place=pho-gia-truyen-bat-dan',
       },
       {
         tag: '08:15 • Điểm dừng 03',
         title: 'Ô Quan Chưởng & Phố Hàng Chiếu',
         desc: 'Ngắm gánh hàng hoa sớm lướt qua vòm cổng thành duy nhất còn sót lại.',
-        image: '/images/stock/night-storefronts.jpg',
+        image: '/images/stock/night-storefronts.webp',
         href: '/kham-pha?place=o-quan-chuong-pho-hang-chieu',
       },
       {
         tag: 'Câu chuyện kèm theo',
         title: 'Phố đi bộ Hồ Gươm qua mắt Bảo Trâm',
         desc: 'Tấm ảnh chung bên dòng chữ "Tôi yêu Hà Nội" và những người bạn ba miền.',
-        image: '/images/stock/the-huc-bridge.jpg',
+        image: '/images/stock/the-huc-bridge.webp',
         href: '/cau-chuyen/cs-4',
       },
     ],
@@ -235,28 +235,28 @@ const PERSONA_COMBOS = [
         tag: '14:00 • Điểm dừng 01',
         title: 'Bảo tàng Mỹ thuật Việt Nam',
         desc: 'Hành lang gỗ mát lạnh, kiến trúc Đông Dương và những bức sơn mài trầm mặc.',
-        image: '/images/stock/the-huc-bridge.jpg',
+        image: '/images/stock/the-huc-bridge.webp',
         href: '/kham-pha?place=bao-tang-my-thuat-viet-nam',
       },
       {
         tag: '15:30 • Điểm dừng 02',
         title: 'Phố Phan Đình Phùng',
         desc: 'Tản bộ dọc vỉa hè rộng phủ lá sấu khô trong nắng hanh cuối chiều.',
-        image: '/images/stock/hanoi-tree-street.jpg',
+        image: '/images/stock/hanoi-tree-street.webp',
         href: '/kham-pha?place=pho-phan-dinh-phung',
       },
       {
         tag: '16:45 • Điểm dừng 03',
         title: 'Bán đảo Ngũ Xã & Hồ Trúc Bạch',
         desc: 'Ngồi bậc thềm đá nhìn sang đường Thanh Niên khi mặt nước đổi màu.',
-        image: '/images/stock/hoan-kiem-lake.jpg',
+        image: '/images/stock/hoan-kiem-lake.webp',
         href: '/cau-chuyen/cs-2',
       },
       {
         tag: 'Góc yên tĩnh',
         title: 'Quán cà phê gác xép Trần Quốc Toản',
         desc: 'Ly nâu nóng bên ô cửa gỗ và hai tiếng đồng hồ không ai giục giã.',
-        image: '/images/stock/hanoi-black-coffee.jpg',
+        image: '/images/stock/hanoi-black-coffee.webp',
         href: '/cau-chuyen/cs-3',
       },
     ],
@@ -272,28 +272,28 @@ const PERSONA_COMBOS = [
         tag: '16:00 • Ấm bụng',
         title: 'Bánh đúc nóng Ngõ 8 Lê Ngọc Hân',
         desc: 'Con ngõ sâu thơm mùi hành phi và bát bánh đúc dẻo quánh sưởi ấm đôi tay.',
-        image: '/images/stock/noodle-herbs.jpg',
+        image: '/images/stock/noodle-herbs.webp',
         href: '/kham-pha?place=banh-duc-nong-ngo-8-le-ngoc-han',
       },
       {
         tag: '17:30 • Gác nhỏ',
         title: 'Cà phê Giảng (Ngõ Nguyễn Hữu Huân)',
         desc: 'Nhâm nhi cà phê trứng béo thơm khi ngoài kia phố cổ bắt đầu lên đèn.',
-        image: '/images/stock/egg-coffee.jpg',
+        image: '/images/stock/egg-coffee.webp',
         href: '/kham-pha?place=ca-phe-giang-nguyen-huu-huan',
       },
       {
         tag: '20:00 • Kỷ niệm',
         title: 'Quán chè nóng ngõ Chợ Khâm Thiên',
         desc: 'Bát chè sắn nóng hổi thơm mùi gừng kéo gần hai tâm hồn xa nhà.',
-        image: '/images/stock/sidewalk-dining.jpg',
+        image: '/images/stock/sidewalk-dining.webp',
         href: '/cau-chuyen/cs-1',
       },
       {
         tag: '02:00 • Đêm không ngủ',
         title: 'Hàng xiên chiên cổng trường Sư phạm',
         desc: 'Vài xiên cá viên nóng hổi, cốc trà tắc và tiếng cười rì rầm lúc nửa đêm.',
-        image: '/images/stock/night-storefronts.jpg',
+        image: '/images/stock/night-storefronts.webp',
         href: '/cau-chuyen/cs-5',
       },
     ],

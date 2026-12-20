@@ -9,6 +9,11 @@ export default defineConfig({
   output: 'static',
   base: process.env.GITHUB_ACTIONS ? '/ha-noi-nhung-manh-ghep' : '/',
   trailingSlash: 'ignore',
+  compressHTML: true,
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'viewport',
+  },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

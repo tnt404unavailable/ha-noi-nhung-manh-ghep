@@ -1432,44 +1432,32 @@ html[data-ui-theme="light"] .hp-deck-shell nav[aria-label="Điều hướng di �
     );
   }
 
-  /* Lighter blur & ambient animations on mobile GPU for 60fps scrolling */
+  /* Lighter GPU blur radius on mobile while keeping ALL transitions & animations intact */
   .hsr-glass-plate,
   .hp-vcb-card,
   .hp-vcb-bar,
   html[data-ui-theme="light"] .hp-deck-shell header,
   html[data-ui-theme="light"] .hp-deck-shell footer {
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
-  }
-
-  .hp-kenburns,
-  .hp-aurora-orb {
-    animation: none !important;
-    will-change: auto !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
   }
 
   .hp-aurora-orb {
-    opacity: 0.28 !important;
-    transform: scale(0.7);
+    opacity: 0.38 !important;
+    transform: scale(0.8);
   }
 
-  .hp-gradient-text,
-  .hp-gradient-text-warm {
-    animation: none !important;
-    background-size: 100% 100%;
+  .hp-kenburns {
+    animation-duration: 20s;
   }
 
-  .hp-shimmer-btn {
-    will-change: auto;
-  }
-
-  /* Faster, cleaner Astro view transition on mobile */
+  /* Snappy Astro view transition on mobile */
   ::view-transition-old(root) {
-    animation-duration: 0.18s;
+    animation-duration: 0.2s;
   }
 
   ::view-transition-new(root) {
-    animation-duration: 0.24s;
+    animation-duration: 0.28s;
   }
 
   /* Prevent horizontal overflow on tight viewports (360px - 390px) */

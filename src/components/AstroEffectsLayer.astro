@@ -410,30 +410,26 @@ const strokeDiamond = isSP ? 'rgba(110,149,255,0.58)' : 'rgba(217,155,0,0.52)';
   }
 
   @media (max-width: 767px) {
+    /* Keep all signature Astro animations alive on mobile, tuned for crisp 60fps */
     .astro-astrolabe {
       width: 96vw;
       height: 96vw;
       margin-top: -48vw;
       right: -28vw;
-      opacity: 0.32;
-      animation: none !important;
-      will-change: auto;
+      opacity: 0.45;
+      animation-duration: 110s;
     }
 
-    .astro-sunbeam,
-    .astro-meteors,
-    .astro-warp-layer,
-    .astro-scroll-sweep {
-      display: none !important;
+    .astro-sunbeam {
+      opacity: 0.45;
+    }
+
+    .astro-meteors {
+      opacity: 0.65;
     }
 
     #hp-particle-canvas {
-      opacity: 0.35 !important;
-    }
-
-    .hp-ambient-stage {
-      inset: 0 !important;
-      will-change: auto !important;
+      opacity: 0.55 !important;
     }
   }
 

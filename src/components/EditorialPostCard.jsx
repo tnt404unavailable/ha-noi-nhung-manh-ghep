@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { MessageSquare } from 'lucide-react';
 import { assetUrl } from '../lib/assetUrl';
 
-const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.jpg');
+const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.webp');
 
 export default function EditorialPostCard({ post, isPreview = false }) {
   if (!post) return null;

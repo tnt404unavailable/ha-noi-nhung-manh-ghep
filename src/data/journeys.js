@@ -4,7 +4,7 @@ export const journeys = [
     title: 'Một buổi sáng mùa đông không vội ở phố cổ',
     mood: 'Hoài niệm | Sáng sớm',
     duration: '3 giờ (06:15 – 09:15)',
-    image: '/images/stock/hanoi-street-vendor.jpg',
+    image: '/images/stock/hanoi-street-vendor.webp',
     summary:
       'Bắt đầu khi thành phố còn phủ sương mỏng, thưởng thức bát phở nóng rồi đi bộ qua những con phố buôn bán cổ nhất Hà Nội.',
     stops: [
@@ -33,7 +33,7 @@ export const journeys = [
     title: 'Buổi chiều trốn phố: Cây xanh, sách cũ và mặt hồ',
     mood: 'Yên tĩnh | Chiều muộn',
     duration: '3.5 giờ (14:00 – 17:30)',
-    image: '/images/stock/hanoi-tree-street.jpg',
+    image: '/images/stock/hanoi-tree-street.webp',
     summary:
       'Lịch trình dành cho những ngày muốn tránh tiếng còi xe, đi dưới hàng cây cổ thụ và kết thúc bằng hoàng hôn bên mặt nước.',
     stops: [
@@ -62,7 +62,7 @@ export const journeys = [
     title: 'Chiều muộn ấm bụng & phố sách giữa lòng trung tâm',
     mood: 'Ấm áp | Cuối ngày',
     duration: '3 giờ (15:30 – 18:30)',
-    image: '/images/stock/egg-coffee.jpg',
+    image: '/images/stock/egg-coffee.webp',
     summary:
       'Kết hợp một món ăn vặt mùa đông đặc trưng, ghé phố sách yên ả và khép lại bằng tách cà phê trứng trong ngõ nhỏ.',
     stops: [

@@ -27,7 +27,7 @@ import { getLocalEditorialArticles } from '../data/stories';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
 
-const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.jpg';
+const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 const LOGO_IMG = '/logo.svg';
 const HOAN_KIEM_FALLBACK = [21.0285, 105.8542];
 const EASE_CINEMA = [0.22, 1, 0.36, 1];

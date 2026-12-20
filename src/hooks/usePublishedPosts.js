@@ -1,7 +1,7 @@
 import { usePostsContext } from '../context/PostsContext';
 import { assetUrl } from '../lib/assetUrl';
 
-const FALLBACK_IMAGE = assetUrl('/images/stock/hanoi-old-quarter.jpg');
+const FALLBACK_IMAGE = assetUrl('/images/stock/hanoi-old-quarter.webp');
 
 export function publishedPostToPlace(post) {
   return {

@@ -17,7 +17,7 @@ const HERO_SLIDES = [
     title: 'Hà Nội những ngày cuối năm – Một thành phố chậm lại?',
     subtitle:
       'Theo chân một ngày mùa đông từ sáu giờ sáng bên mặt hồ mù sương đến mười giờ đêm bên bếp than hồng nơi góc phố cổ.',
-    image: '/images/stock/hoan-kiem-lake.jpg',
+    image: '/images/stock/hoan-kiem-lake.webp',
     primaryCta: { label: 'Đọc phóng sự ngay', href: '/cau-chuyen/ha-noi-nhung-ngay-cuoi-nam' },
     secondaryCta: { label: 'Khám phá bản đồ', href: '/kham-pha#ban-do-so' },
   },
@@ -27,7 +27,7 @@ const HERO_SLIDES = [
     title: 'Từ bát phở Bát Đàn sáng sớm đến hoàng hôn cầu Long Biên',
     subtitle:
       'Mỗi địa điểm đều mang câu chuyện riêng, khung giờ đẹp nhất để ghé thăm và những mảnh ký ức thân thuộc của người Hà Nội.',
-    image: '/images/stock/long-bien-dusk.jpg',
+    image: '/images/stock/long-bien-dusk.webp',
     primaryCta: { label: 'Khám phá địa điểm', href: '/kham-pha' },
     secondaryCta: {
       label: 'Đi đâu ăn gì',
@@ -40,7 +40,7 @@ const HERO_SLIDES = [
     title: 'Hàng quán quen, con ngõ nhỏ và những câu chuyện chưa kể',
     subtitle:
       'Chia sẻ tọa độ và kỷ niệm đáng nhớ của riêng bạn để đội ngũ Hanoi Pins biên tập, xác minh và ghim lên bản đồ cộng đồng.',
-    image: '/images/stock/hanoi-tree-street.jpg',
+    image: '/images/stock/hanoi-tree-street.webp',
     primaryCta: { label: 'Gửi gắm câu chuyện', href: '/dong-gop' },
     secondaryCta: { label: 'Đọc góc cộng đồng', href: '/cau-chuyen' },
   },

@@ -8,13 +8,14 @@ const baseRaw = import.meta.env.BASE_URL || '/';
 const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
 const href = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
 
-const INITIAL_BG = href('/images/stock/long-bien-dusk.jpg');
+const INITIAL_BG = href('/images/stock/long-bien-dusk.webp');
 ---
 
 <BaseLayout
   title="Câu chuyện Hà Nội | HANOI PINS"
   description="Đọc phóng sự đa phương tiện và danh sách câu chuyện đời thường từ cộng đồng Hanoi Pins."
   lockViewport={true}
+  preloadImage={INITIAL_BG}
 >
   <!-- Astro-Native Scoped Effects Layer synced with Landing Page Hanoi Gold Palette -->
   <AstroEffectsLayer initialBg={INITIAL_BG} theme="gold" />

@@ -35,7 +35,7 @@ export default function HomePage() {
         className="relative w-full min-h-[92vh] md:min-h-screen rounded-none overflow-hidden bg-[#1D1D1B] flex flex-col justify-center pt-0"
       >
         <img
-          src={assetUrl('/images/stock/hoan-kiem-lake.jpg')}
+          src={assetUrl('/images/stock/hoan-kiem-lake.webp')}
           alt="Hồ Hoàn Kiếm và hàng cây Hà Nội mùa đông"
           loading="eager"
           fetchPriority="high"
@@ -118,7 +118,7 @@ export default function HomePage() {
           >
             <div className="lg:col-span-7 aspect-[16/10] overflow-hidden rounded-none bg-[#F7F7F5]">
               <img
-                src={assetUrl('/images/stock/long-bien-dusk.jpg')}
+                src={assetUrl('/images/stock/long-bien-dusk.webp')}
                 alt={flagshipStory.title}
                 loading="lazy"
                 decoding="async"

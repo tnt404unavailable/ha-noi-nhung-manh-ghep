@@ -22,7 +22,7 @@ import CommentSection from './CommentSection';
 import ScrollReveal from './ScrollReveal';
 import { assetUrl } from '../lib/assetUrl';
 
-const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.jpg');
+const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.webp');
 const FONT_SCALE_STORAGE_KEY = 'hn_article_font_scale_v2';
 const FONT_SCALES = [
   { label: '100%', size: 16 },

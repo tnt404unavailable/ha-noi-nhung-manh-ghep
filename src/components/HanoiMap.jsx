@@ -186,7 +186,7 @@ function HanoiMapInner({
         icon: createEditorialPinIcon(color, isActive),
       });
 
-      const imgSrc = assetUrl(place.image || '/images/stock/hanoi-old-quarter.jpg');
+      const imgSrc = assetUrl(place.image || '/images/stock/hanoi-old-quarter.webp');
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
       const popupHtml = `

@@ -15,7 +15,7 @@ import { getLocalEditorialArticles } from '../data/stories';
 import { usePublishedPosts } from '../hooks/usePublishedPosts';
 import { assetUrl } from '../lib/assetUrl';
 
-const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.jpg');
+const DEFAULT_FALLBACK_IMG = assetUrl('/images/stock/hanoi-old-quarter.webp');
 
 const STORY_SUBCATEGORIES = [
   'Tất cả',

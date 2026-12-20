@@ -30,7 +30,7 @@ import { assetUrl } from '../lib/assetUrl';
 import ThemeToggle from './ThemeToggle';
 import VcbArticleDetail from './VcbArticleDetail';
 
-const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.jpg';
+const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 const LOGO_IMG = '/logo.svg';
 const EASE_CINEMA = [0.22, 1, 0.36, 1];
 

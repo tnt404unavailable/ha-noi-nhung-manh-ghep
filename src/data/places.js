@@ -40,7 +40,7 @@ export const places = [
     date: '16 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '06:00 – 08:30 sáng mùa đông',
-    image: '/images/wikimedia/pho-ha-noi.jpg',
+    image: '/images/wikimedia/pho-ha-noi.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Sáu giờ sáng mùa đông, hơi nước từ nồi nước dùng bốc lên mờ cả ô cửa gỗ. Người đứng xếp hàng không ai nói to; chỉ có tiếng thìa chạm bát sứ và nhịp thở ấm giữa cái rét ngọt đầu ngày.',
@@ -60,7 +60,7 @@ export const places = [
     date: '15 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '14:00 – 17:00 chiều se lạnh',
-    image: '/images/wikimedia/ca-phe-trung.jpg',
+    image: '/images/wikimedia/ca-phe-trung.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 4.0)',
     shortStory:
       'Đi qua con ngõ nhỏ chỉ vừa hai người tránh nhau, căn gác cũ mở ra với mùi cà phê rang và kem trứng đánh bông. Tách cà phê đặt trong bát nước nóng giúp giữ trọn độ sánh suốt cả buổi chuyện trò.',
@@ -80,7 +80,7 @@ export const places = [
     date: '14 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '15:30 – 18:30',
-    image: '/images/wikimedia/banh-gio.jpg',
+    image: '/images/wikimedia/banh-gio.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Con ngõ sâu hun hút nhưng cứ chiều xuống lại ấm sực mùi hành phi và nước mắm chua ngọt. Một bát bánh đúc nóng dẻo quánh đủ sưởi ấm đôi bàn tay vừa đi qua gió bấc.',
@@ -100,7 +100,7 @@ export const places = [
     date: '13 Th12, 2026',
     readTime: '5 phút đọc',
     bestTime: '16:30 – 17:45 hoàng hôn',
-    image: '/images/wikimedia/cau-long-bien.jpg',
+    image: '/images/wikimedia/cau-long-bien.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Đứng trên hành lang sắt gỉ sét nhìn xuống bãi chuối xanh thẫm bên dưới, tiếng tàu hỏa rung nhẹ qua dầm cầu khiến thời gian như chậm lại nửa nhịp.',
@@ -120,7 +120,7 @@ export const places = [
     date: '12 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '08:00 – 10:00 hoặc 15:00 – 16:30',
-    image: '/images/stock/hanoi-tree-street.jpg',
+    image: '/images/stock/hanoi-tree-street.webp',
     shortStory:
       'Hai hàng sấu cổ thụ đan tán trên vỉa hè rộng thênh thang, nắng hanh mùa đông rớt qua kẽ lá xuống bức tường vàng rêu phong của những căn biệt thự cũ.',
     fullNote:
@@ -139,7 +139,7 @@ export const places = [
     date: '11 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '09:30 – 17:00',
-    image: '/images/stock/flower-bicycle.jpg',
+    image: '/images/stock/flower-bicycle.webp',
     shortStory:
       'Chỉ cách ngã tư Lý Thường Kiệt vài bước chân nhưng con phố nhỏ lại tách hẳn khỏi tiếng còi xe. Mùi giấy mới quyện với hương cà phê rang tạo thành một khoảng lặng hiếm hoi giữa quận trung tâm.',
     fullNote:
@@ -158,7 +158,7 @@ export const places = [
     date: '10 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '09:00 – 11:30 hoặc 14:00 – 16:30',
-    image: '/images/wikimedia/bao-tang-my-thuat.jpg',
+    image: '/images/wikimedia/bao-tang-my-thuat.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 3.0)',
     shortStory:
       'Bước qua cánh cổng sắt là hành lang gỗ mát lạnh và những bức sơn mài trầm mặc. Ánh sáng tự nhiên xuyên qua khung cửa sổ cao khiến từng mảng màu cổ như biết thở.',
@@ -178,7 +178,7 @@ export const places = [
     date: '09 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '16:00 – 18:30',
-    image: '/images/wikimedia/ho-tay.jpg',
+    image: '/images/wikimedia/ho-tay.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Chỉ cần rẽ qua cây cầu nhỏ bắc ngang mặt hồ, nhịp sống bỗng chậm hẳn lại. Những ban công nhiều cây xanh soi bóng xuống mặt nước phẳng lặng như gương chiều đông.',
@@ -198,7 +198,7 @@ export const places = [
     date: '08 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '14:30 – 17:00',
-    image: '/images/stock/hanoi-old-quarter.jpg',
+    image: '/images/stock/hanoi-old-quarter.webp',
     shortStory:
       'Giữa những khoảng sân rợp bóng xà cừ, cầu thang lộ thiên dẫn lên các căn hộ nhỏ với giàn hoa giấy và những dây phơi quần áo đung đưa trong gió. Nắng len qua kẽ lá, phủ xuống sân một vẻ bình yên rất Hà Nội xưa.',
     fullNote:
@@ -217,7 +217,7 @@ export const places = [
     date: '07 Th12, 2026',
     readTime: '5 phút đọc',
     bestTime: '06:30 – 08:00 hoặc 20:00 – 22:00',
-    image: '/images/wikimedia/o-quan-chuong.jpg',
+    image: '/images/wikimedia/o-quan-chuong.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Cánh cổng thành duy nhất còn sót lại đứng lặng lẽ nhìn dòng xe máy lướt qua mỗi sáng. Đêm xuống, ánh đèn vàng hắt lên vòm gạch cổ khiến góc phố như một sân khấu ký ức.',
@@ -237,7 +237,7 @@ export const places = [
     date: '06 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '05:45 – 07:15 sáng',
-    image: '/images/wikimedia/thap-rua.jpg',
+    image: '/images/wikimedia/thap-rua.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Trước khi phố phường bắt đầu đông đúc, mặt hồ đã rộn ràng tiếng bước chân người chạy bộ, tiếng quạt thái cực quyền và thoảng mùi hương những bồn hoa quanh hồ.',
@@ -261,7 +261,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '11:00 – 12:30 hoặc 18:00 – 19:30',
-    image: '/images/wikimedia/bun-cha.jpg',
+    image: '/images/wikimedia/bun-cha.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Khói than hoa nướng chả thơm lừng tỏa ra ngay đầu phố Lê Văn Hưu. Bát nước chấm pha ấm kèm đu đủ giòn là đủ cho một bữa trưa Hà Nội tròn vị.',
@@ -281,7 +281,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '18:30 – 20:30 buổi tối',
-    image: '/images/wikimedia/cha-ca.jpg',
+    image: '/images/wikimedia/cha-ca.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Tiếng chảo cá lăng xèo xèo trên bếp nóng, mùi thì là và hành hoa quyện cùng mắm tôm đánh bông bọt tạo nên bữa tối đậm chất phố cổ.',
@@ -301,7 +301,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:00 – 09:00 sáng',
-    image: '/images/wikimedia/banh-cuon.jpg',
+    image: '/images/wikimedia/banh-cuon.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Lá bánh mỏng tang, tráng tay liên tục trên nồi hơi nghi ngút, ăn nguội hay nóng đều mượt mà khi chấm cùng nước mắm pha cà cuống nhẹ.',
@@ -321,7 +321,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '17:30 – 20:30 sau khi dạo hồ',
-    image: '/images/wikimedia/pho-cuon.jpg',
+    image: '/images/wikimedia/pho-cuon.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 2.0)',
     shortStory:
       'Cuốn phở trắng mềm ôm trọn thịt bò xào và rau thơm tươi, ăn kèm đĩa phở chiên phồng giòn rụm trong làn gió mát thổi từ mặt hồ Trúc Bạch.',
@@ -341,7 +341,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '16:00 – 18:00 ngắm hoàng hôn',
-    image: '/images/wikimedia/banh-tom-ho-tay.jpg',
+    image: '/images/wikimedia/banh-tom-ho-tay.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 2.0)',
     shortStory:
       'Những chiếc bánh tôm vàng rộm ráo dầu, ăn cùng xà lách tươi và nước mắm chua ngọt ngay bên con đường ngăn đôi hai mặt hồ lớn của Hà Nội.',
@@ -361,7 +361,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '10:30 – 13:00 trưa',
-    image: '/images/wikimedia/bun-rieu.jpg',
+    image: '/images/wikimedia/bun-rieu.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 2.0)',
     shortStory:
       'Vị chua thanh của giấm bỗng quyện trong nồi nước dùng đỏ gạch cua, nổi bật với miếng đậu rán phồng và chút rau sống thái nhỏ mát lành.',
@@ -381,7 +381,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:00 – 09:00 hoặc 21:00 – 23:00',
-    image: '/images/wikimedia/xoi-xeo.jpg',
+    image: '/images/wikimedia/xoi-xeo.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Bát xôi xéo vàng óng rưới mỡ hành, phủ đỗ xanh nắm mịn và hành phi giòn rụm — món ăn đêm hay sáng sớm đều khiến bụng ấm hẳn lại.',
@@ -401,7 +401,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '17:00 – 21:00',
-    image: '/images/wikimedia/bun-thang.jpg',
+    image: '/images/wikimedia/bun-thang.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Sự cầu kỳ của ẩm thực Tràng An gói gọn trong một bát bún: trứng tráng thái chỉ, giò lụa, thịt gà xé, nấm hương và nước dùng gà trong veo.',
@@ -421,7 +421,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '2 phút đọc',
     bestTime: '16:00 – 21:30',
-    image: '/images/wikimedia/nem-chua-ran.jpg',
+    image: '/images/wikimedia/nem-chua-ran.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 3.0)',
     shortStory:
       'Con ngõ nhỏ rực sáng mỗi chiều tối bởi những chảo dầu nóng rán nem chua giòn bên ngoài, dai mềm bên trong chấm tương ớt cay nồng.',
@@ -441,7 +441,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '2 phút đọc',
     bestTime: '08:30 – 11:00 hoặc 15:00 – 17:30',
-    image: '/images/wikimedia/banh-mi-ha-noi.png',
+    image: '/images/wikimedia/banh-mi-ha-noi.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Ổ bánh mì giòn tan kẹp pate béo thơm, thịt xiên nướng và rau thơm tươi, gọn gàng cho một buổi sáng đi bộ xuyên qua các phố hàng.',
@@ -461,7 +461,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '15:00 – 21:00',
-    image: '/images/wikimedia/che-ha-noi.jpg',
+    image: '/images/wikimedia/che-ha-noi.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 3.0)',
     shortStory:
       'Mùa hè mát rượi chè sen nhãn lồng, mùa đông ấm lòng bát bánh trôi tàu gừng cay — một hàng chè lưu giữ đủ bốn mùa Hà Nội trên phố Hàng Cân.',
@@ -481,7 +481,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '15:30 – 18:30 chiều tan học',
-    image: '/images/wikimedia/tao-pho.jpg',
+    image: '/images/wikimedia/tao-pho.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Những lát tào phớ trắng mịn chan nước đường hoa nhài dịu mát giữa sân tập thể cũ rợp bóng cây — ký ức tuổi học trò của cả một vùng Cầu Giấy.',
@@ -501,7 +501,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '11:30 – 13:30 trưa',
-    image: '/images/wikimedia/bun-cha.jpg',
+    image: '/images/wikimedia/bun-cha.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Một trong những hàng bún chả lâu đời nhất khu phố cổ với suất ăn đầy đặn gồm chả miếng, chả băm và nem cua bể giòn tan.',
@@ -525,7 +525,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '5 phút đọc',
     bestTime: '08:00 – 10:00 sáng',
-    image: '/images/wikimedia/van-mieu.jpg',
+    image: '/images/wikimedia/van-mieu.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC0)',
     shortStory:
       'Bước qua cổng Đại Trung Môn, tiếng xe cộ ngoài phố như lùi lại sau bức tường gạch vồ rêu phong, nhường chỗ cho tiếng gió qua tán cây đại cổ thụ và mặt giếng Thiên Quang.',
@@ -545,7 +545,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '5 phút đọc',
     bestTime: '08:30 – 11:00 hoặc 14:30 – 16:30',
-    image: '/images/wikimedia/hoang-thanh-thang-long.jpg',
+    image: '/images/wikimedia/hoang-thanh-thang-long.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Đoan Môn sừng sững giữa khoảng sân cỏ xanh mướt, phía dưới là những hố khảo cổ lưu giữ dấu tích kiến trúc qua hơn nghìn năm lịch sử kinh thành.',
@@ -565,7 +565,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '16:30 – 18:00 hoàng hôn',
-    image: '/images/wikimedia/chua-tran-quoc.jpg',
+    image: '/images/wikimedia/chua-tran-quoc.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 4.0)',
     shortStory:
       'Ngôi chùa cổ nhất Thăng Long nằm trên hòn đảo nhỏ vươn ra mặt Hồ Tây; khi hoàng hôn buông xuống, bóng bảo tháp đỏ sẫm in nghiêng trên sóng nước yên ả.',
@@ -585,7 +585,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:30 – 09:30 hoặc 19:00 – 21:00',
-    image: '/images/wikimedia/nha-tho-lon.jpg',
+    image: '/images/wikimedia/nha-tho-lon.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Bức tường đá xám rêu phong kiểu Gothic vươn lên giữa phố Nhà Chung. Dưới khoảng sân nhỏ luôn đông đúc người ngồi nhâm nhi trà chanh, trò chuyện mỗi tối cuối tuần.',
@@ -605,7 +605,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '17:00 – 19:30 khi lên đèn',
-    image: '/images/wikimedia/nha-hat-lon.jpg',
+    image: '/images/wikimedia/nha-hat-lon.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Mặt tiền vàng kem thanh lịch soi sáng cả quảng trường Cách mạng Tháng Tám. Đứng bên góc phố Tràng Tiền khi trời nhá nhem tối, từng đường vòm cổ hiện lên sắc nét dưới ánh đèn vàng.',
@@ -625,7 +625,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '06:00 lễ thượng cờ hoặc 21:00 lễ hạ cờ',
-    image: '/images/wikimedia/lang-chu-tich.jpg',
+    image: '/images/wikimedia/lang-chu-tich.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 3.0)',
     shortStory:
       'Những ô cỏ xanh thẳng tắp trước lễ đài trang nghiêm. Trong khoảnh khắc làm lễ thượng cờ sáng sớm hay hạ cờ buổi tối, cả quảng trường rộng lớn lặng đi đầy xúc động.',
@@ -645,7 +645,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '08:30 – 11:30 hoặc tour đêm cuối tuần',
-    image: '/images/wikimedia/nha-tu-hoa-lo.jpg',
+    image: '/images/wikimedia/nha-tu-hoa-lo.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Phía sau cánh cổng đá xanh là những gian trưng bày kể chuyện lịch sử sống động và xúc động, đối lập hẳn với vẻ nhộn nhịp của phố Hai Bà Trưng ngay sát bên.',
@@ -665,7 +665,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '5 phút đọc',
     bestTime: '08:30 – 11:30 cuối tuần',
-    image: '/images/wikimedia/bao-tang-dan-toc-hoc.jpg',
+    image: '/images/wikimedia/bao-tang-dan-toc-hoc.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Khu vườn kiến trúc ngoài trời với nhà Rông Tây Nguyên, nhà sàn Tày và ao rối nước khiến người ta quên rằng mình vẫn đang ở giữa quận Cầu Giấy.',
@@ -685,7 +685,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:30 – 09:30 sáng',
-    image: '/images/wikimedia/chua-mot-cot.jpg',
+    image: '/images/wikimedia/chua-mot-cot.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Dáng đài sen gỗ mộc mạc vươn lên từ mặt hồ vuông nhỏ xíu, nằm ngay cạnh quần thể Lăng Bác và chùa Diên Hựu yên tĩnh.',
@@ -705,7 +705,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '08:00 – 11:00 hoặc chợ đêm cuối tuần',
-    image: '/images/wikimedia/cho-dong-xuan.jpg',
+    image: '/images/wikimedia/cho-dong-xuan.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Năm vòm cửa đặc trưng hướng ra phố Hàng Khoai luôn đông nghịt người mua kẻ bán — nơi lưu giữ rõ nhất hơi thở giao thương của Hà Nội ba mươi sáu phố phường.',
@@ -725,7 +725,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:30 – 09:00 hoặc lúc phố lên đèn',
-    image: '/images/wikimedia/den-ngoc-son.jpg',
+    image: '/images/wikimedia/den-ngoc-son.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 2.0)',
     shortStory:
       'Sắc đỏ son của cầu Thê Húc cong như dải lụa bắc qua làn nước xanh thẫm dẫn vào ngôi đền cổ dưới bóng si già.',
@@ -745,7 +745,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '4 phút đọc',
     bestTime: '07:00 dạo yên tĩnh hoặc 20:00 cuối tuần',
-    image: '/images/wikimedia/pho-co-ha-noi.jpg',
+    image: '/images/wikimedia/pho-co-ha-noi.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY 2.0)',
     shortStory:
       'Buổi sáng hiền hòa với những mặt tiền nhà ống cũ và quán cà phê góc ngã tư; đến đêm lại bừng sáng tiếng cười nói dọc hai hàng ghế nhựa sát lề đường.',
@@ -765,7 +765,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '17:00 – 19:00 chiều muộn',
-    image: '/images/wikimedia/ga-ha-noi.jpg',
+    image: '/images/wikimedia/ga-ha-noi.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Hai cánh nhà ga màu vàng nhạt mang dấu ấn hơn một thế kỷ, nơi mỗi tiếng còi tàu rời sân ga lại gợi nhắc bao chuyến đi xa và những lần trở về.',
@@ -785,7 +785,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '08:00 – 10:00 hoặc 15:30 – 17:00',
-    image: '/images/wikimedia/bac-bo-phu.jpg',
+    image: '/images/wikimedia/bac-bo-phu.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Mái vòm xám và hàng rào sắt uốn lượn nép dưới hàng cây cổ thụ đường Ngô Quyền — chứng nhân lịch sử của những ngày đầu mùa thu 1945.',
@@ -805,7 +805,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '07:30 – 09:30 sáng',
-    image: '/images/wikimedia/chua-quan-su.jpg',
+    image: '/images/wikimedia/chua-quan-su.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC BY-SA 4.0)',
     shortStory:
       'Kiến trúc tam quan uy nghiêm nhưng bình dị trên con phố rợp bóng cây xanh; tiếng chuông chùa nhẹ vang giữa khu trung tâm mỗi buổi sáng.',
@@ -825,7 +825,7 @@ export const places = [
     date: '20 Th12, 2026',
     readTime: '3 phút đọc',
     bestTime: '15:00 – 16:30 nắng chiều',
-    image: '/images/wikimedia/cua-bac.jpg',
+    image: '/images/wikimedia/cua-bac.webp',
     photoCredit: 'Ảnh: Wikimedia Commons (CC / PD)',
     shortStory:
       'Nét độc đáo kết hợp mái ngói truyền thống Việt Nam và kết cấu phương Tây, đứng khiêm nhường dưới tán sấu già phố Phan Đình Phùng.',
