@@ -694,7 +694,7 @@ export default function LandingDeck() {
               style={{ viewTransitionName: 'hp-cta-dock' }}
               className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
             >
-              <span className="w-1.5 h-1.5 bg-[#140F04] rotate-45 inline-block" />
+              <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
               <span>Gửi gắm câu chuyện</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </a>
@@ -851,7 +851,7 @@ export default function LandingDeck() {
                 className="group relative flex items-center justify-center w-5 h-5 cursor-pointer"
               >
                 <span
-                  className={`block rotate-45 transition-all duration-300 ${
+                  className={`block rounded-full transition-all duration-300 ${
                     isAct
                       ? 'w-2.5 h-2.5 bg-[#F5C438] shadow-[0_0_12px_#F5C438]'
                       : 'w-1.5 h-1.5 bg-white/40 group-hover:bg-[#F3DF9A] group-hover:scale-125'
@@ -964,7 +964,7 @@ export default function LandingDeck() {
                         transition={{ duration: 0.44, ease: EASE_CINEMA }}
                       >
                         <p className="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] hp-gradient-text-warm mb-2.5 sm:mb-3">
-                          <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
+                          <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
                           {currentHero.kicker}
                         </p>
 
@@ -1420,7 +1420,7 @@ export default function LandingDeck() {
                           className="p-1 cursor-pointer"
                         >
                           <span
-                            className={`block rotate-45 transition-all ${
+                            className={`block rounded-full transition-all ${
                               idx === spotlightIdx
                                 ? 'w-2.5 h-2.5 bg-[#F5C438] shadow-[0_0_8px_#F5C438]'
                                 : 'w-1.5 h-1.5 bg-white/35 hover:bg-white/75'
@@ -1981,7 +1981,7 @@ export default function LandingDeck() {
               >
                 <div className="max-w-3xl space-y-2.5 sm:space-y-4">
                   <p className="inline-flex items-center gap-2.5 font-mono-tech text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#F5C438]">
-                    <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
+                    <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
                     Hành trình vẫn tiếp nối
                   </p>
                   <h2 className="font-serif-editorial text-[clamp(1.45rem,4.6vw,3.1rem)] font-extrabold tracking-[-0.03em] leading-[1.1] text-white">

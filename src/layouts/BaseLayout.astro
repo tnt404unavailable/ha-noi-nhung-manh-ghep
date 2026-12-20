@@ -115,7 +115,13 @@ const GF_STYLESHEET = `${GF_ORIGIN}/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0
           (rawPath === '/kham-pha' || rawPath === '/ha-noi-nhung-manh-ghep/kham-pha') &&
           Boolean(params.get('place'));
         const isDeckPage = DECK_LOCK_PATHS.has(rawPath) && !isArticleQuery && !isPlaceQuery;
+        const isMobileScrollRoute =
+          rawPath === '/kham-pha' ||
+          rawPath === '/ha-noi-nhung-manh-ghep/kham-pha' ||
+          rawPath === '/cau-chuyen' ||
+          rawPath === '/ha-noi-nhung-manh-ghep/cau-chuyen';
         document.documentElement.classList.toggle('hp-landing-lock', isDeckPage);
+        document.documentElement.classList.toggle('hp-mobile-scroll', isMobileScrollRoute);
       };
 
       const curtain = document.getElementById('hp-astro-curtain');

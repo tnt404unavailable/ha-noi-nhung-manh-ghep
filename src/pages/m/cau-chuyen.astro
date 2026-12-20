@@ -91,8 +91,11 @@ import { communityStories, flagshipStory } from '../../data/stories.js';
   <section aria-label="Bài viết cộng đồng">
     <h2 class="text-[15px] font-extrabold m-0 mb-2.5">Chuyện kể từ cộng đồng</h2>
     <div class="flex flex-col gap-3">
-      {communityStories.map((story) => (
-        <article class="hp-m-card p-3">
+      {communityStories.map((story, idx) => (
+        <article
+          class="hp-m-card hp-m-reveal p-3"
+          style={`transition-delay: ${Math.min(idx * 55, 220)}ms;`}
+        >
           <div class="flex gap-3 items-start">
             <img
               src={story.image}
@@ -164,7 +167,32 @@ import { communityStories, flagshipStory } from '../../data/stories.js';
         section.style.display = 'block';
       } catch {}
     }
-    document.addEventListener('astro:page-load', loadCommunityLiveStories);
+    function initStoryScrollReveal() {
+      const els = Array.from(document.querySelectorAll<HTMLElement>('.hp-m-reveal'));
+      if (!els.length) return;
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach((el) => el.classList.add('is-in'));
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+      els.forEach((el) => io.observe(el));
+    }
+
+    document.addEventListener('astro:page-load', () => {
+      loadCommunityLiveStories();
+      initStoryScrollReveal();
+    });
     loadCommunityLiveStories();
+    initStoryScrollReveal();
   </script>
 </MobileLayout>

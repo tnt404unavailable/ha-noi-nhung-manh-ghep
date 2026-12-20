@@ -1,113 +1,214 @@
 ---
 import MobileLayout from '../../layouts/MobileLayout.astro';
 import { places, PLACE_CATEGORIES } from '../../data/places.js';
+
+const initialPlace = places[0];
+const serializePlaces = JSON.stringify(
+  places.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    district: p.district,
+    address: p.address,
+    spaceOrPrice: p.spaceOrPrice,
+    bestTime: p.bestTime,
+    image: p.image,
+    photoCredit: p.photoCredit || '',
+    shortStory: p.shortStory,
+    fullNote: p.fullNote,
+    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      p.address || `${p.name}, Hà Nội`
+    )}`,
+  }))
+);
 ---
 
 <MobileLayout
   title="Khám phá 40 địa điểm Hà Nội | Hanoi Pins Mobile"
-  description="Danh sách 40 quán ăn và điểm chơi Hà Nội được chọn lọc, lọc nhanh và mở chỉ đường tức thì."
+  description="Khám phá 40 quán ăn và điểm chơi Hà Nội theo phong cách spotlight tương tác, chuyển nhanh bằng dải ảnh tròn và thư viện nhóm."
   canonicalPath="/kham-pha/"
   activeTab="explore"
+  preloadImage={initialPlace.image}
 >
-  <header class="mb-3">
-    <p class="text-[11px] font-bold uppercase tracking-[0.1em] m-0" style="color: var(--m-accent-text);">
-      Cẩm nang bỏ túi
-    </p>
-    <h1 class="text-[22px] font-extrabold leading-tight m-0 mt-0.5">Khám phá Hà Nội</h1>
-    <p class="text-[13px] m-0 mt-1" style="color: var(--m-ink-muted);">
-      <span id="hp-m-place-count">{places.length}</span> địa điểm · chạm để xem chi tiết & chỉ đường.
-    </p>
+  <header class="mb-3 flex items-end justify-between gap-2">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.1em] m-0" style="color: var(--m-accent-text);">
+        Spotlight Hà Nội
+      </p>
+      <h1 class="text-[22px] font-extrabold leading-tight m-0 mt-0.5">Khám phá</h1>
+    </div>
+    <button
+      type="button"
+      id="sp-m-gallery-open"
+      class="hp-m-btn-outline text-[12px] min-h-[36px] px-3"
+    >
+      Thư viện (<span id="sp-m-count">{places.length}</span>)
+    </button>
   </header>
 
-  <!-- Search + Filter -->
-  <div class="sticky top-[54px] z-20 pb-3 pt-1" style="background-color: var(--m-bg);">
+  <!-- Group Filter Tabs -->
+  <div class="flex gap-2 overflow-x-auto pb-2 mb-2" role="tablist" aria-label="Nhóm địa điểm">
+    {PLACE_CATEGORIES.map((cat, idx) => (
+      <button
+        type="button"
+        class={`hp-m-chip ${idx === 0 ? 'is-active' : ''}`}
+        data-sp-cat={cat}
+      >
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <!-- CIRCULAR THUMBNAIL SELECTOR RAIL (above the fold for instant Silver Palace switching!) -->
+  <div class="sp-rail-pill mb-3" aria-label="Chọn nhanh địa điểm">
+    <button type="button" id="sp-m-prev" class="sp-rail-arrow" aria-label="Địa điểm trước">‹</button>
+    <div id="sp-m-avatars" class="flex-1 flex items-center gap-1.5 overflow-x-auto px-1" style="scrollbar-width: none;"></div>
+    <button type="button" id="sp-m-next" class="sp-rail-arrow" aria-label="Địa điểm tiếp theo">›</button>
+  </div>
+
+  <!-- SILVER PALACE-INSPIRED SPOTLIGHT STAGE (Hanoi Pins Palette) -->
+  <section id="sp-m-stage" class="hp-m-card mb-3 sp-stage-enter" aria-live="polite">
+    <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#120E05]">
+      <img
+        id="sp-stage-img"
+        src={initialPlace.image}
+        alt={initialPlace.name}
+        width="640"
+        height="400"
+        loading="eager"
+        fetchpriority="high"
+        class="w-full h-full object-cover"
+      />
+      <div
+        class="absolute inset-0"
+        style="background: linear-gradient(180deg, rgba(18,14,5,0.06) 35%, rgba(18,14,5,0.84) 100%);"
+      ></div>
+      <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-white">
+        <span
+          id="sp-stage-badge"
+          class="text-[10px] font-extrabold uppercase tracking-[0.06em] px-2.5 py-1 rounded-full bg-[#F5C438] text-[#140F04]"
+        >
+          {initialPlace.category}
+        </span>
+        <span id="sp-stage-idx" class="text-[11px] font-bold tabular-nums opacity-90">
+          01 / {String(places.length).padStart(2, '0')}
+        </span>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <p id="sp-stage-district" class="text-[11px] font-bold uppercase tracking-[0.06em] m-0" style="color: var(--m-accent-text);">
+        {initialPlace.district}
+      </p>
+      <h2 id="sp-stage-title" class="text-[19px] font-extrabold leading-snug m-0 mt-0.5">
+        {initialPlace.name}
+      </h2>
+
+      <blockquote
+        id="sp-stage-quote"
+        class="text-[13px] font-semibold leading-relaxed m-0 mt-2 pl-3 border-l-2"
+        style="border-color: var(--m-gold);"
+      >
+        “{initialPlace.shortStory}”
+      </blockquote>
+
+      <p id="sp-stage-note" class="text-[12.5px] leading-relaxed m-0 mt-2" style="color: var(--m-ink-muted);">
+        {initialPlace.fullNote}
+      </p>
+
+      <div class="hp-m-surface p-2.5 mt-3 text-[12px] space-y-1">
+        <div><strong>Địa chỉ:</strong> <span id="sp-stage-address">{initialPlace.address}</span></div>
+        <div><strong>Chi phí:</strong> <span id="sp-stage-price">{initialPlace.spaceOrPrice}</span> · <span id="sp-stage-time">{initialPlace.bestTime}</span></div>
+      </div>
+
+      <div class="flex gap-2 mt-3">
+        <a
+          id="sp-stage-maps"
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(initialPlace.address)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hp-m-btn-primary flex-1"
+        >
+          Mở Google Maps →
+        </a>
+        <button type="button" id="sp-stage-detail-btn" class="hp-m-btn-outline">
+          Xem phóng to
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search + Smooth Scroll Reveal List Below -->
+  <section aria-label="Danh sách địa điểm">
+    <div class="flex items-center justify-between gap-2 mb-2.5">
+      <h2 class="text-[15px] font-extrabold m-0">Danh sách cuộn mượt</h2>
+      <span class="text-[11px]" style="color: var(--m-ink-muted);">Chạm để đưa lên Spotlight</span>
+    </div>
     <input
       type="search"
-      id="hp-m-search"
-      class="hp-m-input mb-2.5"
+      id="sp-m-search"
+      class="hp-m-input mb-3"
       placeholder="Tìm tên quán, phố, quận..."
       aria-label="Tìm kiếm địa điểm Hà Nội"
     />
-    <div class="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Lọc danh mục">
-      {PLACE_CATEGORIES.map((cat, idx) => (
-        <button
-          type="button"
-          class={`hp-m-chip ${idx === 0 ? 'is-active' : ''}`}
-          data-filter-cat={cat}
-        >
-          {cat}
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <!-- Places List -->
-  <div id="hp-m-places-grid" class="grid grid-cols-1 gap-3">
-    {places.map((p) => {
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        p.address || `${p.name}, Hà Nội`
-      )}`;
-      return (
+    <div id="sp-m-list" class="flex flex-col gap-2.5">
+      {places.map((p, idx) => (
         <article
-          class="hp-m-card flex gap-3 p-2.5 cursor-pointer"
-          data-place-card
-          data-category={p.category}
-          data-search={`${p.name} ${p.district} ${p.address} ${p.shortStory}`.toLowerCase()}
-          data-json={JSON.stringify({
-            name: p.name,
-            category: p.category,
-            district: p.district,
-            address: p.address,
-            spaceOrPrice: p.spaceOrPrice,
-            bestTime: p.bestTime,
-            image: p.image,
-            photoCredit: p.photoCredit || '',
-            shortStory: p.shortStory,
-            fullNote: p.fullNote,
-            mapsUrl,
-          })}
+          class="hp-m-card hp-m-reveal flex gap-3 p-2.5 cursor-pointer"
+          data-list-id={p.id}
+          data-cat={p.category}
+          data-q={`${p.name} ${p.district} ${p.address} ${p.shortStory}`.toLowerCase()}
+          style={`transition-delay: ${Math.min((idx % 6) * 40, 200)}ms;`}
         >
           <img
             src={p.image}
             alt={p.name}
-            width="96"
-            height="96"
+            width="80"
+            height="80"
             loading="lazy"
             decoding="async"
-            class="w-[96px] h-[96px] rounded-lg object-cover shrink-0"
+            class="w-[80px] h-[80px] rounded-lg object-cover shrink-0"
             style="background: var(--m-surface);"
           />
-          <div class="min-w-0 flex-1 flex flex-col justify-between">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0" style="color: var(--m-accent-text);">
-                {p.category} · {p.district}
-              </p>
-              <h2 class="text-[15px] font-extrabold leading-snug m-0 mt-0.5 hp-m-line-clamp-2">{p.name}</h2>
-              <p class="text-[12px] leading-snug m-0 mt-1 hp-m-line-clamp-2" style="color: var(--m-ink-muted);">
-                {p.shortStory}
-              </p>
-            </div>
-            <p class="text-[11px] font-semibold m-0 mt-1.5 truncate" style="color: var(--m-ink);">
-              {p.spaceOrPrice}
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0" style="color: var(--m-accent-text);">
+              {p.category} · {p.district}
             </p>
+            <h3 class="text-[14px] font-extrabold leading-snug m-0 mt-0.5 hp-m-line-clamp-2">{p.name}</h3>
+            <p class="text-[11.5px] m-0 mt-1" style="color: var(--m-ink-muted);">{p.spaceOrPrice}</p>
           </div>
         </article>
-      );
-    })}
-  </div>
+      ))}
+    </div>
+    <p id="sp-m-empty" class="text-center text-[13px] py-8" style="display:none; color: var(--m-ink-muted);">
+      Không tìm thấy địa điểm nào khớp từ khóa.
+    </p>
+  </section>
 
-  <p id="hp-m-empty-state" class="text-center text-[13px] py-10" style="display:none; color: var(--m-ink-muted);">
-    Không tìm thấy địa điểm nào khớp từ khóa.
-  </p>
+  <!-- Full-Screen Group Gallery Dialog (Silver Palace Faction Gallery) -->
+  <dialog id="sp-m-gallery-dlg" class="hp-m-dialog" aria-label="Thư viện ảnh theo nhóm">
+    <div class="flex flex-col max-h-[90dvh]">
+      <div class="p-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--m-border);">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.08em] m-0" style="color: var(--m-accent-text);">
+            Thư viện nhóm
+          </p>
+          <h2 id="sp-gal-title" class="text-[16px] font-extrabold m-0">Tất cả địa điểm</h2>
+        </div>
+        <button type="button" id="sp-gal-close" class="hp-m-btn-outline min-h-[34px] px-3 text-[12px]">Đóng</button>
+      </div>
+      <div id="sp-gal-grid" class="p-3 overflow-y-auto grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </dialog>
 
-  <!-- Native HTML Dialog for Place Detail -->
-  <dialog id="hp-m-place-dialog" class="hp-m-dialog" aria-labelledby="dlg-title">
+  <!-- Place Photo Detail Dialog -->
+  <dialog id="sp-m-detail-dlg" class="hp-m-dialog" aria-labelledby="dlg-d-title">
     <div class="flex flex-col max-h-[90dvh]">
       <div class="relative aspect-[16/10] w-full shrink-0 bg-[#120E05]">
-        <img id="dlg-img" src="" alt="" class="w-full h-full object-cover" />
+        <img id="dlg-d-img" src="" alt="" class="w-full h-full object-cover" />
         <button
           type="button"
-          id="dlg-close"
+          id="dlg-d-close"
           class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center text-[18px] font-bold cursor-pointer border-0"
           style="background: rgba(18,14,5,0.78); color: #FFFFFF;"
           aria-label="Đóng"
@@ -115,138 +216,297 @@ import { places, PLACE_CATEGORIES } from '../../data/places.js';
           ×
         </button>
       </div>
-      <div class="p-4 overflow-y-auto flex-1">
-        <p id="dlg-meta" class="text-[11px] font-bold uppercase tracking-[0.08em] m-0" style="color: var(--m-accent-text);"></p>
-        <h2 id="dlg-title" class="text-[20px] font-extrabold leading-snug m-0 mt-1"></h2>
-        <p id="dlg-credit" class="text-[11px] m-0 mt-1" style="color: var(--m-ink-muted);"></p>
-
-        <div class="hp-m-surface p-3 mt-3 text-[13px] space-y-1.5">
-          <div><strong>Địa chỉ:</strong> <span id="dlg-address"></span></div>
-          <div><strong>Chi phí / không gian:</strong> <span id="dlg-price"></span></div>
-          <div><strong>Thời điểm đẹp nhất:</strong> <span id="dlg-time"></span></div>
-        </div>
-
-        <p id="dlg-story" class="text-[14px] leading-relaxed mt-3 mb-2"></p>
-        <p id="dlg-note" class="text-[13px] leading-relaxed m-0" style="color: var(--m-ink-muted);"></p>
-      </div>
-      <div class="p-3 border-t flex gap-2" style="border-color: var(--m-border); background: var(--m-bg);">
-        <a
-          id="dlg-maps"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hp-m-btn-primary flex-1"
-        >
-          Mở Google Maps →
-        </a>
-        <button type="button" id="dlg-close-btn" class="hp-m-btn-outline">Đóng</button>
+      <div class="p-4 overflow-y-auto">
+        <p id="dlg-d-meta" class="text-[11px] font-bold uppercase tracking-[0.08em] m-0" style="color: var(--m-accent-text);"></p>
+        <h2 id="dlg-d-title" class="text-[19px] font-extrabold m-0 mt-1"></h2>
+        <p id="dlg-d-credit" class="text-[11px] m-0 mt-1" style="color: var(--m-ink-muted);"></p>
+        <p id="dlg-d-note" class="text-[13px] leading-relaxed mt-3 mb-0"></p>
       </div>
     </div>
   </dialog>
 
-  <script>
-    function initExploreMobile() {
-      const searchInput = document.getElementById('hp-m-search') as HTMLInputElement | null;
-      const countEl = document.getElementById('hp-m-place-count');
-      const emptyEl = document.getElementById('hp-m-empty-state');
-      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-place-card]'));
-      const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]'));
-      const dialog = document.getElementById('hp-m-place-dialog') as HTMLDialogElement | null;
+  <script id="sp-m-places-data" type="application/json" set:html={serializePlaces}></script>
 
-      if (!cards.length) return;
+  <script>
+    interface PlaceItem {
+      id: string;
+      name: string;
+      category: string;
+      district: string;
+      address: string;
+      spaceOrPrice: string;
+      bestTime: string;
+      image: string;
+      photoCredit: string;
+      shortStory: string;
+      fullNote: string;
+      mapsUrl: string;
+    }
+
+    function initMobileSpotlight() {
+      const dataEl = document.getElementById('sp-m-places-data');
+      const avatarsEl = document.getElementById('sp-m-avatars');
+      if (!dataEl || !avatarsEl) return;
+
+      const allPlaces: PlaceItem[] = JSON.parse(dataEl.textContent || '[]');
+      if (!allPlaces.length) return;
+
       let activeCat = 'Tất cả';
+      let activeIndex = 0;
+
+      const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sp-cat]'));
+      const listCards = Array.from(document.querySelectorAll<HTMLElement>('[data-list-id]'));
+      const searchInput = document.getElementById('sp-m-search') as HTMLInputElement | null;
+      const countEl = document.getElementById('sp-m-count');
+      const emptyEl = document.getElementById('sp-m-empty');
+      const stageEl = document.getElementById('sp-m-stage');
+      const galDlg = document.getElementById('sp-m-gallery-dlg') as HTMLDialogElement | null;
+      const galGrid = document.getElementById('sp-gal-grid');
+      const galTitle = document.getElementById('sp-gal-title');
+      const detDlg = document.getElementById('sp-m-detail-dlg') as HTMLDialogElement | null;
 
       const params = new URLSearchParams(window.location.search);
-      const catParam = params.get('cat');
-      if (catParam === 'eat') activeCat = 'Đi đâu ăn gì';
-      else if (catParam === 'play') activeCat = 'Đi đâu chơi gì';
-      const qParam = params.get('q');
-      if (qParam && searchInput) searchInput.value = qParam;
+      const cp = params.get('cat');
+      if (cp === 'eat') activeCat = 'Đi đâu ăn gì';
+      else if (cp === 'play') activeCat = 'Đi đâu chơi gì';
+      const qp = params.get('q');
+      if (qp && searchInput) searchInput.value = qp;
 
-      function applyFilter() {
+      const getFiltered = () => {
         const q = (searchInput?.value || '').trim().toLowerCase();
-        let shown = 0;
-        for (const card of cards) {
-          const catOk = activeCat === 'Tất cả' || card.dataset.category === activeCat;
-          const qOk = !q || (card.dataset.search || '').includes(q);
-          const visible = catOk && qOk;
-          card.style.display = visible ? 'flex' : 'none';
-          if (visible) shown++;
-        }
-        if (countEl) countEl.textContent = String(shown);
-        if (emptyEl) emptyEl.style.display = shown === 0 ? 'block' : 'none';
-        for (const chip of chips) {
-          chip.classList.toggle('is-active', chip.dataset.filterCat === activeCat);
-        }
-      }
-
-      for (const chip of chips) {
-        if (chip.dataset.bound === '1') continue;
-        chip.dataset.bound = '1';
-        chip.addEventListener('click', () => {
-          activeCat = chip.dataset.filterCat || 'Tất cả';
-          applyFilter();
+        return allPlaces.filter((p) => {
+          const catOk = activeCat === 'Tất cả' || p.category === activeCat;
+          const qOk =
+            !q ||
+            `${p.name} ${p.district} ${p.address} ${p.shortStory}`.toLowerCase().includes(q);
+          return catOk && qOk;
         });
-      }
+      };
+
+      const renderStage = (item: PlaceItem, idx: number, total: number) => {
+        const setTxt = (id: string, val: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        const img = document.getElementById('sp-stage-img') as HTMLImageElement | null;
+        if (img) {
+          img.src = item.image;
+          img.alt = item.name;
+        }
+        setTxt('sp-stage-badge', item.category);
+        setTxt('sp-stage-idx', `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`);
+        setTxt('sp-stage-district', item.district);
+        setTxt('sp-stage-title', item.name);
+        setTxt('sp-stage-quote', `“${item.shortStory}”`);
+        setTxt('sp-stage-note', item.fullNote);
+        setTxt('sp-stage-address', item.address);
+        setTxt('sp-stage-price', item.spaceOrPrice);
+        setTxt('sp-stage-time', item.bestTime);
+        const maps = document.getElementById('sp-stage-maps') as HTMLAnchorElement | null;
+        if (maps) maps.href = item.mapsUrl;
+
+        if (stageEl) {
+          stageEl.classList.remove('sp-stage-enter');
+          void stageEl.offsetWidth;
+          stageEl.classList.add('sp-stage-enter');
+        }
+      };
+
+      const renderAll = () => {
+        const filtered = getFiltered();
+        if (countEl) countEl.textContent = String(filtered.length);
+        if (emptyEl) emptyEl.style.display = filtered.length === 0 ? 'block' : 'none';
+        if (activeIndex >= filtered.length) activeIndex = 0;
+
+        for (const btn of catBtns) {
+          btn.classList.toggle('is-active', btn.dataset.spCat === activeCat);
+        }
+
+        const current = filtered[activeIndex] || allPlaces[0];
+        if (filtered.length > 0) {
+          renderStage(current, activeIndex, filtered.length);
+        }
+
+        // Circular avatar thumbnails rail
+        avatarsEl.innerHTML = '';
+        filtered.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sp-avatar-btn ${idx === activeIndex ? 'is-active' : ''}`;
+          btn.title = p.name;
+          btn.setAttribute('aria-label', p.name);
+          const im = document.createElement('img');
+          im.src = p.image;
+          im.alt = p.name;
+          im.loading = 'lazy';
+          btn.appendChild(im);
+          btn.addEventListener('click', () => {
+            activeIndex = idx;
+            renderAll();
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+          avatarsEl.appendChild(btn);
+        });
+
+        // Update visible list cards below
+        const visibleIds = new Set(filtered.map((p) => p.id));
+        for (const card of listCards) {
+          const id = card.dataset.listId || '';
+          const show = visibleIds.has(id);
+          card.style.display = show ? 'flex' : 'none';
+          card.style.borderColor = id === current.id ? 'var(--m-gold)' : '';
+        }
+      };
+
+      catBtns.forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.spCat || 'Tất cả';
+          activeIndex = 0;
+          renderAll();
+        });
+      });
 
       if (searchInput && searchInput.dataset.bound !== '1') {
         searchInput.dataset.bound = '1';
-        searchInput.addEventListener('input', applyFilter);
+        searchInput.addEventListener('input', () => {
+          activeIndex = 0;
+          renderAll();
+        });
       }
 
-      for (const card of cards) {
-        if (card.dataset.bound === '1') continue;
+      const prevBtn = document.getElementById('sp-m-prev');
+      const nextBtn = document.getElementById('sp-m-next');
+      if (prevBtn && prevBtn.dataset.bound !== '1') {
+        prevBtn.dataset.bound = '1';
+        prevBtn.addEventListener('click', () => {
+          const filtered = getFiltered();
+          if (!filtered.length) return;
+          activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+          renderAll();
+        });
+      }
+      if (nextBtn && nextBtn.dataset.bound !== '1') {
+        nextBtn.dataset.bound = '1';
+        nextBtn.addEventListener('click', () => {
+          const filtered = getFiltered();
+          if (!filtered.length) return;
+          activeIndex = (activeIndex + 1) % filtered.length;
+          renderAll();
+        });
+      }
+
+      listCards.forEach((card) => {
+        if (card.dataset.bound === '1') return;
         card.dataset.bound = '1';
         card.addEventListener('click', () => {
-          if (!dialog || !card.dataset.json) return;
-          try {
-            const p = JSON.parse(card.dataset.json);
-            const img = document.getElementById('dlg-img') as HTMLImageElement | null;
-            if (img) {
-              img.src = p.image || '';
-              img.alt = p.name || '';
+          const filtered = getFiltered();
+          const idx = filtered.findIndex((p) => p.id === card.dataset.listId);
+          if (idx >= 0) {
+            activeIndex = idx;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Full-screen Gallery Dialog
+      const galOpen = document.getElementById('sp-m-gallery-open');
+      const galClose = document.getElementById('sp-gal-close');
+      if (galOpen && galOpen.dataset.bound !== '1') {
+        galOpen.dataset.bound = '1';
+        galOpen.addEventListener('click', () => {
+          if (!galDlg || !galGrid) return;
+          const filtered = getFiltered();
+          if (galTitle) galTitle.textContent = `${activeCat} (${filtered.length})`;
+          galGrid.innerHTML = '';
+          filtered.forEach((p, idx) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'hp-m-card text-left p-0 cursor-pointer border-0 relative aspect-[3/4] overflow-hidden';
+            tile.innerHTML = `<img src="${p.image}" alt="" loading="lazy" class="w-full h-full object-cover" /><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(18,14,5,0.92) 100%);"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;color:#fff;"><p style="margin:0;font-size:10px;font-weight:700;color:#F5C438;text-transform:uppercase;">${p.district}</p><p style="margin:2px 0 0;font-size:12px;font-weight:800;line-height:1.25;">${p.name}</p></div>`;
+            tile.addEventListener('click', () => {
+              activeIndex = idx;
+              renderAll();
+              galDlg.close();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            galGrid.appendChild(tile);
+          });
+          galDlg.showModal();
+        });
+      }
+      if (galClose && galClose.dataset.bound !== '1') {
+        galClose.dataset.bound = '1';
+        galClose.addEventListener('click', () => galDlg?.close());
+      }
+      if (galDlg && galDlg.dataset.bound !== '1') {
+        galDlg.dataset.bound = '1';
+        galDlg.addEventListener('click', (e) => {
+          if (e.target === galDlg) galDlg.close();
+        });
+      }
+
+      // Detail photo lightbox dialog
+      const detBtn = document.getElementById('sp-stage-detail-btn');
+      const detClose = document.getElementById('dlg-d-close');
+      if (detBtn && detBtn.dataset.bound !== '1') {
+        detBtn.dataset.bound = '1';
+        detBtn.addEventListener('click', () => {
+          const filtered = getFiltered();
+          const p = filtered[activeIndex] || allPlaces[0];
+          if (!detDlg || !p) return;
+          const img = document.getElementById('dlg-d-img') as HTMLImageElement | null;
+          if (img) {
+            img.src = p.image;
+            img.alt = p.name;
+          }
+          const setTxt = (id: string, val: string) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+          };
+          setTxt('dlg-d-meta', `${p.category} · ${p.district}`);
+          setTxt('dlg-d-title', p.name);
+          setTxt('dlg-d-credit', p.photoCredit || '');
+          setTxt('dlg-d-note', p.fullNote || p.shortStory);
+          detDlg.showModal();
+        });
+      }
+      if (detClose && detClose.dataset.bound !== '1') {
+        detClose.dataset.bound = '1';
+        detClose.addEventListener('click', () => detDlg?.close());
+      }
+      if (detDlg && detDlg.dataset.bound !== '1') {
+        detDlg.dataset.bound = '1';
+        detDlg.addEventListener('click', (e) => {
+          if (e.target === detDlg) detDlg.close();
+        });
+      }
+
+      // Smooth GPU-accelerated scroll reveal for cards below
+      const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.hp-m-reveal'));
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
             }
-            const setTxt = (id: string, v: string) => {
-              const el = document.getElementById(id);
-              if (el) el.textContent = v || '';
-            };
-            setTxt('dlg-meta', `${p.category} · ${p.district}`);
-            setTxt('dlg-title', p.name);
-            setTxt('dlg-credit', p.photoCredit || '');
-            setTxt('dlg-address', p.address);
-            setTxt('dlg-price', p.spaceOrPrice);
-            setTxt('dlg-time', p.bestTime);
-            setTxt('dlg-story', p.shortStory);
-            setTxt('dlg-note', p.fullNote);
-            const maps = document.getElementById('dlg-maps') as HTMLAnchorElement | null;
-            if (maps) maps.href = p.mapsUrl || '#';
-            dialog.showModal();
-          } catch {}
-        });
+          },
+          { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-in'));
       }
 
-      const closeDialog = () => dialog?.close();
-      const closeX = document.getElementById('dlg-close');
-      const closeBtn = document.getElementById('dlg-close-btn');
-      if (closeX && closeX.dataset.bound !== '1') {
-        closeX.dataset.bound = '1';
-        closeX.addEventListener('click', closeDialog);
-      }
-      if (closeBtn && closeBtn.dataset.bound !== '1') {
-        closeBtn.dataset.bound = '1';
-        closeBtn.addEventListener('click', closeDialog);
-      }
-      if (dialog && dialog.dataset.bound !== '1') {
-        dialog.dataset.bound = '1';
-        dialog.addEventListener('click', (e) => {
-          if (e.target === dialog) closeDialog();
-        });
-      }
-
-      applyFilter();
+      renderAll();
     }
 
-    document.addEventListener('astro:page-load', initExploreMobile);
-    initExploreMobile();
+    document.addEventListener('astro:page-load', initMobileSpotlight);
+    initMobileSpotlight();
   </script>
 </MobileLayout>

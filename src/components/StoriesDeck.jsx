@@ -123,17 +123,55 @@ export default function StoriesDeck() {
   const [sortOrder, setSortOrder] = useState('newest');
   const [page, setPage] = useState(1);
   const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   // Active article being read ("đọc bài nào hiện bài đó")
   const [selectedArticleId, setSelectedArticleId] = useState(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 1023px), (max-height: 760px)');
-    const sync = () => setIsCompactViewport(mq.matches);
+    const mqMobile = window.matchMedia('(max-width: 767px)');
+    const sync = () => {
+      setIsCompactViewport(mq.matches);
+      setIsMobileViewport(mqMobile.matches);
+    };
     sync();
     mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
+    mqMobile.addEventListener?.('change', sync);
+    return () => {
+      mq.removeEventListener?.('change', sync);
+      mqMobile.removeEventListener?.('change', sync);
+    };
   }, []);
+
+  // On mobile, sync active slide & Astro mini progress bar smoothly as user scrolls
+  useEffect(() => {
+    if (!isMobileViewport) return undefined;
+    const sectionIds = ['st-frontpage', 'st-list', 'st-footer'];
+    let rafId = 0;
+    const updateOnScroll = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+      const idx = progress < 0.35 ? 0 : progress < 0.78 ? 1 : 2;
+      setActiveSlide(idx);
+      window.dispatchEvent(
+        new CustomEvent('hp:deck-progress', {
+          detail: { index: idx, total: sectionIds.length, progress },
+        })
+      );
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateOnScroll);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateOnScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isMobileViewport]);
 
   const perPage = isCompactViewport ? 2 : 3;
 
@@ -314,10 +352,19 @@ export default function StoriesDeck() {
   );
 
   // Swiper navigation + Astro ambient events
-  const handleSlideTo = useCallback((index) => {
-    setMobileMenuOpen(false);
-    swiperRef.current?.slideTo(index, 700);
-  }, []);
+  const handleSlideTo = useCallback(
+    (index) => {
+      setMobileMenuOpen(false);
+      if (isMobileViewport) {
+        const ids = ['st-frontpage', 'st-list', 'st-footer'];
+        const target = document.getElementById(ids[index] || ids[0]);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      swiperRef.current?.slideTo(index, 700);
+    },
+    [isMobileViewport]
+  );
 
   const handleSwiperProgress = useCallback((_swiper, progress) => {
     const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
@@ -462,7 +509,7 @@ export default function StoriesDeck() {
               style={{ viewTransitionName: 'hp-cta-dock' }}
               className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
             >
-              <span className="w-1.5 h-1.5 bg-[#140F04] rotate-45 inline-block" />
+              <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
               <span>Gửi gắm câu chuyện</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </a>
@@ -628,7 +675,7 @@ export default function StoriesDeck() {
                   className="group relative flex items-center justify-center w-5 h-5 cursor-pointer"
                 >
                   <span
-                    className={`block rotate-45 transition-all duration-300 ${
+                    className={`block rounded-full transition-all duration-300 ${
                       isAct
                         ? 'w-2.5 h-2.5 bg-[#F5C438] shadow-[0_0_12px_#F5C438]'
                         : 'w-1.5 h-1.5 bg-white/40 group-hover:bg-[#F3DF9A] group-hover:scale-125'
@@ -659,8 +706,9 @@ export default function StoriesDeck() {
       {/* =================================================================
           SWIPER 14 FULL-VIEWPORT VERTICAL DECK (LIGHT SCROLL -> NEXT PAGE)
          ================================================================= */}
-      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden">
+      <div className="hp-stories-deck-shell fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden">
         <Swiper
+          enabled={!isMobileViewport}
           direction="vertical"
           modules={[Mousewheel, Keyboard, EffectCreative]}
           effect="creative"
@@ -718,7 +766,7 @@ export default function StoriesDeck() {
             >
               <motion.div
                 initial={false}
-                animate={activeSlide === 0 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: -18 }}
+                animate={isMobileViewport || activeSlide === 0 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: -18 }}
                 transition={{ duration: 0.52, ease: EASE_CINEMA }}
                 className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-center gap-3 sm:gap-4"
               >
@@ -830,7 +878,7 @@ export default function StoriesDeck() {
                   <div className="lg:col-span-5 flex flex-col justify-between hsr-corners hsr-glass-plate border-t-2 border-[#F5C438] p-3.5 sm:p-4">
                     <div className="flex items-center justify-between pb-2.5 border-b border-[#F3DF9A]/20">
                       <span className="inline-flex items-center gap-2 font-mono-tech text-xs font-extrabold uppercase tracking-[0.14em] text-[#F5C438]">
-                        <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
+                        <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
                         Bài viết mới nhất
                       </span>
                       <button
@@ -906,8 +954,10 @@ export default function StoriesDeck() {
               className="h-[100dvh] w-full bg-[#120E05]/38 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
-                initial={false}
-                animate={activeSlide === 1 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
+                initial={isMobileViewport ? { opacity: 0, y: 20 } : false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                animate={isMobileViewport ? undefined : activeSlide === 1 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
                 transition={{ duration: 0.52, ease: EASE_CINEMA }}
                 className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-center gap-3.5 sm:gap-4"
               >
@@ -933,7 +983,7 @@ export default function StoriesDeck() {
                           }`}
                         >
                           {isAct && (
-                            <span className="w-1.5 h-1.5 bg-[#140F04] rotate-45 inline-block" />
+                            <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
                           )}
                           <span>{tab}</span>
                         </button>
@@ -1197,8 +1247,10 @@ export default function StoriesDeck() {
               className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-between pt-16 sm:pt-20 overflow-hidden"
             >
               <motion.div
-                initial={false}
-                animate={activeSlide === 2 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
+                initial={isMobileViewport ? { opacity: 0, y: 20 } : false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                animate={isMobileViewport ? undefined : activeSlide === 2 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
                 transition={{ duration: 0.52, ease: EASE_CINEMA }}
                 className="flex-1 flex items-center px-4 sm:px-8"
               >
@@ -1206,7 +1258,7 @@ export default function StoriesDeck() {
                   <div className="hsr-corners hsr-glass-plate hp-spotlight-card p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div className="max-w-2xl space-y-2.5">
                       <p className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#F5C438]">
-                        <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
+                        <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
                         Cộng đồng cùng kể chuyện
                       </p>
                       <h2 className="font-serif-editorial text-2xl sm:text-3xl font-extrabold text-white leading-tight">

@@ -1,37 +1,40 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectCreative, Keyboard, Mousewheel } from 'swiper/modules';
 import {
   ArrowRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Clock,
   Compass,
+  ExternalLink,
+  Grid3X3,
+  Map as MapIcon,
   MapPin,
   Menu,
   MessageSquare,
-  PenLine,
+  Search,
+  Sparkles,
   Utensils,
   X,
+  Image as ImageIcon,
 } from 'lucide-react';
-import { matchesCategoryFilter, normalizeFilterCategory, places } from '../data/places';
+import { matchesCategoryFilter, places } from '../data/places';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
 import ThemeToggle from './ThemeToggle';
 import VcbArticleDetail from './VcbArticleDetail';
 
+const HanoiMap = lazy(() => import('./HanoiMap'));
+
 const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 const LOGO_IMG = '/logo.svg';
 const EASE_CINEMA = [0.22, 1, 0.36, 1];
+const DESKTOP_WINDOW_SIZE = 5;
 
-const RAIL_SECTIONS = [
-  { id: 'exp-hero', code: '01', label: 'Khám phá' },
-  { id: 'exp-eat', code: '02', label: 'Đi đâu ăn gì' },
-  { id: 'exp-play', code: '03', label: 'Đi đâu chơi gì' },
-  { id: 'exp-footer', code: '04', label: 'Chân trang' },
+const GROUPS = [
+  { key: 'all', label: 'Tất cả', subtitle: 'Toàn bộ điểm ghim Hà Nội', icon: Compass },
+  { key: 'eat', label: 'Đi đâu ăn gì', subtitle: 'Quán quen, vị mùa đông', icon: Utensils },
+  { key: 'play', label: 'Đi đâu chơi gì', subtitle: 'Góc phố, mặt hồ, di sản', icon: MapPin },
 ];
 
 function withBase(path) {
@@ -65,6 +68,7 @@ function cmsPostToPlace(post) {
     readTime: post.readTime || '3 phút đọc',
     author: post.author || 'Cộng tác viên Hanoi Pins',
     image: post.mediaUrl || DEFAULT_FALLBACK_IMG,
+    photoCredit: post.author ? `Ảnh: ${post.author}` : '',
     shortStory: post.sapo || (post.story ? `${post.story.slice(0, 180)}...` : ''),
     fullNote: post.story || '',
     commentCount: Number(post.commentCount) || 0,
@@ -79,7 +83,6 @@ function placeToArticle(place) {
   const paragraphs = [];
   if (place.shortStory) paragraphs.push(place.shortStory);
   if (place.fullNote && place.fullNote !== place.shortStory) paragraphs.push(place.fullNote);
-
   return {
     id: place.slug || place.id,
     placeId: place.id,
@@ -104,27 +107,27 @@ function placeToArticle(place) {
 }
 
 export default function ExploreDeck() {
-  const swiperRef = useRef(null);
-  const playStripRef = useRef(null);
-
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [deckProgress, setDeckProgress] = useState(0);
+  const [cmsPosts, setCmsPosts] = useState([]);
+  const [activeGroup, setActiveGroup] = useState('all'); // 'all' | 'eat' | 'play'
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [stageMode, setStageMode] = useState('photo'); // 'photo' | 'map'
+  const [drawerOpen, setDrawerOpen] = useState(false); // Silver Palace right-edge group drawer
+  const [galleryOpen, setGalleryOpen] = useState(false); // Silver Palace full-screen Faction Gallery overlay
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedPlaceSlug, setSelectedPlaceSlug] = useState(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const stageTopRef = useRef(null);
 
   useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent('hp:deck-progress', {
-        detail: { index: activeSlide, total: RAIL_SECTIONS.length },
-      })
-    );
-  }, [activeSlide]);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
-  const [eatIdx, setEatIdx] = useState(0);
-  const [playIdx, setPlayIdx] = useState(0);
-  const [selectedPlace, setSelectedPlace] = useState(null);
-  const [cmsPosts, setCmsPosts] = useState([]);
-
-  // Fetch community places (strictly classified into Eat or Play)
+  // Fetch published community posts from D1
   useEffect(() => {
     let active = true;
     if (!isCmsConfigured()) return undefined;
@@ -139,1270 +142,918 @@ export default function ExploreDeck() {
   }, []);
 
   const allPlaces = useMemo(() => {
-    const community = cmsPosts
-      .filter((p) => p?.id && (p.placeName || p.headline))
-      .map(cmsPostToPlace);
-    return [...places, ...community];
+    const fromCms = (cmsPosts || []).map(cmsPostToPlace);
+    return [...fromCms, ...places];
   }, [cmsPosts]);
 
   const eatPlaces = useMemo(
     () => allPlaces.filter((p) => matchesCategoryFilter(p.category, 'Đi đâu ăn gì')),
     [allPlaces]
   );
-
   const playPlaces = useMemo(
     () => allPlaces.filter((p) => matchesCategoryFilter(p.category, 'Đi đâu chơi gì')),
     [allPlaces]
   );
 
-  const safeEatIdx = Math.min(eatIdx, Math.max(0, eatPlaces.length - 1));
-  const safePlayIdx = Math.min(playIdx, Math.max(0, playPlaces.length - 1));
-  const activeEat = eatPlaces[safeEatIdx] || eatPlaces[0] || null;
-  const activePlay = playPlaces[safePlayIdx] || playPlaces[0] || null;
+  const groupCounts = useMemo(
+    () => ({
+      all: allPlaces.length,
+      eat: eatPlaces.length,
+      play: playPlaces.length,
+    }),
+    [allPlaces.length, eatPlaces.length, playPlaces.length]
+  );
 
-  // Crossfade ambient background synced with active slide & active place
+  const groupPlaces = useMemo(() => {
+    if (activeGroup === 'eat') return eatPlaces;
+    if (activeGroup === 'play') return playPlaces;
+    return allPlaces;
+  }, [activeGroup, allPlaces, eatPlaces, playPlaces]);
+
+  const filteredGalleryPlaces = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return groupPlaces;
+    return groupPlaces.filter((p) =>
+      `${p.name} ${p.district} ${p.address} ${p.shortStory}`.toLowerCase().includes(q)
+    );
+  }, [groupPlaces, searchQuery]);
+
+  const safeIdx = groupPlaces.length > 0 ? Math.min(activeIndex, groupPlaces.length - 1) : 0;
+  const activePlace = groupPlaces[safeIdx] || allPlaces[0] || null;
+
+  // Read URL ?place= / ?cat= on mount
   useEffect(() => {
-    let targetImg = null;
-    if (activeSlide === 1 && activeEat) targetImg = activeEat.image;
-    else if (activeSlide === 2 && activePlay) targetImg = activePlay.image;
-    else if (activeSlide === 0 && activeEat) targetImg = activeEat.image;
-
-    if (targetImg) {
-      window.dispatchEvent(
-        new CustomEvent('hp:hero-slide', { detail: { image: resolveImg(targetImg) } })
-      );
-    }
-  }, [activeSlide, activeEat, activePlay]);
-
-  // Sync URL query params (?cat=Đi đâu ăn gì | Đi đâu chơi gì, ?place=<slug>)
-  const initSyncedRef = useRef(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || initSyncedRef.current) return;
     const params = new URLSearchParams(window.location.search);
-    const catParam = params.get('cat');
-    const slug = params.get('place');
-
-    if (slug) {
-      const eIdx = eatPlaces.findIndex((p) => p.slug === slug || p.id === slug);
-      if (eIdx >= 0) {
-        setEatIdx(eIdx);
-        setSelectedPlace(eatPlaces[eIdx]);
-        window.setTimeout(() => swiperRef.current?.slideTo(1, 0), 80);
-        initSyncedRef.current = true;
-        return;
-      }
-      const pIdx = playPlaces.findIndex((p) => p.slug === slug || p.id === slug);
-      if (pIdx >= 0) {
-        setPlayIdx(pIdx);
-        setSelectedPlace(playPlaces[pIdx]);
-        window.setTimeout(() => swiperRef.current?.slideTo(2, 0), 80);
-        initSyncedRef.current = true;
-        return;
-      }
-    }
-
-    if (catParam) {
-      const norm = normalizeFilterCategory(catParam);
-      if (norm === 'Đi đâu ăn gì') {
-        window.setTimeout(() => swiperRef.current?.slideTo(1, 500), 100);
-      } else if (norm === 'Đi đâu chơi gì') {
-        window.setTimeout(() => swiperRef.current?.slideTo(2, 500), 100);
-      }
-    }
-    initSyncedRef.current = true;
-  }, [eatPlaces, playPlaces]);
-
-  const allPlaceArticles = useMemo(() => allPlaces.map(placeToArticle), [allPlaces]);
-
-  const openPlace = useCallback((place) => {
-    if (!place) return;
-    setSelectedPlace(place);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('place', place.slug || place.id);
-      window.history.replaceState({}, '', url.toString());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const cat = (params.get('cat') || '').toLowerCase();
+    if (cat === 'eat' || cat === 'an-gi') setActiveGroup('eat');
+    else if (cat === 'play' || cat === 'choi-gi') setActiveGroup('play');
+    const placeParam = params.get('place');
+    if (placeParam) setSelectedPlaceSlug(placeParam);
   }, []);
 
-  const closePlace = useCallback(() => {
-    setSelectedPlace(null);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('place');
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, []);
-
-  // Unlock viewport scroll when reading a place article, lock for deck mode
+  // Crossfade persistent atmospheric background photo with active place
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('hp-landing-lock', !selectedPlace);
-    }
-    const sw = swiperRef.current;
-    if (!sw) return;
-    if (selectedPlace || mobileMenuOpen) {
-      sw.mousewheel?.disable();
-      sw.keyboard?.disable();
-    } else {
-      sw.mousewheel?.enable();
-      sw.keyboard?.enable();
-    }
-  }, [selectedPlace, mobileMenuOpen]);
+    if (!activePlace?.image) return;
+    window.dispatchEvent(
+      new CustomEvent('hp:hero-slide', { detail: { image: resolveImg(activePlace.image) } })
+    );
+  }, [activePlace?.image]);
 
-  // Escape key returns from article view to Explore deck
+  // Update Astro mini progress bar
   useEffect(() => {
-    if (!selectedPlace) return undefined;
-    const onKey = (ev) => {
-      if (ev.key === 'Escape') closePlace();
+    const total = Math.max(1, groupPlaces.length);
+    window.dispatchEvent(
+      new CustomEvent('hp:deck-progress', {
+        detail: { index: safeIdx, total, progress: (safeIdx + 1) / total },
+      })
+    );
+  }, [safeIdx, groupPlaces.length]);
+
+  // Keyboard navigation: ArrowLeft/ArrowRight cycle places, Escape closes drawer/gallery
+  useEffect(() => {
+    const onKey = (e) => {
+      if (selectedPlaceSlug) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'Escape') {
+        if (galleryOpen) setGalleryOpen(false);
+        else if (drawerOpen) setDrawerOpen(false);
+        else if (mobileMenuOpen) setMobileMenuOpen(false);
+      } else if (!galleryOpen && groupPlaces.length > 1) {
+        if (e.key === 'ArrowRight') setActiveIndex((i) => (i + 1) % groupPlaces.length);
+        else if (e.key === 'ArrowLeft')
+          setActiveIndex((i) => (i - 1 + groupPlaces.length) % groupPlaces.length);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedPlace, closePlace]);
+  }, [galleryOpen, drawerOpen, mobileMenuOpen, groupPlaces.length, selectedPlaceSlug]);
 
-  // Swiper handlers
-  const handleSlideTo = useCallback((index) => {
+  const handleSelectGroup = useCallback((groupKey) => {
+    setActiveGroup(groupKey);
+    setActiveIndex(0);
     setMobileMenuOpen(false);
-    swiperRef.current?.slideTo(index, 700);
   }, []);
 
-  const handleSwiperProgress = useCallback((_swiper, progress) => {
-    const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
-    setDeckProgress(p);
-    window.dispatchEvent(new CustomEvent('hp:deck-progress', { detail: { progress: p } }));
-  }, []);
+  const handlePrev = useCallback(() => {
+    if (!groupPlaces.length) return;
+    setActiveIndex((i) => (i - 1 + groupPlaces.length) % groupPlaces.length);
+  }, [groupPlaces.length]);
 
-  const handleSwiperSlideChange = useCallback((swiper) => {
-    const nextIdx = swiper.activeIndex;
-    const prevIdx = swiper.previousIndex ?? 0;
-    const dir = nextIdx >= prevIdx ? 1 : -1;
-    setActiveSlide(nextIdx);
-    const pct = nextIdx / Math.max(1, RAIL_SECTIONS.length - 1);
-    setDeckProgress(pct);
-    window.dispatchEvent(
-      new CustomEvent('hp:deck-change', {
-        detail: { index: nextIdx, previousIndex: prevIdx, direction: dir, progress: pct },
-      })
-    );
-  }, []);
+  const handleNext = useCallback(() => {
+    if (!groupPlaces.length) return;
+    setActiveIndex((i) => (i + 1) % groupPlaces.length);
+  }, [groupPlaces.length]);
 
-  const scrollPlayStrip = (dir) => {
-    playStripRef.current?.scrollBy({ left: dir * 260, behavior: 'smooth' });
-  };
+  const handleJumpToPlace = useCallback(
+    (place, closeOverlays = true) => {
+      const idx = groupPlaces.findIndex((p) => p.id === place.id);
+      if (idx >= 0) {
+        setActiveIndex(idx);
+      } else {
+        const allIdx = allPlaces.findIndex((p) => p.id === place.id);
+        setActiveGroup('all');
+        setActiveIndex(allIdx >= 0 ? allIdx : 0);
+      }
+      if (closeOverlays) {
+        setGalleryOpen(false);
+        setDrawerOpen(false);
+      }
+      if (isMobileViewport && stageTopRef.current) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [groupPlaces, allPlaces, isMobileViewport]
+  );
 
-  if (selectedPlace) {
-    const activeArticle = placeToArticle(selectedPlace);
+  // Sliding window of circular avatar thumbnails (Silver Palace rail!)
+  const avatarWindow = useMemo(() => {
+    const len = groupPlaces.length;
+    if (len <= DESKTOP_WINDOW_SIZE) {
+      return groupPlaces.map((p, i) => ({ place: p, index: i }));
+    }
+    const half = Math.floor(DESKTOP_WINDOW_SIZE / 2);
+    let start = safeIdx - half;
+    if (start < 0) start = 0;
+    if (start + DESKTOP_WINDOW_SIZE > len) start = len - DESKTOP_WINDOW_SIZE;
+    return groupPlaces.slice(start, start + DESKTOP_WINDOW_SIZE).map((p, offset) => ({
+      place: p,
+      index: start + offset,
+    }));
+  }, [groupPlaces, safeIdx]);
+
+  // Article detail view when user clicks "Đọc chi tiết"
+  const selectedPlaceObj = useMemo(() => {
+    if (!selectedPlaceSlug) return null;
     return (
-      <VcbArticleDetail
-        article={activeArticle}
-        articleId={activeArticle.id}
-        allArticles={allPlaceArticles}
-        backLabel="Khám phá"
-        backHref="/kham-pha"
-        activeNav="explore"
-        onBackToList={closePlace}
-        onSelectArticle={(relArt) => {
-          const found = allPlaces.find(
-            (p) => (p.slug || p.id) === relArt.id || p.id === relArt.placeId
-          );
-          if (found) openPlace(found);
-        }}
-      />
+      allPlaces.find((p) => p.slug === selectedPlaceSlug || p.id === selectedPlaceSlug) || null
+    );
+  }, [allPlaces, selectedPlaceSlug]);
+
+  if (selectedPlaceObj) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <VcbArticleDetail
+          article={placeToArticle(selectedPlaceObj)}
+          onBack={() => {
+            setSelectedPlaceSlug(null);
+            const url = new URL(window.location.href);
+            url.searchParams.delete('place');
+            window.history.replaceState({}, '', url.pathname + url.search);
+          }}
+        />
+      </MotionConfig>
     );
   }
 
+  const activeCoords =
+    Array.isArray(activePlace?.coords) && activePlace.coords.length === 2
+      ? [Number(activePlace.coords[0]), Number(activePlace.coords[1])]
+      : [21.0285, 105.8542];
+
+  const mapsUrl = activePlace
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        activePlace.address || `${activePlace.name}, Hà Nội`
+      )}`
+    : 'https://www.google.com/maps';
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="hp-deck-shell">
-      {/* Top 2px Golden Progress Hairline */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[2px] z-[75] pointer-events-none bg-white/10"
-      >
+      <div className="hp-deck-shell relative min-h-[100dvh] w-full text-white">
+        {/* Top 2px Golden Progress Hairline */}
         <div
-          className="h-full w-full bg-gradient-to-r from-[#FFF3B8] via-[#F5C438] to-[#D97706] origin-left transition-transform duration-300 ease-out"
-          style={{ transform: `scaleX(${Math.max(0.03, deckProgress)})` }}
-        />
-      </div>
-
-      {/* =================================================================
-          HSR-INSPIRED FLUSH ARCHITECTURAL HEADER
-         ================================================================= */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-[60] text-white transition-all duration-300 ${
-          activeSlide > 0
-            ? 'bg-[#120E05]/88 backdrop-blur-md border-b border-[#F3DF9A]/18'
-            : 'bg-gradient-to-b from-[#120E05]/76 to-transparent border-b border-white/8'
-        }`}
-      >
-        <div className="w-full h-14 sm:h-16 flex items-stretch justify-between pl-4 sm:pl-8 pr-0">
-          {/* Brand Logo */}
-          <a
-            href={withBase('/')}
-            data-cursor="HOME"
-            aria-label="Hanoi Pins — Trang chủ"
-            style={{ viewTransitionName: 'hp-brand-logo' }}
-            className="inline-flex items-center shrink-0 py-1.5"
-          >
-            <img
-              src={assetUrl(LOGO_IMG)}
-              alt="Hanoi Pins"
-              className="hp-brand-logo-img h-8 sm:h-9 w-auto"
-            />
-          </a>
-
-          {/* Desktop Navigation: Khám phá (Chỉ Ăn gì & Chơi gì) + Câu chuyện */}
-          <nav className="hidden md:flex items-stretch gap-8" aria-label="Điều hướng chính">
-            <div className="relative flex items-stretch group">
-              <button
-                type="button"
-                onClick={() => handleSlideTo(0)}
-                aria-current="page"
-                className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5C438] transition-colors cursor-pointer"
-              >
-                <span>Khám phá</span>
-                <svg
-                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F5C438]" />
-              </button>
-
-              <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full w-52 z-50">
-                <div className="hsr-glass-plate border-t-2 border-[#F5C438] shadow-2xl py-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSlideTo(1)}
-                    className="w-full text-left block px-4 py-2.5 text-sm text-white/90 hover:text-[#F5C438] hover:bg-white/8 transition-colors cursor-pointer"
-                  >
-                    Đi đâu ăn gì ({eatPlaces.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSlideTo(2)}
-                    className="w-full text-left block px-4 py-2.5 text-sm text-white/90 hover:text-[#F5C438] hover:bg-white/8 transition-colors cursor-pointer"
-                  >
-                    Đi đâu chơi gì ({playPlaces.length})
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <a
-              href={withBase('/cau-chuyen')}
-              className="group relative inline-flex items-center text-sm font-semibold text-white/90 hover:text-[#F5C438] transition-colors"
-            >
-              <span>Câu chuyện</span>
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F5C438] scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
-            </a>
-          </nav>
-
-          {/* Right Slanted Gold Dock */}
-          <div className="flex items-stretch">
-            <div className="self-center mr-2.5 sm:mr-3">
-              <ThemeToggle />
-            </div>
-
-            <a
-              href={withBase('/dong-gop')}
-              data-cursor="GỬI"
-              style={{ viewTransitionName: 'hp-cta-dock' }}
-              className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
-            >
-              <span className="w-1.5 h-1.5 bg-[#140F04] rotate-45 inline-block" />
-              <span>Gửi gắm câu chuyện</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Mở menu"
-              className="md:hidden inline-flex items-center justify-center px-4 bg-[#F5C438] text-[#140F04] cursor-pointer"
-            >
-              <Menu className="w-5 h-5" strokeWidth={2.3} />
-            </button>
-          </div>
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 h-[2px] z-[75] pointer-events-none bg-white/10"
+        >
+          <div
+            className="h-full w-full bg-gradient-to-r from-[#FFF3B8] via-[#F5C438] to-[#D97706] origin-left transition-transform duration-300 ease-out"
+            style={{
+              transform: `scaleX(${Math.max(0.03, (safeIdx + 1) / Math.max(1, groupPlaces.length))})`,
+            }}
+          />
         </div>
-      </header>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[95] md:hidden"
-          >
-            <div
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
-            />
-            <motion.nav
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.28, ease: EASE_CINEMA }}
-              aria-label="Điều hướng di động"
-              className="fixed right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#120E05]/96 backdrop-blur-md text-white border-l border-[#F5C438]/30 p-6 flex flex-col justify-between shadow-2xl"
+        {/* =================================================================
+            FLUSH ARCHITECTURAL HEADER (Hanoi Pins Identity)
+           ================================================================= */}
+        <header className="fixed top-0 left-0 right-0 z-[60] bg-[#120E05]/84 backdrop-blur-md border-b border-[#F3DF9A]/18 text-white">
+          <div className="w-full h-14 sm:h-16 flex items-stretch justify-between pl-4 sm:pl-8 pr-0">
+            <a
+              href={withBase('/')}
+              aria-label="Hanoi Pins — Trang chủ"
+              style={{ viewTransitionName: 'hp-brand-logo' }}
+              className="inline-flex items-center shrink-0 py-1.5"
             >
-              <div>
-                <div className="flex items-center justify-between pb-4 border-b border-white/12">
-                  <img
-                    src={assetUrl(LOGO_IMG)}
-                    alt="Hanoi Pins"
-                    className="hp-brand-logo-img h-7 w-auto"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen(false)}
-                    aria-label="Đóng menu"
-                    className="p-1.5 text-white/80 hover:text-[#F5C438] cursor-pointer"
+              <img
+                src={assetUrl(LOGO_IMG)}
+                alt="Hanoi Pins"
+                className="hp-brand-logo-img h-8 sm:h-9 w-auto"
+              />
+            </a>
+
+            <nav className="hidden md:flex items-stretch gap-8" aria-label="Điều hướng chính">
+              <div className="relative flex items-stretch group">
+                <button
+                  type="button"
+                  onClick={() => handleSelectGroup('all')}
+                  aria-current="page"
+                  className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5C438] cursor-pointer"
+                >
+                  <span>Khám phá</span>
+                  <svg
+                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
                   >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  <div className="space-y-1">
-                    <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-[#F5C438] mb-2">
-                      Chuyên mục
-                    </p>
-                    <a
-                      href={withBase('/')}
-                      className="block py-1.5 text-sm font-semibold text-white hover:text-[#F5C438]"
-                    >
-                      Trang chủ
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleSlideTo(1)}
-                      className="block py-1.5 text-sm font-semibold text-[#F5C438] cursor-pointer"
-                    >
-                      Đi đâu ăn gì ({eatPlaces.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSlideTo(2)}
-                      className="block py-1.5 text-sm font-semibold text-[#F5C438] cursor-pointer"
-                    >
-                      Đi đâu chơi gì ({playPlaces.length})
-                    </button>
-                    <a
-                      href={withBase('/cau-chuyen')}
-                      className="block py-1.5 text-sm font-semibold text-white hover:text-[#F5C438]"
-                    >
-                      Câu chuyện Hà Nội
-                    </a>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/12 space-y-1">
-                    <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-white/50 mb-2">
-                      Chuyển trang nhanh
-                    </p>
-                    {RAIL_SECTIONS.map((sec, idx) => (
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F5C438]" />
+                </button>
+                <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full w-56 z-50">
+                  <div className="hsr-glass-plate border-t-2 border-[#F5C438] shadow-2xl py-1.5">
+                    {GROUPS.map((g) => (
                       <button
-                        key={sec.id}
+                        key={g.key}
                         type="button"
-                        onClick={() => handleSlideTo(idx)}
-                        className={`w-full text-left py-1.5 text-xs flex items-center gap-2.5 cursor-pointer ${
-                          idx === activeSlide
-                            ? 'text-[#F5C438] font-bold'
-                            : 'text-white/70 hover:text-white'
+                        onClick={() => handleSelectGroup(g.key)}
+                        className={`w-full text-left flex items-center justify-between px-4 py-2.5 text-sm transition-colors cursor-pointer ${
+                          activeGroup === g.key
+                            ? 'text-[#F5C438] font-bold bg-white/8'
+                            : 'text-white/90 hover:text-[#F5C438] hover:bg-white/8'
                         }`}
                       >
-                        <span className="font-mono-tech text-[10px]">{sec.code}</span>
-                        <span>{sec.label}</span>
+                        <span>{g.label}</span>
+                        <span className="text-xs opacity-70">{groupCounts[g.key]}</span>
                       </button>
                     ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-white/12">
-                <a
-                  href={withBase('/dong-gop')}
-                      className="hsr-btn-gold w-full py-3 text-center text-xs font-extrabold uppercase tracking-wider block"
-                >
-                  Gửi gắm câu chuyện
-                </a>
-              </div>
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* =================================================================
-          RIGHT EDGE BORDERLESS DIAMOND NAVIGATION RAIL (XL+)
-         ================================================================= */}
-      <aside
-        aria-label="Điều hướng phần trang"
-        className="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-[55] flex-col items-center gap-4"
-      >
-        <span className="font-mono-tech text-[10px] font-bold tracking-widest text-[#F5C438]">
-          0{activeSlide + 1}
-        </span>
-
-        <div className="relative flex flex-col items-center gap-4 py-2">
-          <div
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-[#F3DF9A]/25 to-transparent"
-          />
-          {RAIL_SECTIONS.map((sec, idx) => {
-            const isAct = idx === activeSlide;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => handleSlideTo(idx)}
-                title={`${sec.code} — ${sec.label}`}
-                aria-label={`Đi tới ${sec.label}`}
-                className="group relative flex items-center justify-center w-5 h-5 cursor-pointer"
-              >
-                <span
-                  className={`block rotate-45 transition-all duration-300 ${
-                    isAct
-                      ? 'w-2.5 h-2.5 bg-[#F5C438] shadow-[0_0_12px_#F5C438]'
-                      : 'w-1.5 h-1.5 bg-white/40 group-hover:bg-[#F3DF9A] group-hover:scale-125'
-                  }`}
-                />
-                <span className="pointer-events-none absolute right-7 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#120E05]/92 border-r-2 border-[#F5C438] text-[10px] font-mono-tech uppercase tracking-wider text-[#FFF3B8] whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-                  {sec.code} · {sec.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => handleSlideTo(0)}
-          aria-label="Lên đầu trang"
-          data-cursor="LÊN"
-          className={`w-7 h-7 flex items-center justify-center text-[#F3DF9A] hover:text-[#140F04] hover:bg-[#F5C438] border border-[#F3DF9A]/35 transition-all duration-300 cursor-pointer ${
-            activeSlide > 0 ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-          }`}
-        >
-          <ChevronUp className="w-3.5 h-3.5" strokeWidth={2.5} />
-        </button>
-      </aside>
-
-      {/* =================================================================
-          SWIPER 14 FULL-VIEWPORT VERTICAL DECK (LIGHT SCROLL -> NEXT PAGE)
-         ================================================================= */}
-      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden">
-        <Swiper
-          direction="vertical"
-          modules={[Mousewheel, Keyboard, EffectCreative]}
-          effect="creative"
-          creativeEffect={{
-            perspective: false,
-            limitProgress: 1,
-            prev: {
-              shadow: false,
-              translate: [0, '-16%', 0],
-              scale: 0.95,
-              opacity: 0,
-            },
-            next: {
-              shadow: false,
-              translate: [0, '100%', 0],
-              scale: 1,
-              opacity: 1,
-            },
-          }}
-          speed={700}
-          slidesPerView={1}
-          watchSlidesProgress
-          simulateTouch={false}
-          preventClicks={false}
-          preventClicksPropagation={false}
-          touchStartPreventDefault={false}
-          noSwiping
-          noSwipingSelector="a, button, input, textarea, select, [role='tab'], .swiper-no-swiping"
-          threshold={8}
-          shortSwipes
-          longSwipesRatio={0.16}
-          resistanceRatio={0.42}
-          mousewheel={{
-            forceToAxis: true,
-            sensitivity: 1.15,
-            thresholdDelta: 6,
-            thresholdTime: 440,
-            releaseOnEdges: false,
-          }}
-          keyboard={{ enabled: true, onlyInViewport: true }}
-          onSwiper={(sw) => {
-            swiperRef.current = sw;
-          }}
-          onProgress={handleSwiperProgress}
-          onSlideChange={handleSwiperSlideChange}
-          className="hp-landing-swiper"
-        >
-          {/* ===============================================================
-              SLIDE 1: HERO KHÁM PHÁ — CHỈ 2 TRỤ CỘT: ĂN GÌ & CHƠI GÌ
-             =============================================================== */}
-          <SwiperSlide>
-            <section
-              id="exp-hero"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-start md:justify-center pt-[72px] sm:pt-20 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
-            >
-              <motion.div
-                initial={false}
-                animate={activeSlide === 0 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: -18 }}
-                transition={{ duration: 0.52, ease: EASE_CINEMA }}
-                className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-start md:justify-center gap-3.5 sm:gap-7"
-              >
-                {/* Header Copy */}
-                <div className="max-w-3xl space-y-2">
-                  <div className="flex items-center gap-2 font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-white/60">
-                    <a href={withBase('/')} className="hover:text-[#F5C438] transition-colors">
-                      Trang chủ
-                    </a>
-                    <span className="text-[#F5C438]">/</span>
-                    <span className="text-[#FFF3B8]">Khám phá</span>
-                  </div>
-
-                  <h1 className="font-serif-editorial text-[clamp(1.8rem,4.8vw,3.3rem)] font-extrabold tracking-[-0.035em] leading-[1.06] hp-gradient-text">
-                    Đi đâu ở Hà Nội?
-                  </h1>
-
-                  <motion.div
-                    initial={false}
-                    animate={{ scaleX: activeSlide === 0 ? 1 : 0 }}
-                    transition={{ duration: 0.55, delay: 0.1, ease: EASE_CINEMA }}
-                    className="hsr-rule origin-left"
-                  />
-
-                  <p className="text-xs sm:text-base text-white/80 leading-relaxed pt-1">
-                    Hai lát cắt rõ nét nhất của phố phường Hà Nội: <strong>Đi đâu ăn gì</strong> và{' '}
-                    <strong>Đi đâu chơi gì</strong>. Chọn chuyên mục bên dưới hoặc cuộn nhẹ xuống
-                    để khám phá từng điểm dừng.
-                  </p>
-                </div>
-
-                {/* 2 Architectural Pillar Cards: ONLY Eat & Play */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  {/* PILLAR 01: ĐI ĐÂU ĂN GÌ */}
-                  <button
-                    type="button"
-                    onClick={() => handleSlideTo(1)}
-                    onMouseEnter={() => {
-                      if (eatPlaces[0]) {
-                        window.dispatchEvent(
-                          new CustomEvent('hp:hero-slide', {
-                            detail: { image: resolveImg(eatPlaces[0].image) },
-                          })
-                        );
-                      }
-                    }}
-                    data-cursor="ĂN GÌ"
-                    className="group text-left hsr-corners hsr-glass-plate hp-spotlight-card border-b-2 border-[#F3DF9A]/28 hover:border-[#F5C438] overflow-hidden flex flex-col justify-between cursor-pointer transition-colors"
-                  >
-                    <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
-                      <img
-                        src={resolveImg(eatPlaces[0]?.image || '/images/stock/pho-beef.webp')}
-                        alt="Đi đâu ăn gì"
-                        className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-600 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#120E05] via-[#120E05]/25 to-transparent" />
-                      <span className="sp-tag absolute top-3 left-0 font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em]">
-                        01 · Ẩm thực Hà Nội
-                      </span>
-                      <span className="hp-on-photo-badge absolute top-3 right-3 px-2.5 py-1 bg-[#120E05]/80 border border-[#F3DF9A]/35 font-mono-tech text-[10px] font-bold text-[#F5C438]">
-                        {eatPlaces.length} ĐỊA ĐIỂM
-                      </span>
-                    </div>
-
-                    <div className="p-4 sm:p-6 space-y-2 relative z-10">
-                      <div className="flex items-center gap-2 text-[#F5C438]">
-                        <Utensils className="w-4 h-4" strokeWidth={2} />
-                        <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider">
-                          Phở sáng · Cà phê trứng · Quà chiều
-                        </span>
-                      </div>
-                      <h2 className="font-serif-editorial text-xl sm:text-2xl font-extrabold text-white group-hover:text-[#F5C438] transition-colors">
-                        Đi đâu ăn gì
-                      </h2>
-                      <p className="text-xs sm:text-sm text-white/75 line-clamp-2">
-                        Những hàng quán giữ nếp cũ giữa lòng phố cổ — từ bát phở Bát Đàn sáng sớm
-                        đến tách cà phê trứng trong ngõ nhỏ.
-                      </p>
-                      <span className="pt-2 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F5C438]">
-                        Mở danh sách Ăn gì
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </button>
-
-                  {/* PILLAR 02: ĐI ĐÂU CHƠI GÌ */}
-                  <button
-                    type="button"
-                    onClick={() => handleSlideTo(2)}
-                    onMouseEnter={() => {
-                      if (playPlaces[0]) {
-                        window.dispatchEvent(
-                          new CustomEvent('hp:hero-slide', {
-                            detail: { image: resolveImg(playPlaces[0].image) },
-                          })
-                        );
-                      }
-                    }}
-                    data-cursor="CHƠI GÌ"
-                    className="group text-left hsr-corners hsr-glass-plate hp-spotlight-card border-b-2 border-[#F3DF9A]/28 hover:border-[#F5C438] overflow-hidden flex flex-col justify-between cursor-pointer transition-colors"
-                  >
-                    <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
-                      <img
-                        src={resolveImg(playPlaces[0]?.image || '/images/stock/long-bien-dusk.webp')}
-                        alt="Đi đâu chơi gì"
-                        className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-600 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#120E05] via-[#120E05]/25 to-transparent" />
-                      <span className="sp-tag absolute top-3 left-0 font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em]">
-                        02 · Không gian &amp; Dạo phố
-                      </span>
-                      <span className="hp-on-photo-badge absolute top-3 right-3 px-2.5 py-1 bg-[#120E05]/80 border border-[#F3DF9A]/35 font-mono-tech text-[10px] font-bold text-[#F5C438]">
-                        {playPlaces.length} ĐỊA ĐIỂM
-                      </span>
-                    </div>
-
-                    <div className="p-4 sm:p-6 space-y-2 relative z-10">
-                      <div className="flex items-center gap-2 text-[#F5C438]">
-                        <Compass className="w-4 h-4" strokeWidth={2} />
-                        <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider">
-                          Cầu Long Biên · Phan Đình Phùng · Phố Sách
-                        </span>
-                      </div>
-                      <h2 className="font-serif-editorial text-xl sm:text-2xl font-extrabold text-white group-hover:text-[#F5C438] transition-colors">
-                        Đi đâu chơi gì
-                      </h2>
-                      <p className="text-xs sm:text-sm text-white/75 line-clamp-2">
-                        Những tuyến phố rợp tán cây, bảo tàng cổ, bán đảo ven hồ và góc trốn phố
-                        giữa nhịp sống Thủ đô.
-                      </p>
-                      <span className="pt-2 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F5C438]">
-                        Mở danh sách Chơi gì
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </button>
-                </div>
-
-                {/* Scroll Hint */}
-                <div className="flex items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={() => handleSlideTo(1)}
-                    className="inline-flex items-center gap-2 font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#F3DF9A]/75 hover:text-[#F5C438] transition-colors cursor-pointer"
-                  >
-                    <span>Cuộn nhẹ xuống để khám phá Đi đâu ăn gì</span>
-                    <ChevronDown className="w-3.5 h-3.5 animate-bounce text-[#F5C438]" />
-                  </button>
-                </div>
-              </motion.div>
-            </section>
-          </SwiperSlide>
-
-          {/* ===============================================================
-              SLIDE 2: ĐI ĐÂU ĂN GÌ (INTERACTIVE SHOWCASE + FILMSTRIP)
-             =============================================================== */}
-          <SwiperSlide>
-            <section
-              id="exp-eat"
-              className="h-[100dvh] w-full bg-[#120E05]/36 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
-            >
-              <motion.div
-                initial={false}
-                animate={activeSlide === 1 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
-                transition={{ duration: 0.52, ease: EASE_CINEMA }}
-                className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-center gap-4"
-              >
-                {/* Section Header + Counter + Arrows */}
-                <div className="flex items-end justify-between gap-3 border-b border-[#F3DF9A]/22 pb-3">
-                  <div>
-                    <p className="inline-flex items-center gap-2 font-mono-tech text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C438]">
-                      <Utensils className="w-3.5 h-3.5" />
-                      01 / Ẩm thực Hà Nội
-                    </p>
-                    <h2 className="font-serif-editorial text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-                      Đi đâu ăn gì
-                    </h2>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono-tech text-xs font-bold text-[#F5C438] tracking-widest">
-                      {String(safeEatIdx + 1).padStart(2, '0')} /{' '}
-                      {String(Math.max(1, eatPlaces.length)).padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEatIdx((i) => (i - 1 + eatPlaces.length) % Math.max(1, eatPlaces.length))
-                      }
-                      aria-label="Địa điểm ăn trước"
-                      className="w-8 h-8 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/35 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEatIdx((i) => (i + 1) % Math.max(1, eatPlaces.length))}
-                      aria-label="Địa điểm ăn tiếp theo"
-                      className="w-8 h-8 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/35 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Active Eat Spotlight Showcase */}
-                {activeEat && (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeEat.id}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.34, ease: EASE_CINEMA }}
-                      className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch"
-                    >
-                      {/* Left 7 cols: Signature 16:9 Visual Card */}
-                      <div className="lg:col-span-7">
-                        <div className="exp-feature-card exp-feature-card--active group hsr-corners bg-[#120E05] border border-[#F5C438]/65 shadow-2xl shadow-black/50 overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => openPlace(activeEat)}
-                            data-cursor="XEM"
-                            className="block w-full text-left cursor-pointer"
-                          >
-                            <div className="relative h-[195px] sm:h-[275px] lg:h-[310px] overflow-hidden bg-[#120E05]">
-                              <img
-                                src={resolveImg(activeEat.image)}
-                                alt={activeEat.name}
-                                className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-600 ease-out"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#120E05]/75 via-transparent to-[#120E05]/25" />
-                              <span className="sp-tag absolute top-3 left-0 font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em]">
-                                Đi đâu ăn gì
-                              </span>
-                              <span className="hp-on-photo-badge absolute top-3 right-3 px-2.5 py-1 bg-[#120E05]/80 border border-[#F3DF9A]/35 font-mono-tech text-[11px] font-bold text-[#F5C438]">
-                                #{String(safeEatIdx + 1).padStart(2, '0')}
-                              </span>
-                            </div>
-
-                            <div className="exp-feature-meta px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
-                              <div className="min-w-0 flex items-center gap-2.5">
-                                <span className="font-mono-tech text-xs font-extrabold opacity-75 shrink-0">
-                                  {String(safeEatIdx + 1).padStart(2, '0')}
-                                </span>
-                                <h3 className="font-serif-editorial text-sm sm:text-base font-extrabold truncate">
-                                  {activeEat.name}
-                                </h3>
-                              </div>
-                              <span className="exp-meta-sub font-mono-tech text-[11px] font-semibold whitespace-nowrap shrink-0">
-                                {activeEat.district}
-                              </span>
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Right 5 cols: Dossier */}
-                      <div className="lg:col-span-5 flex">
-                        <div className="hsr-corners hsr-glass-plate hp-spotlight-card w-full p-4 sm:p-6 flex flex-col justify-between border-l-2 border-[#F5C438]/60">
-                          <div className="relative z-10 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech uppercase tracking-wider">
-                              <span className="text-[#F5C438] font-bold">
-                                Ẩm thực · {activeEat.district}
-                              </span>
-                              {activeEat.commentCount > 0 && (
-                                <span className="inline-flex items-center gap-1 text-white/70">
-                                  <MessageSquare className="w-3.5 h-3.5 text-[#F5C438]" />
-                                  {activeEat.commentCount}
-                                </span>
-                              )}
-                            </div>
-
-                            <h3 className="font-serif-editorial text-xl sm:text-2xl font-extrabold text-white leading-snug">
-                              {activeEat.name}
-                            </h3>
-
-                            <div className="hsr-rule" />
-
-                            <div className="space-y-1.5 text-xs text-white/78 pt-1">
-                              <p className="flex items-start gap-2">
-                                <MapPin className="w-3.5 h-3.5 text-[#F5C438] shrink-0 mt-0.5" />
-                                <span>{activeEat.address}</span>
-                              </p>
-                              <p className="flex items-center gap-2">
-                                <Clock className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
-                                <span>
-                                  Giờ đẹp nhất:{' '}
-                                  <strong className="text-[#FFF3B8]">{activeEat.bestTime}</strong>
-                                </span>
-                              </p>
-                              <p className="flex items-center gap-2">
-                                <Utensils className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
-                                <span>{activeEat.spaceOrPrice}</span>
-                              </p>
-                            </div>
-
-                            <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-3 sm:line-clamp-4 pt-1">
-                              {activeEat.shortStory}
-                            </p>
-                          </div>
-
-                          <div className="relative z-10 mt-4 pt-3 border-t border-[#F3DF9A]/18 flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openPlace(activeEat)}
-                              data-cursor="ĐỌC"
-                              className="hsr-btn-gold hp-shimmer-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.08em] cursor-pointer"
-                            >
-                              <span>Đọc chi tiết</span>
-                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleSlideTo(2)}
-                              className="hsr-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer"
-                            >
-                              <span>Sang Chơi gì ↓</span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
-
-                {/* Clickable Filmstrip Selector for all Eat Places */}
-                <div className="swiper-no-swiping grid grid-cols-3 sm:flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-1">
-                  {eatPlaces.map((place, idx) => {
-                    const isAct = idx === safeEatIdx;
-                    return (
+                    <div className="border-t border-white/10 mt-1 pt-1">
                       <button
-                        key={place.id}
                         type="button"
-                        onClick={() => setEatIdx(idx)}
-                        data-cursor="CHỌN"
-                        className={`exp-thumb-item sm:w-52 shrink-0 flex items-center gap-2.5 p-1.5 bg-[#120E05]/85 text-left cursor-pointer ${
-                          isAct ? 'exp-thumb-item--active' : ''
-                        }`}
+                        onClick={() => {
+                          setDrawerOpen(true);
+                          setGalleryOpen(true);
+                        }}
+                        className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F5C438] hover:bg-white/8 cursor-pointer"
                       >
-                        <img
-                          src={resolveImg(place.image)}
-                          alt={place.name}
-                          className="w-12 sm:w-16 h-10 sm:h-11 object-cover shrink-0"
-                        />
-                        <div className="min-w-0 hidden sm:block">
-                          <span className="block font-mono-tech text-[9px] text-[#F5C438] font-bold">
-                            {String(idx + 1).padStart(2, '0')} · {place.district}
-                          </span>
-                          <span className="block text-xs font-bold text-white truncate">
-                            {place.name}
-                          </span>
-                        </div>
+                        <Grid3X3 className="w-3.5 h-3.5" />
+                        Mở thư viện ảnh
                       </button>
-                    );
-                  })}
+                    </div>
+                  </div>
                 </div>
-              </motion.div>
-            </section>
-          </SwiperSlide>
+              </div>
 
-          {/* ===============================================================
-              SLIDE 3: ĐI ĐÂU CHƠI GÌ (INTERACTIVE SHOWCASE + FILMSTRIP)
-             =============================================================== */}
-          <SwiperSlide>
-            <section
-              id="exp-play"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
-            >
-              <motion.div
-                initial={false}
-                animate={activeSlide === 2 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
-                transition={{ duration: 0.52, ease: EASE_CINEMA }}
-                className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-center gap-4"
+              <a
+                href={withBase('/cau-chuyen')}
+                className="group relative inline-flex items-center text-sm font-semibold text-white/90 hover:text-[#F5C438] transition-colors"
               >
-                {/* Section Header + Counter + Arrows */}
-                <div className="flex items-end justify-between gap-3 border-b border-[#F3DF9A]/22 pb-3">
-                  <div>
-                    <p className="inline-flex items-center gap-2 font-mono-tech text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C438]">
-                      <Compass className="w-3.5 h-3.5" />
-                      02 / Không gian &amp; Trải nghiệm
-                    </p>
-                    <h2 className="font-serif-editorial text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-                      Đi đâu chơi gì
-                    </h2>
-                  </div>
+                <span>Câu chuyện</span>
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F5C438] scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+              </a>
+            </nav>
 
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono-tech text-xs font-bold text-[#F5C438] tracking-widest">
-                      {String(safePlayIdx + 1).padStart(2, '0')} /{' '}
-                      {String(Math.max(1, playPlaces.length)).padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPlayIdx(
-                          (i) => (i - 1 + playPlaces.length) % Math.max(1, playPlaces.length)
-                        )
-                      }
-                      aria-label="Địa điểm chơi trước"
-                      className="w-8 h-8 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/35 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPlayIdx((i) => (i + 1) % Math.max(1, playPlaces.length))}
-                      aria-label="Địa điểm chơi tiếp theo"
-                      className="w-8 h-8 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/35 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+            <div className="flex items-stretch">
+              <div className="self-center mr-2.5 sm:mr-3">
+                <ThemeToggle />
+              </div>
 
-                {/* Active Play Spotlight Showcase */}
-                {activePlay && (
+              <a
+                href={withBase('/dong-gop')}
+                style={{ viewTransitionName: 'hp-cta-dock' }}
+                className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
+              >
+                <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
+                <span>Gửi gắm câu chuyện</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Mở menu"
+                className="md:hidden inline-flex items-center justify-center px-4 bg-[#F5C438] text-[#140F04] cursor-pointer"
+              >
+                <Menu className="w-5 h-5" strokeWidth={2.3} />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* =================================================================
+            MAIN SILVER-PALACE-INSPIRED SPOTLIGHT STAGE (Hanoi Pins Palette)
+           ================================================================= */}
+        <main
+          ref={stageTopRef}
+          className="relative z-10 w-full md:h-[100dvh] md:overflow-hidden flex flex-col justify-center pt-[72px] md:pt-16 pb-6 md:pb-4"
+        >
+          <div className="max-w-[1380px] mx-auto w-full px-4 sm:px-8 lg:px-12">
+            {/* Compact Group Bar (quick access on mobile & desktop) */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 md:mb-6">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Nhóm địa điểm">
+                {GROUPS.map((g) => {
+                  const Icon = g.icon;
+                  const active = activeGroup === g.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectGroup(g.key)}
+                      className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                        active
+                          ? 'bg-[#F5C438] text-[#140F04] border-[#F5C438]'
+                          : 'bg-[#120E05]/62 text-[#F3DF9A] border-[#F3DF9A]/25 hover:border-[#F5C438]/70 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{g.label}</span>
+                      <span className={`text-[10px] ${active ? 'opacity-75' : 'opacity-60'}`}>
+                        {groupCounts[g.key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(true);
+                  setGalleryOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#120E05]/70 border border-[#F5C438]/45 text-[#F5C438] hover:bg-[#F5C438] hover:text-[#140F04] transition-colors cursor-pointer"
+              >
+                <Grid3X3 className="w-3.5 h-3.5" />
+                <span>Thư viện nhóm ({groupPlaces.length})</span>
+              </button>
+            </div>
+
+            {activePlace && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                {/* LEFT INFO PANEL (Silver Palace Roles Information Column) */}
+                <div className="lg:col-span-6 order-2 lg:order-1 flex flex-col gap-4 relative">
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={activePlay.id}
-                      initial={{ opacity: 0, y: 14 }}
+                      key={activePlace.id}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.34, ease: EASE_CINEMA }}
-                      className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch"
+                      className="space-y-3.5"
                     >
-                      {/* Left 7 cols: Signature 16:9 Visual Card */}
-                      <div className="lg:col-span-7">
-                        <div className="exp-feature-card exp-feature-card--active group hsr-corners bg-[#120E05] border border-[#F5C438]/65 shadow-2xl shadow-black/50 overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => openPlace(activePlay)}
-                            data-cursor="XEM"
-                            className="block w-full text-left cursor-pointer"
-                          >
-                            <div className="relative h-[195px] sm:h-[275px] lg:h-[310px] overflow-hidden bg-[#120E05]">
-                              <img
-                                src={resolveImg(activePlay.image)}
-                                alt={activePlay.name}
-                                className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-600 ease-out"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#120E05]/75 via-transparent to-[#120E05]/25" />
-                              <span className="sp-tag absolute top-3 left-0 font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em]">
-                                Đi đâu chơi gì
-                              </span>
-                              <span className="hp-on-photo-badge absolute top-3 right-3 px-2.5 py-1 bg-[#120E05]/80 border border-[#F3DF9A]/35 font-mono-tech text-[11px] font-bold text-[#F5C438]">
-                                #{String(safePlayIdx + 1).padStart(2, '0')}
-                              </span>
-                            </div>
-
-                            <div className="exp-feature-meta px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
-                              <div className="min-w-0 flex items-center gap-2.5">
-                                <span className="font-mono-tech text-xs font-extrabold opacity-75 shrink-0">
-                                  {String(safePlayIdx + 1).padStart(2, '0')}
-                                </span>
-                                <h3 className="font-serif-editorial text-sm sm:text-base font-extrabold truncate">
-                                  {activePlay.name}
-                                </h3>
-                              </div>
-                              <span className="exp-meta-sub font-mono-tech text-[11px] font-semibold whitespace-nowrap shrink-0">
-                                {activePlay.district}
-                              </span>
-                            </div>
-                          </button>
-                        </div>
+                      {/* Ghosted Oversized Watermark Title behind headline */}
+                      <div className="relative">
+                        <span
+                          aria-hidden="true"
+                          className="hidden md:block pointer-events-none select-none font-extrabold uppercase tracking-[-0.04em] text-5xl xl:text-6xl leading-none text-[#F5C438]/[0.09] -mb-6 truncate"
+                        >
+                          {activePlace.district || activePlace.category}
+                        </span>
+                        <h1 className="relative text-2xl sm:text-4xl xl:text-[42px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white">
+                          {activePlace.name}
+                        </h1>
                       </div>
 
-                      {/* Right 5 cols: Dossier */}
-                      <div className="lg:col-span-5 flex">
-                        <div className="hsr-corners hsr-glass-plate hp-spotlight-card w-full p-4 sm:p-6 flex flex-col justify-between border-l-2 border-[#F5C438]/60">
-                          <div className="relative z-10 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech uppercase tracking-wider">
-                              <span className="text-[#F5C438] font-bold">
-                                Không gian · {activePlay.district}
-                              </span>
-                              {activePlay.commentCount > 0 && (
-                                <span className="inline-flex items-center gap-1 text-white/70">
-                                  <MessageSquare className="w-3.5 h-3.5 text-[#F5C438]" />
-                                  {activePlay.commentCount}
-                                </span>
-                              )}
-                            </div>
+                      {/* Category / District / Counter Badges */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#F5C438] text-[#140F04]">
+                          {activePlace.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#120E05]/70 border border-[#F3DF9A]/30 text-[#FFF3B8]">
+                          <MapPin className="w-3 h-3 text-[#F5C438]" />
+                          {activePlace.district}
+                        </span>
+                        <span className="text-xs font-bold text-[#F3DF9A]/75 tabular-nums">
+                          {String(safeIdx + 1).padStart(2, '0')} / {String(groupPlaces.length).padStart(2, '0')}
+                        </span>
+                      </div>
 
-                            <h3 className="font-serif-editorial text-xl sm:text-2xl font-extrabold text-white leading-snug">
-                              {activePlay.name}
-                            </h3>
+                      {/* Bold Pull-Quote (matches Silver Palace quote typography) */}
+                      {activePlace.shortStory && (
+                        <blockquote className="text-sm sm:text-[17px] font-bold leading-[1.55] text-[#FFF3B8] border-l-2 border-[#F5C438] pl-3.5">
+                          “{activePlace.shortStory}”
+                        </blockquote>
+                      )}
 
-                            <div className="hsr-rule" />
+                      {/* Full Editorial Note */}
+                      {activePlace.fullNote && activePlace.fullNote !== activePlace.shortStory && (
+                        <p className="text-xs sm:text-sm leading-[1.7] text-white/82 max-w-xl">
+                          {activePlace.fullNote}
+                        </p>
+                      )}
 
-                            <div className="space-y-1.5 text-xs text-white/78 pt-1">
-                              <p className="flex items-start gap-2">
-                                <MapPin className="w-3.5 h-3.5 text-[#F5C438] shrink-0 mt-0.5" />
-                                <span>{activePlay.address}</span>
-                              </p>
-                              <p className="flex items-center gap-2">
-                                <Clock className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
-                                <span>
-                                  Giờ đẹp nhất:{' '}
-                                  <strong className="text-[#FFF3B8]">{activePlay.bestTime}</strong>
-                                </span>
-                              </p>
-                              <p className="flex items-center gap-2">
-                                <Compass className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
-                                <span>{activePlay.spaceOrPrice}</span>
-                              </p>
-                            </div>
+                      {/* Practical Info Strip */}
+                      <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs text-[#F3DF9A]/88">
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
+                          <span className="truncate max-w-[280px] sm:max-w-[360px]">{activePlace.address}</span>
+                        </span>
+                        {activePlace.bestTime && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-[#F5C438] shrink-0" />
+                            <span>{activePlace.bestTime}</span>
+                          </span>
+                        )}
+                        {activePlace.spaceOrPrice && (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                            <span>{activePlace.spaceOrPrice}</span>
+                          </span>
+                        )}
+                      </div>
 
-                            <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-3 sm:line-clamp-4 pt-1">
-                              {activePlay.shortStory}
-                            </p>
-                          </div>
-
-                          <div className="relative z-10 mt-4 pt-3 border-t border-[#F3DF9A]/18 flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openPlace(activePlay)}
-                              data-cursor="ĐỌC"
-                              className="hsr-btn-gold hp-shimmer-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.08em] cursor-pointer"
-                            >
-                              <span>Đọc chi tiết</span>
-                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleSlideTo(1)}
-                              className="hsr-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer"
-                            >
-                              <span>↑ Về Ăn gì</span>
-                            </button>
-                          </div>
-                        </div>
+                      {/* Action Buttons */}
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPlaceSlug(activePlace.slug || activePlace.id)}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F5C438] hover:bg-[#FEF08A] text-[#140F04] text-xs font-extrabold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                        >
+                          <span>Đọc chi tiết</span>
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+                        </button>
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#120E05]/72 border border-[#F3DF9A]/35 text-[#FFF3B8] hover:border-[#F5C438] hover:text-white text-xs font-bold transition-colors"
+                        >
+                          <span>Chỉ đường Google Maps</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                        {activePlace.commentCount > 0 && (
+                          <span className="inline-flex items-center gap-1 text-xs text-[#F3DF9A]/80 ml-1">
+                            <MessageSquare className="w-3.5 h-3.5 text-[#F5C438]" />
+                            {activePlace.commentCount}
+                          </span>
+                        )}
                       </div>
                     </motion.div>
                   </AnimatePresence>
-                )}
 
-                {/* Scrollable Filmstrip for all Play Places */}
-                <div className="swiper-no-swiping flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => scrollPlayStrip(-1)}
-                    aria-label="Cuộn trái"
-                    className="w-8 h-14 shrink-0 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/28 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
+                  {/* SILVER PALACE CIRCULAR THUMBNAIL SELECTOR RAIL (< [●][●][●][●][●] >) */}
+                  <div className="pt-2 flex items-center">
+                    <div className="inline-flex items-center gap-2 sm:gap-2.5 px-2.5 py-2 rounded-full bg-[#120E05]/78 backdrop-blur-md border border-[#F3DF9A]/30 shadow-xl max-w-full">
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Địa điểm trước"
+                        className="w-9 h-9 rounded-full bg-[#F5C438] hover:bg-[#FEF08A] text-[#140F04] flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" strokeWidth={2.6} />
+                      </button>
 
-                  <div
-                    ref={playStripRef}
-                    className="flex-1 flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"
-                  >
-                    {playPlaces.map((place, idx) => {
-                      const isAct = idx === safePlayIdx;
-                      return (
-                        <button
-                          key={place.id}
-                          type="button"
-                          onClick={() => setPlayIdx(idx)}
-                          data-cursor="CHỌN"
-                          className={`exp-thumb-item w-28 sm:w-48 shrink-0 flex items-center gap-2 p-1.5 bg-[#120E05]/85 text-left cursor-pointer ${
-                            isAct ? 'exp-thumb-item--active' : ''
-                          }`}
+                      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-0.5">
+                        {avatarWindow.map(({ place, index }) => {
+                          const isAct = index === safeIdx;
+                          return (
+                            <button
+                              key={place.id}
+                              type="button"
+                              onClick={() => setActiveIndex(index)}
+                              title={place.name}
+                              aria-label={`Xem ${place.name}`}
+                              className={`relative w-11 h-11 sm:w-14 sm:h-14 rounded-full p-0.5 shrink-0 transition-all duration-200 cursor-pointer ${
+                                isAct
+                                  ? 'ring-2 ring-[#F5C438] opacity-100 scale-105 bg-[#F5C438]/20'
+                                  : 'opacity-60 hover:opacity-95 scale-95'
+                              }`}
+                            >
+                              <img
+                                src={resolveImg(place.image)}
+                                alt={place.name}
+                                loading="eager"
+                                className="w-full h-full rounded-full object-cover"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Địa điểm tiếp theo"
+                        className="w-9 h-9 rounded-full bg-[#F5C438] hover:bg-[#FEF08A] text-[#140F04] flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" strokeWidth={2.6} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT FOCAL STAGE: PHOTO OR INLINE MAP (with Silver Palace Vertical Mode Toggle Pill) */}
+                <div className="lg:col-span-6 order-1 lg:order-2 relative flex items-center gap-3">
+                  <div className="flex-1 relative rounded-2xl overflow-hidden border border-[#F3DF9A]/25 bg-[#120E05]/70 shadow-2xl aspect-[16/11] sm:aspect-[16/10] lg:aspect-[5/4] lg:max-h-[64dvh]">
+                    <AnimatePresence mode="wait">
+                      {stageMode === 'photo' ? (
+                        <motion.div
+                          key={`photo-${activePlace.id}`}
+                          initial={{ opacity: 0, scale: 1.03 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.98 }}
+                          transition={{ duration: 0.4, ease: EASE_CINEMA }}
+                          className="absolute inset-0"
                         >
                           <img
-                            src={resolveImg(place.image)}
-                            alt={place.name}
-                            loading="lazy"
-                            className="w-full sm:w-14 h-10 sm:h-11 object-cover shrink-0"
+                            src={resolveImg(activePlace.image)}
+                            alt={activePlace.name}
+                            loading="eager"
+                            className="w-full h-full object-cover"
                           />
-                          <div className="min-w-0 hidden sm:block">
-                            <span className="block font-mono-tech text-[9px] text-[#F5C438] font-bold">
-                              {String(idx + 1).padStart(2, '0')} · {place.district}
-                            </span>
-                            <span className="block text-xs font-bold text-white truncate">
-                              {place.name}
-                            </span>
+                          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#120E05]/85 to-transparent pointer-events-none" />
+                          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] text-white/85">
+                            <span className="truncate font-semibold">{activePlace.name}</span>
+                            {activePlace.photoCredit && (
+                              <span className="truncate text-white/65 hidden sm:inline">
+                                {activePlace.photoCredit}
+                              </span>
+                            )}
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="map-stage"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="absolute inset-0"
+                        >
+                          <Suspense
+                            fallback={
+                              <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-[#F3DF9A]/80">
+                                Đang tải bản đồ...
+                              </div>
+                            }
+                          >
+                            <HanoiMap
+                              places={groupPlaces}
+                              activePlaceId={activePlace.id}
+                              focusCoords={activeCoords}
+                              mode="full"
+                              heightClass="h-full"
+                              onSelectPlace={(p) => handleJumpToPlace(p, false)}
+                            />
+                          </Suspense>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* VERTICAL MODE TOGGLE PILL (exact Silver Palace 2D pill interaction) */}
+                  <button
+                    type="button"
+                    onClick={() => setStageMode((m) => (m === 'photo' ? 'map' : 'photo'))}
+                    title={stageMode === 'photo' ? 'Chuyển sang bản đồ' : 'Chuyển sang ảnh'}
+                    aria-label={stageMode === 'photo' ? 'Xem trên bản đồ' : 'Xem ảnh địa điểm'}
+                    className="hp-sp-mode-pill hidden sm:flex flex-col items-center gap-1.5 p-1.5 rounded-full bg-[#120E05]/82 border border-[#F3DF9A]/35 backdrop-blur-md cursor-pointer shrink-0 shadow-xl"
+                  >
+                    <span
+                      className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                        stageMode === 'photo'
+                          ? 'bg-[#F5C438] text-[#140F04]'
+                          : 'hp-sp-mode-inactive'
+                      }`}
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                    </span>
+                    <span
+                      className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                        stageMode === 'map'
+                          ? 'bg-[#F5C438] text-[#140F04]'
+                          : 'hp-sp-mode-inactive'
+                      }`}
+                    >
+                      <MapIcon className="w-4 h-4" />
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+
+        {/* =================================================================
+            MOBILE SMOOTH SCROLL GALLERY LIST (No Swiper Snap, Silky Reveal)
+           ================================================================= */}
+        <section className="md:hidden relative z-10 px-4 pb-16 pt-2">
+          <div className="flex items-center justify-between mb-3 pt-4 border-t border-[#F3DF9A]/20">
+            <h2 className="text-base font-extrabold text-white">
+              Tất cả trong nhóm ({groupPlaces.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setStageMode((m) => (m === 'photo' ? 'map' : 'photo'))}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#F5C438]"
+            >
+              {stageMode === 'photo' ? <MapIcon className="w-3.5 h-3.5" /> : <ImageIcon className="w-3.5 h-3.5" />}
+              <span>{stageMode === 'photo' ? 'Bản đồ' : 'Xem ảnh'}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3">
+            {groupPlaces.map((p, idx) => {
+              const isAct = idx === safeIdx;
+              return (
+                <motion.button
+                  key={p.id}
+                  type="button"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.42, ease: EASE_CINEMA }}
+                  onClick={() => handleJumpToPlace(p, false)}
+                  className={`w-full text-left flex gap-3 p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    isAct
+                      ? 'bg-[#F5C438]/18 border-[#F5C438]'
+                      : 'bg-[#120E05]/68 border-[#F3DF9A]/18 hover:border-[#F5C438]/60'
+                  }`}
+                >
+                  <img
+                    src={resolveImg(p.image)}
+                    alt={p.name}
+                    loading="lazy"
+                    className="w-20 h-20 rounded-lg object-cover shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#F5C438]">
+                      {p.district} · {p.category}
+                    </p>
+                    <h3 className="text-sm font-extrabold text-white line-clamp-1 mt-0.5">{p.name}</h3>
+                    <p className="text-xs text-white/75 line-clamp-2 mt-1 leading-snug">{p.shortStory}</p>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* =================================================================
+            RIGHT-EDGE SLIDE TRIGGER (Silver Palace .camp-area)
+           ================================================================= */}
+        <button
+          type="button"
+          onClick={() => setDrawerOpen((v) => !v)}
+          aria-label="Mở bảng danh mục và thư viện"
+          className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-[58] flex-col items-center gap-2 py-4 px-2 rounded-l-xl bg-[#120E05]/82 border border-r-0 border-[#F3DF9A]/35 text-[#F5C438] hover:bg-[#F5C438] hover:text-[#140F04] transition-colors cursor-pointer shadow-xl"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span
+            className="text-[10px] font-extrabold uppercase tracking-[0.2em]"
+            style={{ writingMode: 'vertical-rl' }}
+          >
+            Nhóm &amp; Thư viện
+          </span>
+        </button>
+
+        {/* =================================================================
+            SLIDE-OUT GROUP DRAWER + FULL-SCREEN GALLERY (Silver Palace .camp-wrap)
+           ================================================================= */}
+        <AnimatePresence>
+          {drawerOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="fixed inset-0 z-[90] flex justify-end"
+            >
+              <div
+                onClick={() => {
+                  setGalleryOpen(false);
+                  setDrawerOpen(false);
+                }}
+                className="fixed inset-0 bg-black/72 backdrop-blur-xs"
+              />
+
+              {/* Full-screen Gallery columns panel (shown when galleryOpen === true) */}
+              <AnimatePresence>
+                {galleryOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 40 }}
+                    transition={{ duration: 0.3, ease: EASE_CINEMA }}
+                    className="relative z-10 flex-1 h-full bg-[#120E05]/95 border-r border-[#F3DF9A]/20 flex flex-col overflow-hidden"
+                  >
+                    <div className="p-4 sm:p-6 border-b border-[#F3DF9A]/18 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5C438]">
+                          Thư viện theo nhóm
+                        </p>
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                          {GROUPS.find((g) => g.key === activeGroup)?.label} ({filteredGalleryPlaces.length})
+                        </h2>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1 sm:w-72">
+                          <Search className="w-4 h-4 text-[#F3DF9A]/60 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Tìm tên quán, phố, quận..."
+                            className="w-full pl-9 pr-3 py-2 rounded-full bg-white/8 border border-[#F3DF9A]/30 text-xs sm:text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-[#F5C438]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGalleryOpen(false);
+                            setDrawerOpen(false);
+                          }}
+                          aria-label="Đóng thư viện"
+                          className="w-9 h-9 rounded-full border border-[#F3DF9A]/35 flex items-center justify-center text-[#F3DF9A] hover:bg-[#F5C438] hover:text-[#140F04] transition-colors cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                        {filteredGalleryPlaces.map((p) => {
+                          const isAct = activePlace?.id === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => handleJumpToPlace(p, true)}
+                              className={`group relative rounded-xl overflow-hidden border text-left aspect-[3/4] cursor-pointer transition-all ${
+                                isAct
+                                  ? 'border-[#F5C438] ring-2 ring-[#F5C438]'
+                                  : 'border-white/15 hover:border-[#F5C438]/75'
+                              }`}
+                            >
+                              <img
+                                src={resolveImg(p.image)}
+                                alt={p.name}
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#120E05]/92 via-[#120E05]/25 to-transparent" />
+                              <div className="absolute inset-x-0 bottom-0 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#F5C438]">
+                                  {p.district}
+                                </p>
+                                <h3 className="text-xs sm:text-sm font-extrabold text-white leading-snug line-clamp-2 mt-0.5">
+                                  {p.name}
+                                </h3>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {filteredGalleryPlaces.length === 0 && (
+                        <p className="text-center text-sm text-white/60 py-14">
+                          Không tìm thấy địa điểm khớp từ khóa.
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Right vertical sidebar (Silver Palace .camp-side) */}
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.28, ease: EASE_CINEMA }}
+                aria-label="Chọn nhóm địa điểm"
+                className="relative z-20 w-[230px] sm:w-[250px] h-full bg-[#120E05]/98 border-l border-[#F3DF9A]/25 p-5 flex flex-col justify-between shrink-0"
+              >
+                <div>
+                  <div className="flex items-center justify-between pb-4 border-b border-white/12">
+                    <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#F5C438]">
+                      Chuyên mục
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGalleryOpen(false);
+                        setDrawerOpen(false);
+                      }}
+                      aria-label="Đóng"
+                      className="p-1 text-white/75 hover:text-[#F5C438] cursor-pointer"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="mt-6 space-y-3">
+                    {GROUPS.map((g) => {
+                      const Icon = g.icon;
+                      const isAct = activeGroup === g.key;
+                      return (
+                        <button
+                          key={g.key}
+                          type="button"
+                          onClick={() => handleSelectGroup(g.key)}
+                          className={`w-full p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
+                            isAct
+                              ? 'bg-[#F5C438]/16 border-[#F5C438] text-white'
+                              : 'bg-white/4 border-white/10 text-white/75 hover:border-[#F3DF9A]/45 hover:text-white'
+                          }`}
+                        >
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                              isAct ? 'bg-[#F5C438] text-[#140F04]' : 'bg-white/10 text-[#F5C438]'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-extrabold leading-tight">{g.label}</p>
+                            <p className="text-[11px] opacity-70 truncate mt-0.5">
+                              {groupCounts[g.key]} điểm ghim
+                            </p>
                           </div>
                         </button>
                       );
                     })}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollPlayStrip(1)}
-                    aria-label="Cuộn phải"
-                    className="w-8 h-14 shrink-0 bg-[#120E05]/75 hover:bg-[#F5C438] hover:text-[#140F04] border border-[#F3DF9A]/28 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
                 </div>
-              </motion.div>
-            </section>
-          </SwiperSlide>
 
-          {/* ===============================================================
-              SLIDE 4: CLOSING CTA & ARCHITECTURAL FOOTER
-             =============================================================== */}
-          <SwiperSlide>
-            <section
-              id="exp-footer"
-              aria-label="Chân trang Hanoi Pins"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-between pt-16 sm:pt-20 overflow-hidden"
+                <button
+                  type="button"
+                  onClick={() => setGalleryOpen((v) => !v)}
+                  className="w-full py-3 rounded-full bg-[#F5C438] hover:bg-[#FEF08A] text-[#140F04] text-xs font-extrabold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  {galleryOpen ? 'Về sân khấu chính' : 'Thư viện nhóm'}
+                </button>
+              </motion.aside>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Mobile Header Menu Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[95] md:hidden"
             >
-              <motion.div
-                initial={false}
-                animate={activeSlide === 3 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: 24 }}
-                transition={{ duration: 0.52, ease: EASE_CINEMA }}
-                className="flex-1 flex items-center px-4 sm:px-8"
+              <div
+                onClick={() => setMobileMenuOpen(false)}
+                className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+              />
+              <motion.nav
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.28, ease: EASE_CINEMA }}
+                aria-label="Điều hướng di động"
+                className="fixed right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#120E05]/98 text-white border-l border-[#F5C438]/30 p-6 flex flex-col justify-between shadow-2xl"
               >
-                <div className="max-w-7xl mx-auto w-full">
-                  <div className="hsr-corners hsr-glass-plate hp-spotlight-card p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div className="max-w-2xl space-y-2.5">
-                      <p className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#F5C438]">
-                        <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
-                        Đóng góp địa điểm mới
-                      </p>
-                      <h2 className="font-serif-editorial text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                        Bạn biết một quán ngon hay góc chơi hay ở Hà Nội chưa có trên danh sách?
-                      </h2>
-                      <motion.div
-                        initial={false}
-                        animate={{ scaleX: activeSlide === 3 ? 1 : 0 }}
-                        transition={{ duration: 0.55, delay: 0.1, ease: EASE_CINEMA }}
-                        className="hsr-rule origin-left mt-2"
-                      />
-                      <p className="text-xs sm:text-sm text-white/75 leading-relaxed pt-1">
-                        Chia sẻ địa chỉ, khung giờ đẹp và kỷ niệm của bạn để tòa soạn Hanoi Pins
-                        biên tập và giới thiệu tới cộng đồng.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 shrink-0">
-                      <a
-                        href={withBase('/dong-gop')}
-                                  data-cursor="GỬI"
-                        className="hsr-btn-gold hp-shimmer-btn inline-flex items-center gap-2 px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.1em]"
-                      >
-                        <PenLine className="w-4 h-4" strokeWidth={2.3} />
-                        <span>Gửi gắm câu chuyện</span>
-                      </a>
-                      <a
-                        href={withBase('/cau-chuyen')}
-                        data-cursor="ĐỌC"
-                        className="hsr-btn-ghost inline-flex items-center gap-2 px-5 py-3.5 text-xs font-bold uppercase tracking-[0.1em]"
-                      >
-                        <span>Đọc câu chuyện →</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              <footer className="w-full border-t border-[#F5C438]/40 bg-[#0E0A03]/92 backdrop-blur-md text-white shrink-0">
-                <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8">
-                  <div className="md:col-span-5 space-y-1.5">
-                    <a href={withBase('/')} aria-label="Hanoi Pins" className="inline-block">
-                      <img
-                        src={assetUrl(LOGO_IMG)}
-                        alt="Hanoi Pins"
-                        className="hp-brand-logo-img h-9 w-auto"
-                      />
-                    </a>
-                    <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F5C438]">
-                      Mỗi điểm ghim, một câu chuyện.
-                    </p>
-                    <p className="text-xs text-white/70 leading-relaxed max-w-md">
-                      Sản phẩm báo chí - kể chuyện đa phương tiện và cẩm nang khám phá Hà Nội từ góc
-                      nhìn đời thường.
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-3">
-                    <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DF9A] mb-2">
-                      Chuyên mục
-                    </p>
-                    <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-1 text-xs text-white/75">
-                      <li>
-                        <a href={withBase('/')} className="hover:text-[#F5C438] transition-colors">
-                          Trang chủ
-                        </a>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => handleSlideTo(1)}
-                          className="hover:text-[#F5C438] transition-colors cursor-pointer"
-                        >
-                          Đi đâu ăn gì
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => handleSlideTo(2)}
-                          className="hover:text-[#F5C438] transition-colors cursor-pointer"
-                        >
-                          Đi đâu chơi gì
-                        </button>
-                      </li>
-                      <li>
-                        <a
-                          href={withBase('/cau-chuyen')}
-                          className="hover:text-[#F5C438] transition-colors"
-                        >
-                          Câu chuyện Hà Nội
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="md:col-span-4">
-                    <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DF9A] mb-2">
-                      Tòa soạn Hanoi Pins
-                    </p>
-                    <p className="text-xs text-white/70 leading-relaxed">
-                      Dữ liệu biên tập được lưu tại{' '}
-                      <code className="font-mono-tech text-[11px] bg-white/8 text-[#F5C438] px-1.5 py-0.5 border border-[#F3DF9A]/25">
-                        src/data/
-                      </code>
-                      . Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="border-t border-white/10">
-                  <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 pb-[max(12px,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/55">
-                    <span>© 2026 Hanoi Pins — Hà Nội Những Mảnh Ghép.</span>
+                <div>
+                  <div className="flex items-center justify-between pb-4 border-b border-white/12">
+                    <img
+                      src={assetUrl(LOGO_IMG)}
+                      alt="Hanoi Pins"
+                      className="hp-brand-logo-img h-7 w-auto"
+                    />
                     <button
                       type="button"
-                      onClick={() => handleSlideTo(0)}
-                      className="inline-flex items-center gap-1 text-[#F5C438] hover:text-white font-semibold transition-colors cursor-pointer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-label="Đóng menu"
+                      className="p-1.5 text-white/80 hover:text-[#F5C438] cursor-pointer"
                     >
-                      <ChevronUp className="w-3.5 h-3.5" />
-                      Đầu trang
+                      <X className="w-5 h-5" />
                     </button>
                   </div>
+                  <div className="mt-5 space-y-2">
+                    <a href={withBase('/')} className="block py-2 text-sm font-semibold text-white hover:text-[#F5C438]">
+                      Trang chủ
+                    </a>
+                    {GROUPS.map((g) => (
+                      <button
+                        key={g.key}
+                        type="button"
+                        onClick={() => handleSelectGroup(g.key)}
+                        className="block w-full text-left py-2 text-sm font-semibold text-[#F5C438] cursor-pointer"
+                      >
+                        {g.label} ({groupCounts[g.key]})
+                      </button>
+                    ))}
+                    <a href={withBase('/cau-chuyen')} className="block py-2 text-sm font-semibold text-white hover:text-[#F5C438]">
+                      Câu chuyện Hà Nội
+                    </a>
+                    <a href={withBase('/dong-gop')} className="block py-2 text-sm font-semibold text-white hover:text-[#F5C438]">
+                      Gửi gắm câu chuyện
+                    </a>
+                  </div>
                 </div>
-              </footer>
-            </section>
-          </SwiperSlide>
-        </Swiper>
-      </div>
-
+                <p className="text-[11px] text-white/50">© 2026 Hanoi Pins</p>
+              </motion.nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

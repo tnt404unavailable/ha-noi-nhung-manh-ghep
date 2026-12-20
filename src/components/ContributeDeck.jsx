@@ -346,7 +346,7 @@ export default function ContributeDeck() {
                 style={{ viewTransitionName: 'hp-cta-dock' }}
                 className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em] cursor-pointer"
               >
-                <span className="w-1.5 h-1.5 bg-[#140F04] rotate-45 inline-block" />
+                <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
                 <span>Gửi gắm câu chuyện</span>
                 <PenLine className="w-3.5 h-3.5" strokeWidth={2.4} />
               </button>
@@ -458,7 +458,7 @@ export default function ContributeDeck() {
 
               <div className="max-w-3xl space-y-3">
                 <p className="inline-flex items-center gap-2 font-mono-tech text-xs font-bold uppercase tracking-[0.2em] hp-gradient-text-warm">
-                  <span className="w-1.5 h-1.5 bg-[#F5C438] rotate-45 inline-block" />
+                  <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
                   Cộng đồng cùng kể chuyện
                 </p>
                 <h1 className="font-serif-editorial text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-[-0.03em] hp-gradient-text">

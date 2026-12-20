@@ -73,6 +73,84 @@
     overscroll-behavior: none;
   }
 
+  /* Smooth natural vertical scroll on mobile for Explore & Stories */
+  @media (max-width: 767px) {
+    html.hp-mobile-scroll,
+    html.hp-mobile-scroll body {
+      height: auto !important;
+      max-height: none !important;
+      min-height: 100dvh;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior-y: auto !important;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  /* Smooth GPU-accelerated scroll reveal for mobile vertical pages */
+  .hp-mobile-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hp-mobile-reveal.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* StoriesDeck: on mobile, flow naturally with smooth scrolling (no instant slide snap) */
+  @media (max-width: 767px) {
+    .hp-stories-deck-shell {
+      position: relative !important;
+      inset: auto !important;
+      height: auto !important;
+      min-height: 100dvh;
+      overflow: visible !important;
+    }
+    .hp-stories-deck-shell .swiper,
+    .hp-stories-deck-shell .swiper-wrapper {
+      height: auto !important;
+      overflow: visible !important;
+      display: flex !important;
+      flex-direction: column !important;
+      transform: none !important;
+    }
+    .hp-stories-deck-shell .swiper-slide {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }
+    .hp-stories-deck-shell .swiper-slide > section {
+      height: auto !important;
+      min-height: auto !important;
+      overflow: visible !important;
+      padding-top: 76px !important;
+      padding-bottom: 32px !important;
+      justify-content: flex-start !important;
+    }
+    .hp-stories-deck-shell #st-list {
+      padding-top: 28px !important;
+    }
+    .hp-stories-deck-shell #st-footer {
+      padding-top: 28px !important;
+      padding-bottom: 0 !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hp-mobile-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
   h1, h2, h3, .font-serif-editorial, .font-article-serif {
     font-family: var(--font-display);
     font-weight: 800;
@@ -324,14 +402,7 @@
 }
 
 .hsr-rule::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  background: #F5C438;
-  transform: translateY(-50%) rotate(45deg);
+  display: none;
 }
 
 .hsr-rule-center {
@@ -499,16 +570,11 @@
   animation: hp-scroll-cue 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Click Diamond Starburst Ripple */
-.hp-click-ripple {
-  position: fixed;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid rgba(245, 196, 56, 0.92);
-  box-shadow: 0 0 14px rgba(245, 196, 56, 0.55);
-  pointer-events: none;
-  z-index: 9998;
-  animation: hp-ripple-out 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Click Ripple & Custom Diamond Reticle Cursor Disabled (clean UI) */
+.hp-click-ripple,
+#hp-cursor-ring,
+#hp-cursor-dot {
+  display: none !important;
 }
 
 /* HSR Sharp Diamond Reticle Cursor */
@@ -604,13 +670,25 @@
   z-index: 25 !important;
 }
 
-/* Subtle Architectural Grid */
-.hp-bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(243, 223, 154, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 223, 154, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+/* Silver Palace-style Explore mode pill icon contrast across Dark & Light */
+.hp-sp-mode-inactive {
+  color: rgba(243, 223, 154, 0.78);
+}
+.hp-sp-mode-inactive:hover {
+  color: #FFFFFF;
+}
+html[data-ui-theme="light"] .hp-sp-mode-inactive {
+  color: #5E523A !important;
+}
+html[data-ui-theme="light"] .hp-sp-mode-inactive:hover {
+  color: #140F04 !important;
+}
+
+/* Architectural background grid intentionally removed for clean photo backdrop */
+.hp-bg-grid,
+.sp-bg-grid {
+  display: none !important;
+  background-image: none !important;
 }
 
 /* Scrollbar */
@@ -985,10 +1063,10 @@ html[data-ui-theme="light"] ::-webkit-scrollbar-thumb:hover {
 }
 
 /* Architectural Grid & Orbs in Light Mode (Warm luminous gold over translucent photo) */
-html[data-ui-theme="light"] .hp-bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(254, 240, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(254, 240, 138, 0.09) 1px, transparent 1px);
+html[data-ui-theme="light"] .hp-bg-grid,
+html[data-ui-theme="light"] .sp-bg-grid {
+  display: none !important;
+  background-image: none !important;
 }
 
 html[data-ui-theme="light"] .hp-orb-gold {
