@@ -380,11 +380,7 @@ export default function Layout({ children }) {
               Phiên bản thử nghiệm (MVP)
             </p>
             <p className="mt-3 text-sm text-[#666660] leading-relaxed">
-              Dữ liệu biên tập được lưu tại{' '}
-              <code className="text-xs bg-white px-1.5 py-0.5 rounded border border-[#004b3F]">
-                src/data/
-              </code>
-              . Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
+              Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
             </p>
           </div>
         </div>

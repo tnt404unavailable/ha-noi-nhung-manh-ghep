@@ -48,7 +48,7 @@ const EDITORIAL_STEPS = [
   {
     step: 'Bước 03',
     title: 'Xuất bản lên chuyên mục',
-    desc: 'Câu chuyện và điểm ghim được đưa vào kho dữ liệu biên tập (src/data/) và xuất bản tại mục Câu chuyện & Khám phá.',
+    desc: 'Câu chuyện và điểm ghim được đưa vào kho dữ liệu biên tập và xuất bản tại mục Câu chuyện & Khám phá.',
     icon: Globe,
   },
 ];
@@ -1029,17 +1029,7 @@ export default function ContributeDeck() {
                 >
                   <strong style={{ color: 'var(--hp-ink)' }}>Ghi chú kỹ thuật MVP:</strong> Biểu mẫu
                   nối trực tiếp tới <strong style={{ color: 'var(--hp-ink)' }}>Google Sheets</strong>{' '}
-                  để tiếp nhận bài viết miễn phí trước khi biên tập viên đưa vào kho dữ liệu{' '}
-                  <code
-                    className="font-mono-tech px-1.5 py-0.5 border"
-                    style={{
-                      borderColor: 'var(--hp-border)',
-                      color: 'var(--hp-gold-deep)',
-                    }}
-                  >
-                    src/data/
-                  </code>
-                  .
+                  để tiếp nhận bài viết miễn phí trước khi biên tập viên kiểm duyệt và xuất bản.
                 </div>
               </div>
             </motion.aside>

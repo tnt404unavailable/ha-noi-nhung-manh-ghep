@@ -1358,11 +1358,7 @@ export default function StoriesDeck() {
                       Tòa soạn Hanoi Pins
                     </p>
                     <p className="text-xs text-white/70 leading-relaxed">
-                      Dữ liệu biên tập được lưu tại{' '}
-                      <code className="font-mono-tech text-[11px] bg-white/8 text-[#F5C438] px-1.5 py-0.5 border border-[#F3DF9A]/25">
-                        src/data/
-                      </code>
-                      . Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
+                      Đóng góp từ bạn đọc được xác minh thủ công 3 bước trước khi xuất bản.
                     </p>
                   </div>
                 </div>
