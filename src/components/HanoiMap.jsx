@@ -48,7 +48,7 @@ function createNumberedPinIcon(num) {
   const label = String(num).padStart(2, '0');
   return L.divIcon({
     className: 'hanoi-route-pin',
-    html: `<div style="width:24px;height:24px;border-radius:9999px;background:#D23F3D;color:#FFFFFF;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:10px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">${escapeHtml(label)}</div>`,
+    html: `<div style="width:24px;height:24px;border-radius:9999px;background:#D23F3D;color:#FFFFFF;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:10px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">${escapeHtml(label)}</div>`,
     iconSize: [24, 24],
     iconAnchor: [12, 12],
     popupAnchor: [0, -14],
@@ -196,7 +196,7 @@ function HanoiMapInner({
             <div style="font-size:11px;font-weight:600;color:#D23F3D;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
               ${escapeHtml(place.category)} | ${escapeHtml(place.district || 'Hà Nội')}
             </div>
-            <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
+            <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:6px;line-height:1.3;">
               ${escapeHtml(place.name)}
             </div>
             <p style="font-size:12px;color:#666660;line-height:1.5;margin:0 0 10px 0;">
@@ -294,7 +294,7 @@ function HanoiMapInner({
         <div style="font-size:10px;font-weight:600;color:#D23F3D;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
           Vị trí vừa tìm
         </div>
-        <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:4px;">
+        <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:15px;font-weight:700;color:#1D1D1B;margin-bottom:4px;">
           ${escapeHtml(searchPin.name || 'Địa chỉ đã chọn')}
         </div>
         <div style="font-size:12px;color:#666660;line-height:1.45;">
@@ -356,7 +356,7 @@ function HanoiMapInner({
           <div style="font-size:10px;font-weight:700;color:#D23F3D;text-transform:uppercase;letter-spacing:0.05em;">
             Chặng ${String(stop.orderNum).padStart(2, '0')} ${stop.time ? `| ${escapeHtml(stop.time)}` : ''}
           </div>
-          <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:14px;font-weight:700;color:#1D1D1B;margin-top:2px;">
+          <div style="font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;font-weight:700;color:#1D1D1B;margin-top:2px;">
             ${escapeHtml(stop.placeName)}
           </div>
           ${

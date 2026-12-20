@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { PLACE_CATEGORIES } from '../data/places';
 import { drawerVariants, dropdownVariants, dropdownItemVariants } from '../lib/motion';
+import { assetUrl } from '../lib/assetUrl';
 
 const EXPLORE_SUBMENU = PLACE_CATEGORIES.filter((c) => c !== 'Tất cả').map((cat) => ({
   label: cat,
@@ -127,15 +128,20 @@ export default function Layout({ children }) {
         className={`fixed top-0 left-0 right-0 w-full z-50 rounded-none border-b transition-colors duration-[250ms] ease-out ${headerSurfaceClass}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          {/* Left: Clean Editorial Text Logo */}
-          <Link
-            to="/"
+          {/* Left: Clean Editorial Text Logo (full reload to Astro Landing Page) */}
+          <a
+            href={import.meta.env.BASE_URL || '/'}
+            data-astro-reload
             className={`font-serif-editorial font-bold text-xl sm:text-2xl tracking-tight shrink-0 active:scale-[0.98] transition-[color,transform] duration-[250ms] ease-out ${
               isLightHeader ? 'text-[#1A1A1A]' : 'text-white'
             }`}
           >
-            Hanoi Pins
-          </Link>
+            <img
+              src={assetUrl('/logo.svg')}
+              alt="Hanoi Pins"
+              className="hp-brand-logo-img h-8 w-auto"
+            />
+          </a>
 
           {/* Center: 2 Navigation Items with sliding #D23F3D underline */}
           <nav className="hidden md:flex items-center gap-7 h-full" aria-label="Điều hướng chính">
@@ -177,13 +183,14 @@ export default function Layout({ children }) {
                   >
                     {EXPLORE_SUBMENU.map((sub) => (
                       <motion.div key={sub.to} variants={dropdownItemVariants}>
-                        <Link
-                          to={sub.to}
+                        <a
+                          href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}${sub.to}`}
+                          data-astro-reload
                           onClick={() => setExploreOpen(false)}
                           className="block px-4 py-2 text-sm text-[#1D1D1B] hover:text-[#D23F3D] hover:bg-[#F7F7F5] transition-colors"
                         >
                           {sub.label}
-                        </Link>
+                        </a>
                       </motion.div>
                     ))}
                   </motion.div>
@@ -191,8 +198,9 @@ export default function Layout({ children }) {
               </AnimatePresence>
             </div>
 
-            <Link
-              to="/cau-chuyen"
+            <a
+              href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/cau-chuyen`}
+              data-astro-reload
               className={`relative h-full inline-flex items-center text-sm font-medium transition-colors duration-[250ms] active:scale-[0.98] ${navLinkClass(
                 activeNav === 'stories'
               )}`}
@@ -205,7 +213,7 @@ export default function Layout({ children }) {
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 />
               )}
-            </Link>
+            </a>
 
           </nav>
 
@@ -260,9 +268,11 @@ export default function Layout({ children }) {
             >
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#004b3F]">
-                  <span className="font-serif-editorial font-bold text-lg tracking-tight text-[#1D1D1B]">
-                    Hanoi Pins
-                  </span>
+                  <img
+                    src={assetUrl('/logo.svg')}
+                    alt="Hanoi Pins"
+                    className="hp-brand-logo-img h-7 w-auto"
+                  />
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}
@@ -280,26 +290,28 @@ export default function Layout({ children }) {
                     </p>
                     <div className="space-y-1">
                       {EXPLORE_SUBMENU.map((sub) => (
-                        <Link
+                        <a
                           key={sub.to}
-                          to={sub.to}
+                          href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}${sub.to}`}
+                          data-astro-reload
                           onClick={() => setMobileOpen(false)}
                           className="block py-1.5 pl-3 text-sm text-[#666660] hover:text-[#D23F3D]"
                         >
                           {sub.label}
-                        </Link>
+                        </a>
                       ))}
                     </div>
                   </div>
 
                   <div className="border-t border-[#004b3F] pt-4 space-y-2">
-                    <Link
-                      to="/cau-chuyen"
+                    <a
+                      href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/cau-chuyen`}
+                      data-astro-reload
                       onClick={() => setMobileOpen(false)}
                       className="block py-1.5 text-sm font-medium text-[#1D1D1B] hover:text-[#D23F3D]"
                     >
                       Câu chuyện
-                    </Link>
+                    </a>
 
                   </div>
                 </div>
@@ -325,9 +337,11 @@ export default function Layout({ children }) {
       <footer className="border-t border-[#004b3F] bg-[#F7F7F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <p className="font-serif-editorial font-bold text-xl tracking-tight text-[#1D1D1B]">
-              Hanoi Pins
-            </p>
+            <img
+              src={assetUrl('/logo.svg')}
+              alt="Hanoi Pins"
+              className="hp-brand-logo-img h-9 w-auto"
+            />
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D23F3D] mt-2">
               Mỗi điểm ghim, một câu chuyện.
             </p>
@@ -342,14 +356,22 @@ export default function Layout({ children }) {
             </p>
             <ul className="mt-3 space-y-2 text-sm text-[#666660]">
               <li>
-                <Link to="/cau-chuyen" className="hover:text-[#D23F3D] transition-colors">
+                <a
+                  href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/cau-chuyen`}
+                  data-astro-reload
+                  className="hover:text-[#D23F3D] transition-colors"
+                >
                   Hà Nội qua từng nhịp thở
-                </Link>
+                </a>
               </li>
               <li>
-                <Link to="/kham-pha" className="hover:text-[#D23F3D] transition-colors">
+                <a
+                  href={`${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/kham-pha`}
+                  data-astro-reload
+                  className="hover:text-[#D23F3D] transition-colors"
+                >
                   Đi đâu ở Hà Nội?
-                </Link>
+                </a>
               </li>
             </ul>
           </div>

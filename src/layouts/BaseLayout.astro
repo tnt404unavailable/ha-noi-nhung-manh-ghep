@@ -1,0 +1,117 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../index.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  enableRouter?: boolean;
+  lockViewport?: boolean;
+}
+
+const {
+  title = 'HANOI PINS | Mỗi điểm ghim, một câu chuyện.',
+  description = 'Hanoi Pins – Mỗi điểm ghim, một câu chuyện. Sản phẩm đa phương tiện và cẩm nang khám phá Hà Nội từ góc nhìn đời thường.',
+  enableRouter = true,
+  lockViewport = false,
+} = Astro.props;
+
+const baseRaw = import.meta.env.BASE_URL || '/';
+const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
+const LOGO_FAVICON = `${base}/favicon.svg`;
+
+const GF_ORIGIN = `https://${['fonts', 'googleapis', 'com'].join('.')}`;
+const GS_ORIGIN = `https://${['fonts', 'gstatic', 'com'].join('.')}`;
+const GF_STYLESHEET = `${GF_ORIGIN}/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap`;
+---
+
+<!doctype html>
+<html lang="vi" data-ui-theme="light" class={lockViewport ? 'hp-landing-lock' : ''}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={LOGO_FAVICON} />
+    <link rel="preconnect" href={GF_ORIGIN} />
+    <link rel="preconnect" href={GS_ORIGIN} crossorigin />
+    <link href={GF_STYLESHEET} rel="stylesheet" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hp_ui_theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.dataset.uiTheme = theme;
+        } catch (e) {
+          document.documentElement.dataset.uiTheme = 'light';
+        }
+      })();
+    </script>
+    {enableRouter && <ClientRouter fallback="animate" />}
+  </head>
+  <body class="hp-body-root antialiased selection:bg-[#F5C438]/35 overflow-x-hidden">
+    <!-- Astro View Transition Golden Curtain -->
+    <div id="hp-astro-curtain" aria-hidden="true">
+      <div class="hp-curtain-bar"></div>
+    </div>
+
+    <slot />
+
+    <script>
+      const DECK_LOCK_PATHS = new Set([
+        '/',
+        '/ha-noi-nhung-manh-ghep',
+        '/kham-pha',
+        '/ha-noi-nhung-manh-ghep/kham-pha',
+        '/cau-chuyen',
+        '/ha-noi-nhung-manh-ghep/cau-chuyen',
+      ]);
+
+      const syncUiTheme = () => {
+        try {
+          const saved = localStorage.getItem('hp_ui_theme');
+          const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.dataset.uiTheme = theme;
+        } catch {
+          document.documentElement.dataset.uiTheme = 'light';
+        }
+      };
+
+      const syncViewportLock = () => {
+        const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        const params = new URLSearchParams(window.location.search);
+        const isArticleQuery =
+          (rawPath === '/cau-chuyen' || rawPath === '/ha-noi-nhung-manh-ghep/cau-chuyen') &&
+          Boolean(params.get('bai'));
+        const isPlaceQuery =
+          (rawPath === '/kham-pha' || rawPath === '/ha-noi-nhung-manh-ghep/kham-pha') &&
+          Boolean(params.get('place'));
+        const isDeckPage = DECK_LOCK_PATHS.has(rawPath) && !isArticleQuery && !isPlaceQuery;
+        document.documentElement.classList.toggle('hp-landing-lock', isDeckPage);
+      };
+
+      const curtain = document.getElementById('hp-astro-curtain');
+      document.addEventListener('astro:before-preparation', () => {
+        curtain?.classList.add('is-active');
+      });
+      document.addEventListener('astro:before-swap', (ev: Event) => {
+        const swapEv = ev as CustomEvent & { newDocument?: Document };
+        const currentTheme = document.documentElement.dataset.uiTheme || 'light';
+        if (swapEv.newDocument?.documentElement) {
+          swapEv.newDocument.documentElement.dataset.uiTheme = currentTheme;
+        }
+      });
+      document.addEventListener('astro:after-swap', () => {
+        syncUiTheme();
+        syncViewportLock();
+      });
+      document.addEventListener('astro:page-load', () => {
+        syncUiTheme();
+        syncViewportLock();
+        curtain?.classList.remove('is-active');
+      });
+      syncUiTheme();
+      syncViewportLock();
+    </script>
+  </body>
+</html>

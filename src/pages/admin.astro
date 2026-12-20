@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import App from '../App.jsx';
+---
+
+<BaseLayout
+  title="Quản trị tòa soạn | HANOI PINS"
+  description="Khu vực biên tập và kiểm duyệt đóng góp từ cộng đồng Hanoi Pins."
+  enableRouter={false}
+>
+  <App client:only="react" />
+</BaseLayout>

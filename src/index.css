@@ -1,58 +1,639 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "swiper/css";
+@import "swiper/css/effect-creative";
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
 
 @layer base {
   :root {
     --bg-main: #FFFFFF;
-    --bg-subtle: #F7F7F5;
-    --border-hairline: #004b3F;
+    --bg-subtle: #FAF8F2;
+    --bg-vcb-soft: #FCF9EE;
+    --border-hairline: #B47B00;
+    --border-soft: #ECE5D0;
     --ink-primary: #1D1D1B;
-    --ink-muted: #666660;
-    --accent-crimson: #D23F3D;
+    --ink-muted: #666155;
+    --accent-crimson: #E5A400;
+    --accent-emerald: #B47B00;
+    --accent-gold: #F5C438;
+    --accent-champagne: #F3DF9A;
+    --surface-obsidian: rgba(16, 12, 5, 0.72);
+    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --default-font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --default-mono-font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body,
+  button,
+  input,
+  textarea,
+  select,
+  code,
+  kbd,
+  samp,
+  pre,
+  .leaflet-container,
+  .leaflet-control-zoom-in,
+  .leaflet-control-zoom-out,
+  .leaflet-popup-close-button,
+  .leaflet-tooltip {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    font-family: inherit;
   }
 
   html {
-    scroll-behavior: smooth;
-    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-main);
+    scroll-behavior: auto;
+    background-color: #120E05;
     color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html.hp-landing-lock,
+  html.hp-landing-lock body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   h1, h2, h3, .font-serif-editorial, .font-article-serif {
-    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   blockquote {
-    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+  }
+
+  .font-mono,
+  .font-mono-tech {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+  }
+
+  .font-display-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
   }
 
   .font-accent-script {
-    font-family: 'Praise', cursive;
-    font-weight: 400;
-    letter-spacing: 0.01em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }
 
-/* Subtle editorial scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #F7F7F5;
-}
-::-webkit-scrollbar-thumb {
-  background: #D4D4CE;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9E9E96;
+/* =========================================================
+   ASTRO VIEW TRANSITIONS — CINEMATIC GOLDEN SHUTTER
+   ========================================================= */
+@keyframes hp-vt-fade-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.985); }
 }
 
-/* Leaflet Michelin Minimalist Overrides */
+@keyframes hp-vt-fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(root) {
+  animation: hp-vt-fade-out 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+::view-transition-new(root) {
+  animation: hp-vt-fade-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#hp-astro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(135deg, rgba(18, 14, 5, 0.92), rgba(32, 24, 6, 0.88));
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#hp-astro-curtain.is-active {
+  opacity: 1;
+}
+
+#hp-astro-curtain .hp-curtain-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #F5C438, #FEF08A, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#hp-astro-curtain.is-active .hp-curtain-bar {
+  transform: scaleX(1);
+}
+
+/* =========================================================
+   HONKAI: STAR RAIL ARCHITECTURAL GEOMETRY (ZERO ROUNDING CLUTTER)
+   ========================================================= */
+
+/* Primary Chamfered Card: sharp top-left & bottom-right, diagonal cut top-right & bottom-left */
+.hsr-cut {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% 100%,
+    18px 100%,
+    0 calc(100% - 18px)
+  );
+}
+
+.hsr-cut-sm {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+.hsr-cut-tr {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+/* Iconic HSR Top-Right Flush Gold Command Dock ("Gửi gắm câu chuyện") */
+.hsr-header-dock {
+  position: relative;
+  border-radius: 0 !important;
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(108deg, #E3B032 0%, #F5CA4E 52%, #E5A61C 100%);
+  color: #140F04;
+  overflow: hidden;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.hsr-header-dock::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #FFF6CC;
+  transform: skewX(-18deg) translateX(6px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.hsr-header-dock:hover {
+  filter: brightness(1.08);
+}
+
+/* Primary HSR Gold Action Plate */
+.hsr-btn-gold {
+  position: relative;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  background: linear-gradient(105deg, #E8B638 0%, #F8D164 55%, #E3A31A 100%);
+  color: #140F04;
+  overflow: hidden;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.hsr-btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+/* HSR Secondary Ghost Button (like hsr.hoyoverse.com .more-btn: sharp 0px, minimal hairline, gold fill wipe) */
+.hsr-btn-ghost {
+  position: relative;
+  border-radius: 0 !important;
+  background: rgba(16, 12, 5, 0.42);
+  border: 1px solid rgba(243, 223, 154, 0.36);
+  color: #FFFFFF;
+  overflow: hidden;
+  transition: color 0.28s ease, border-color 0.28s ease;
+}
+
+.hsr-btn-ghost::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #F5C438, #F3DF9A);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.hsr-btn-ghost:hover {
+  color: #140F04;
+  border-color: #F5C438;
+}
+
+.hsr-btn-ghost:hover::before {
+  transform: scaleX(1);
+}
+
+.hsr-btn-ghost > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle Architectural Corner Micro-Brackets (No Full Heavy Box Border!) */
+.hsr-corners {
+  position: relative;
+}
+
+.hsr-corners::before,
+.hsr-corners::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 4;
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+}
+
+.hsr-corners::before {
+  top: 0;
+  left: 0;
+  border-top: 1.5px solid rgba(245, 196, 56, 0.65);
+  border-left: 1.5px solid rgba(245, 196, 56, 0.65);
+}
+
+.hsr-corners::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1.5px solid rgba(245, 196, 56, 0.65);
+  border-right: 1.5px solid rgba(245, 196, 56, 0.65);
+}
+
+.hsr-corners:hover::before,
+.hsr-corners:hover::after {
+  width: 20px;
+  height: 20px;
+  border-color: #F5C438;
+}
+
+/* HSR Open Glass Surface (No Border Box Soup — only subtle top/bottom hairline) */
+.hsr-glass-plate {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 17, 7, 0.78) 0%,
+    rgba(14, 10, 4, 0.62) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* HSR Hairline Gold Accent Rule with Diamond Tip */
+.hsr-rule {
+  position: relative;
+  height: 1px;
+  width: 92px;
+  background: linear-gradient(90deg, #F5C438 0%, rgba(243, 223, 154, 0.45) 70%, transparent 100%);
+  transform-origin: left center;
+}
+
+.hsr-rule::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: #F5C438;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.hsr-rule-center {
+  position: relative;
+  height: 1px;
+  width: 140px;
+  margin-left: auto;
+  margin-right: auto;
+  background: linear-gradient(90deg, transparent 0%, #F5C438 45%, #F5C438 55%, transparent 100%);
+  transform-origin: center center;
+}
+
+.hsr-rule-center::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: #FEF08A;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* =========================================================
+   KEYFRAMES & KINETIC EFFECTS
+   ========================================================= */
+@keyframes hp-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1%, -0.8%, 0); }
+}
+
+@keyframes hp-pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.85; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes hp-shimmer {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  100% { transform: translateX(280%) skewX(-22deg); }
+}
+
+@keyframes hp-gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes hp-aurora-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(38px, -26px, 0) scale(1.1); }
+  66% { transform: translate3d(-28px, 22px, 0) scale(0.95); }
+}
+
+@keyframes hp-ripple-out {
+  0% { transform: translate(-50%, -50%) rotate(45deg) scale(0.1); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) rotate(45deg) scale(3.4); opacity: 0; }
+}
+
+@keyframes hp-scroll-cue {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(45deg); opacity: 0.4; }
+  50% { transform: translate3d(0, 7px, 0) rotate(45deg); opacity: 1; }
+}
+
+.hp-gradient-text {
+  background: linear-gradient(110deg, #FFFFFF 0%, #FEF08A 38%, #F5C438 70%, #FFFFFF 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hp-gradient-flow 7s ease infinite;
+}
+
+.hp-gradient-text-warm {
+  background: linear-gradient(100deg, #FFF3B8 0%, #F5C438 50%, #E5A400 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hp-gradient-flow 6s ease infinite;
+}
+
+.hp-kenburns {
+  animation: hp-kenburns 16s ease-out forwards;
+  will-change: transform;
+}
+
+.hp-aurora-orb {
+  animation: hp-aurora-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hp-orb-gold {
+  background: radial-gradient(circle at center, rgba(245, 196, 56, 0.3) 0%, rgba(245, 184, 0, 0.1) 42%, transparent 72%);
+}
+
+.hp-orb-amber {
+  background: radial-gradient(circle at center, rgba(217, 119, 6, 0.32) 0%, rgba(217, 119, 6, 0.11) 44%, transparent 72%);
+}
+
+.hp-orb-warm {
+  background: radial-gradient(circle at center, rgba(254, 240, 138, 0.2) 0%, rgba(245, 196, 56, 0.06) 45%, transparent 72%);
+}
+
+/* Shimmer Slash on Hover */
+.hp-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.hp-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.hp-shimmer-btn:hover::after {
+  animation: hp-shimmer 0.8s ease forwards;
+}
+
+/* Interactive Cursor Spotlight on Sharp Panels */
+.hp-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.hp-spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    340px circle at var(--spot-x) var(--spot-y),
+    rgba(245, 196, 56, 0.2),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hp-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.hp-tilt-stage {
+  perspective: 1200px;
+}
+
+.hp-tilt-card,
+[data-tilt] {
+  transform-style: preserve-3d;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+}
+
+.hp-scroll-cue-diamond {
+  animation: hp-scroll-cue 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Click Diamond Starburst Ripple */
+.hp-click-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(245, 196, 56, 0.92);
+  box-shadow: 0 0 14px rgba(245, 196, 56, 0.55);
+  pointer-events: none;
+  z-index: 9998;
+  animation: hp-ripple-out 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* HSR Sharp Diamond Reticle Cursor */
+#hp-cursor-ring,
+#hp-cursor-dot {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  transform: translate3d(-100px, -100px, 0);
+  opacity: 0;
+  transition: width 0.22s ease, height 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, opacity 0.25s ease;
+}
+
+#hp-cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 0;
+  border: 1px solid rgba(245, 196, 56, 0.72);
+  background: rgba(245, 196, 56, 0.06);
+  transform: translate3d(-100px, -100px, 0) rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hp-cursor-ring > span {
+  transform: rotate(-45deg);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #140F04;
+}
+
+#hp-cursor-ring.is-hovering {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  background: rgba(245, 196, 56, 0.94);
+  border-color: #FFF6CC;
+  box-shadow: 0 0 24px rgba(245, 196, 56, 0.5);
+}
+
+#hp-cursor-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 0;
+  background: #FEF08A;
+  transform: translate3d(-100px, -100px, 0) rotate(45deg);
+  box-shadow: 0 0 10px rgba(245, 196, 56, 0.95);
+}
+
+/* Swiper Full-Viewport Creative Engine — Active-Slide Hit-Test Isolation */
+.hp-landing-swiper {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: pan-x;
+}
+
+.hp-landing-swiper > .swiper-wrapper {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+.hp-landing-swiper > .swiper-wrapper > .swiper-slide {
+  height: 100dvh !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+
+.hp-landing-swiper > .swiper-wrapper > .swiper-slide-prev,
+.hp-landing-swiper > .swiper-wrapper > .swiper-slide-next {
+  visibility: visible;
+  pointer-events: none !important;
+}
+
+.hp-landing-swiper > .swiper-wrapper > .swiper-slide-active {
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 25 !important;
+}
+
+/* Subtle Architectural Grid */
+.hp-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(243, 223, 154, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 223, 154, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #120E05;
+}
+::-webkit-scrollbar-thumb {
+  background: #8C6200;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F5C438;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet Minimalist Overrides */
 .hanoi-editorial-map.leaflet-container {
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  background: #F7F7F5;
+  font-family: var(--font-sans);
+  background: #FCF9EE;
 }
 
 .hanoi-editorial-map .leaflet-tile-pane {
@@ -62,8 +643,8 @@
 .editorial-popup .leaflet-popup-content-wrapper {
   background: #FFFFFF;
   color: #1D1D1B;
-  border: 1px solid #004b3F;
-  border-radius: 6px;
+  border: 1px solid #B47B00;
+  border-radius: 0;
   box-shadow: 0 4px 16px rgba(29, 29, 27, 0.08);
   padding: 0;
   overflow: hidden;
@@ -76,17 +657,737 @@
 
 .editorial-popup .leaflet-popup-tip {
   background: #FFFFFF;
-  border: 1px solid #004b3F;
+  border: 1px solid #B47B00;
 }
 
 .editorial-popup .leaflet-popup-close-button {
   width: 24px !important;
   height: 24px !important;
   line-height: 22px !important;
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.94) !important;
   color: #1D1D1B !important;
   top: 8px !important;
   right: 8px !important;
-  border: 1px solid #004b3F !important;
+  border: 1px solid #B47B00 !important;
+}
+
+/* =========================================================
+   STORIES EDITORIAL ACCENTS (SILVER PALACE LAYOUT + HANOI GOLD PALETTE)
+   Synced 100% with Landing Page Palette:
+   Hanoi Gold (#F5C438 / #E8B638 / #E5A400 / #D97706)
+   + Champagne (#FFF3B8 / #FEF08A / #F3DF9A)
+   + Warm Obsidian (#120E05 / #140F05 / #0E0A03)
+   ========================================================= */
+
+/* Stories Filter Tabs (Warm Obsidian vs Hanoi Gold) */
+.sp-tab {
+  position: relative;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  background: rgba(20, 15, 5, 0.86);
+  border: 1px solid rgba(243, 223, 154, 0.24);
+  color: rgba(255, 255, 255, 0.78);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.sp-tab:hover {
+  background: rgba(245, 196, 56, 0.2);
+  border-color: rgba(245, 196, 56, 0.65);
+  color: #FFF3B8;
+}
+
+.sp-tab--active {
+  background: linear-gradient(108deg, #E3B032 0%, #F5CA4E 54%, #E5A61C 100%) !important;
+  border-color: rgba(255, 246, 204, 0.7) !important;
+  color: #140F04 !important;
+  box-shadow: 0 8px 22px rgba(245, 184, 0, 0.28);
+}
+
+/* Hanoi Gold Category Tag Badge (Silver Palace ribbon geometry) */
+.sp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(18, 14, 5, 0.9);
+  color: #F5C438;
+  border-left: 2px solid #F5C438;
+  padding: 2px 9px;
+}
+
+/* Interactive Banner Row (bottom champagne hairline + warm gold wash + rotating +) */
+.sp-banner-row {
+  position: relative;
+  border-bottom: 1px solid rgba(243, 223, 154, 0.22);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.sp-banner-row:hover,
+.sp-banner-row--active {
+  background: rgba(245, 196, 56, 0.14);
+  border-bottom-color: rgba(245, 196, 56, 0.7);
+}
+
+.sp-banner-row .sp-banner-plus {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.sp-banner-row:hover .sp-banner-plus,
+.sp-banner-row--active .sp-banner-plus {
+  transform: rotate(90deg);
+  color: #F5C438;
+}
+
+/* Signature Tilted Backing Plate Behind Story Cards (Gold & Warm Obsidian) */
+.sp-card-wrap {
+  position: relative;
+  isolation: isolate;
+}
+
+.sp-card-plate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, rgba(245, 196, 56, 0.14) 0%, rgba(243, 223, 154, 0.05) 100%);
+  border: 1px solid rgba(243, 223, 154, 0.22);
+  transform: rotate(0deg) translate3d(0, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.34s ease, background 0.34s ease;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.sp-card-wrap:hover .sp-card-plate {
+  transform: rotate(2.1deg) translate3d(5px, -5px, 0);
+  border-color: rgba(245, 196, 56, 0.6);
+  background: linear-gradient(135deg, rgba(245, 196, 56, 0.26) 0%, rgba(254, 240, 138, 0.1) 100%);
+}
+
+/* =========================================================
+   EXPLORE VERTICAL FEATURE FEED (/kham-pha)
+   Inspired by silverpalace.elementagames.com/en-us/features
+   adapted to a vertical feed + Hanoi Gold Palette
+   ========================================================= */
+
+.exp-thumb-item {
+  position: relative;
+  border-radius: 0 !important;
+  opacity: 0.45;
+  border: 1px solid rgba(243, 223, 154, 0.22);
+  overflow: hidden;
+  transition: opacity 0.28s ease, border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.exp-thumb-item:hover,
+.exp-thumb-item--active {
+  opacity: 1;
+  border-color: #F5C438;
+  box-shadow: 0 0 18px rgba(245, 196, 56, 0.32);
+}
+
+.exp-thumb-item img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-thumb-item:hover img,
+.exp-thumb-item--active img {
+  transform: scale(1.08);
+}
+
+/* Silver Palace Features-inspired Widescreen Card + Reactive Gold Meta Strip */
+.exp-feature-card {
+  position: relative;
+  border-radius: 0 !important;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.exp-feature-meta {
+  position: relative;
+  background: linear-gradient(90deg, rgba(20, 15, 5, 0.94) 0%, rgba(28, 21, 5, 0.88) 100%);
+  border-top: 1px solid rgba(243, 223, 154, 0.25);
+  color: #E7DFC8;
+  transition: background 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s ease, border-color 0.28s ease;
+}
+
+.exp-feature-card:hover .exp-feature-meta,
+.exp-feature-card--active .exp-feature-meta {
+  background: linear-gradient(104deg, #E3B032 0%, #F5CA4E 54%, #E5A61C 100%);
+  border-top-color: #FFF3B8;
+  color: #140F04;
+}
+
+.exp-feature-meta .exp-meta-sub {
+  color: rgba(243, 223, 154, 0.78);
+  transition: color 0.28s ease;
+}
+
+.exp-feature-card:hover .exp-feature-meta .exp-meta-sub,
+.exp-feature-card--active .exp-feature-meta .exp-meta-sub {
+  color: rgba(20, 15, 4, 0.78);
+}
+
+/* Silver Palace Features Centered Hotspot Badge (Sharp Diamond-Framed) */
+.exp-hotspot {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(18, 14, 5, 0.48);
+  border: 1px solid rgba(245, 196, 56, 0.65);
+  color: #FFF3B8;
+  transition: background-color 0.28s ease, color 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.exp-feature-card:hover .exp-hotspot {
+  background: rgba(245, 196, 56, 0.94);
+  color: #140F04;
+  transform: scale(1.06);
+}
+
+/* Silver Palace Modal Close Rotating Button */
+.exp-modal-close {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.exp-modal-close:hover {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-kenburns,
+  .hp-aurora-orb,
+  .hp-gradient-text,
+  .hp-gradient-text-warm,
+  .hp-scroll-cue-diamond {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================================
+   DUAL THEME SYSTEM — HANOI GOLD DARK & LIGHT (YELLOW + WHITE)
+   Primary brand gold (#F5C438 / #E5A400 / #B47B00) preserved in both!
+   ========================================================= */
+:root {
+  --hp-bg: #120E05;
+  --hp-bg-soft: #171206;
+  --hp-surface: rgba(22, 17, 7, 0.86);
+  --hp-surface-solid: #161107;
+  --hp-surface-soft: rgba(28, 21, 8, 0.72);
+  --hp-ink: #FFFFFF;
+  --hp-ink-secondary: rgba(255, 255, 255, 0.82);
+  --hp-ink-muted: rgba(255, 255, 255, 0.62);
+  --hp-border: rgba(243, 223, 154, 0.24);
+  --hp-border-strong: rgba(245, 196, 56, 0.55);
+  --hp-gold: #F5C438;
+  --hp-gold-deep: #F5C438;
+  --hp-gold-tint: rgba(245, 196, 56, 0.14);
+  --hp-header-bg: rgba(18, 14, 5, 0.88);
+  --hp-footer-bg: rgba(14, 10, 3, 0.94);
+  --hp-input-bg: rgba(20, 15, 5, 0.86);
+  --hp-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+}
+
+html[data-ui-theme="light"] {
+  --hp-bg: #3B2B0D;
+  --hp-bg-soft: rgba(255, 253, 245, 0.84);
+  --hp-surface: rgba(255, 255, 255, 0.90);
+  --hp-surface-solid: #FFFFFF;
+  --hp-surface-soft: rgba(255, 251, 235, 0.84);
+  --hp-ink: #241B08;
+  --hp-ink-secondary: #423318;
+  --hp-ink-muted: #6E5A33;
+  --hp-border: rgba(196, 138, 0, 0.30);
+  --hp-border-strong: rgba(196, 138, 0, 0.65);
+  --hp-gold: #F5C438;
+  --hp-gold-deep: #9E6800;
+  --hp-gold-tint: rgba(245, 196, 56, 0.16);
+  --hp-header-bg: rgba(255, 255, 255, 0.88);
+  --hp-footer-bg: rgba(255, 251, 240, 0.90);
+  --hp-input-bg: rgba(255, 253, 247, 0.94);
+  --hp-shadow: 0 14px 36px rgba(42, 29, 6, 0.18);
+  background-color: #3B2B0D;
+  color: #241B08;
+}
+
+.hp-brand-logo-img {
+  display: block;
+  object-fit: contain;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+html[data-ui-theme="light"] .hp-brand-logo-img {
+  filter: drop-shadow(0 1px 2px rgba(120, 78, 0, 0.24)) contrast(1.06) saturate(1.08);
+}
+
+html[data-ui-theme="dark"] .hp-brand-logo-img {
+  filter: drop-shadow(0 2px 10px rgba(234, 186, 62, 0.32));
+}
+
+.hp-body-root {
+  background-color: var(--hp-bg);
+  color: var(--hp-ink);
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+/* Open transparent areas directly on top of the translucent photo backdrop */
+html[data-ui-theme="light"] .hp-open-on-photo h1,
+html[data-ui-theme="light"] .hp-open-on-photo h2,
+html[data-ui-theme="light"] .hp-open-on-photo p:not(.hp-gradient-text-warm),
+html[data-ui-theme="light"] .hp-open-on-photo > div > div > a,
+html[data-ui-theme="light"] .hp-open-on-photo > div > div > button {
+  text-shadow: 0 2px 16px rgba(24, 15, 3, 0.56);
+}
+
+/* Theme Toggle Button (Dark & Light) */
+.hp-theme-toggle {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(245, 196, 56, 0.42);
+  color: #FFF3B8;
+}
+
+.hp-theme-toggle:hover {
+  background: rgba(245, 196, 56, 0.2);
+  border-color: #F5C438;
+  color: #FFFFFF;
+}
+
+html[data-ui-theme="light"] .hp-theme-toggle {
+  background: #FFF9E6;
+  border-color: rgba(180, 123, 0, 0.42);
+  color: #241B08;
+}
+
+html[data-ui-theme="light"] .hp-theme-toggle:hover {
+  background: #F5C438;
+  border-color: #D49200;
+  color: #140F04;
+}
+
+/* Astro Curtain in Light Mode */
+html[data-ui-theme="light"] #hp-astro-curtain {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 249, 230, 0.92));
+}
+
+/* Scrollbar in Light Mode */
+html[data-ui-theme="light"] ::-webkit-scrollbar-track {
+  background: #FFFBF0;
+}
+html[data-ui-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #D9A11E;
+}
+html[data-ui-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: #B47B00;
+}
+
+/* Architectural Grid & Orbs in Light Mode (Warm luminous gold over translucent photo) */
+html[data-ui-theme="light"] .hp-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(254, 240, 138, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(254, 240, 138, 0.09) 1px, transparent 1px);
+}
+
+html[data-ui-theme="light"] .hp-orb-gold {
+  background: radial-gradient(circle at center, rgba(245, 196, 56, 0.34) 0%, rgba(254, 240, 138, 0.14) 45%, transparent 72%);
+}
+html[data-ui-theme="light"] .hp-orb-amber {
+  background: radial-gradient(circle at center, rgba(251, 191, 36, 0.24) 0%, rgba(254, 243, 199, 0.12) 46%, transparent 72%);
+}
+html[data-ui-theme="light"] .hp-orb-warm {
+  background: radial-gradient(circle at center, rgba(254, 240, 138, 0.22) 0%, transparent 70%);
+}
+
+/* Typography Gradients in Light Mode:
+   - Default (on transparent photo backdrop): luminous White -> Champagne -> Hanoi Gold
+   - Inside bright frosted white cards: rich Espresso/Bronze -> Gold */
+html[data-ui-theme="light"] .hp-gradient-text {
+  background: linear-gradient(110deg, #FFFFFF 0%, #FFF3B8 38%, #F5C438 72%, #FFFFFF 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(24, 15, 3, 0.5));
+}
+
+html[data-ui-theme="light"] .hp-gradient-text-warm {
+  background: linear-gradient(100deg, #FFF7D6 0%, #F5C438 50%, #FBBF24 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(24, 15, 3, 0.45));
+}
+
+html[data-ui-theme="light"] :is(header, footer, .hsr-glass-plate, .hp-vcb-card, .hp-vcb-bar) .hp-gradient-text {
+  background: linear-gradient(110deg, #241B08 0%, #8A5A00 45%, #C98800 78%, #241B08 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
+}
+
+html[data-ui-theme="light"] :is(header, footer, .hsr-glass-plate, .hp-vcb-card, .hp-vcb-bar) .hp-gradient-text-warm {
+  background: linear-gradient(100deg, #9E6800 0%, #C98A00 50%, #D97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
+}
+
+/* Light Mode HSR Surfaces & Buttons (Bright Frosted White + Hanoi Gold) */
+html[data-ui-theme="light"] .hsr-glass-plate {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 250, 232, 0.82) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(196, 138, 0, 0.30);
+  box-shadow: 0 14px 36px rgba(42, 29, 6, 0.16);
+  color: #241B08;
+}
+
+html[data-ui-theme="light"] .hsr-btn-ghost {
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(196, 138, 0, 0.50);
+  color: #241B08;
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .hsr-btn-ghost:hover {
+  color: #140F04;
+  border-color: #D49200;
+}
+
+html[data-ui-theme="light"] .hsr-corners::before,
+html[data-ui-theme="light"] .hsr-corners::after {
+  border-color: rgba(217, 155, 0, 0.78);
+}
+
+/* Rules stay luminous gold on transparent photo areas, deeper gold inside white cards */
+html[data-ui-theme="light"] :is(.hsr-glass-plate, .hp-vcb-card) .hsr-rule {
+  background: linear-gradient(90deg, #D99B00 0%, rgba(217, 155, 0, 0.35) 70%, transparent 100%);
+}
+html[data-ui-theme="light"] :is(.hsr-glass-plate, .hp-vcb-card) .hsr-rule::before {
+  background: #D99B00;
+}
+html[data-ui-theme="light"] :is(.hsr-glass-plate, .hp-vcb-card) .hsr-rule-center {
+  background: linear-gradient(90deg, transparent 0%, #D99B00 45%, #D99B00 55%, transparent 100%);
+}
+html[data-ui-theme="light"] :is(.hsr-glass-plate, .hp-vcb-card) .hsr-rule-center::before {
+  background: #B47B00;
+}
+
+/* Light Mode Stories / Explore Tabs & Cards (Bright White + Gold) */
+html[data-ui-theme="light"] .sp-tab {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(196, 138, 0, 0.36);
+  color: #3D3118;
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .sp-tab:hover {
+  background: #FFF6D6;
+  border-color: #D99B00;
+  color: #1A1508;
+}
+
+html[data-ui-theme="light"] .sp-tag {
+  background: #F5C438;
+  color: #140F04;
+  border-left: 3px solid #9E6800;
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .sp-banner-row {
+  border-bottom-color: rgba(196, 138, 0, 0.22);
+}
+
+html[data-ui-theme="light"] .sp-banner-row:hover,
+html[data-ui-theme="light"] .sp-banner-row--active {
+  background: rgba(245, 196, 56, 0.16);
+  border-bottom-color: #D99B00;
+}
+
+html[data-ui-theme="light"] .exp-thumb-item {
+  opacity: 0.84;
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(196, 138, 0, 0.34);
+  color: #241B08;
+}
+
+html[data-ui-theme="light"] .exp-thumb-item:hover,
+html[data-ui-theme="light"] .exp-thumb-item--active {
+  opacity: 1;
+  border-color: #D99B00;
+  box-shadow: 0 8px 22px rgba(42, 29, 6, 0.22);
+}
+
+html[data-ui-theme="light"] .exp-feature-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(245, 196, 56, 0.58) !important;
+  box-shadow: 0 18px 40px rgba(42, 29, 6, 0.24) !important;
+}
+
+html[data-ui-theme="light"] .exp-feature-meta {
+  background: linear-gradient(90deg, #FFFBF0 0%, #FFF5D6 100%);
+  border-top: 1px solid rgba(196, 138, 0, 0.32);
+  color: #241B08;
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .exp-feature-card:hover .exp-feature-meta,
+html[data-ui-theme="light"] .exp-feature-card--active .exp-feature-meta {
+  background: linear-gradient(104deg, #E8B638 0%, #F5CA4E 54%, #E5A61C 100%);
+  border-top-color: #D49200;
+  color: #140F04;
+}
+
+html[data-ui-theme="light"] .exp-feature-meta .exp-meta-sub {
+  color: #6B5B35;
+}
+
+/* =========================================================
+   LIGHT MODE DECK SHELL — SURFACE-SCOPED CONTRAST
+   - Open transparent sections on photo -> WHITE / CHAMPAGNE / GOLD text (never black!)
+   - Frosted white cards/header/footer/pills -> WARM ESPRESSO / BRONZE ink
+   ========================================================= */
+html[data-ui-theme="light"] .hp-deck-shell header {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom-color: rgba(196, 138, 0, 0.28) !important;
+  color: #241B08 !important;
+  box-shadow: 0 4px 20px rgba(42, 29, 6, 0.12);
+}
+
+html[data-ui-theme="light"] .hp-deck-shell footer {
+  background: rgba(255, 251, 240, 0.90) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-top: 2px solid #F5C438 !important;
+  color: #241B08 !important;
+}
+
+/* Keep translucent dark-tinted deck sections softly golden-warm instead of chalky white */
+html[data-ui-theme="light"] .hp-deck-shell section[class*="bg-[#120E05]"] {
+  background-color: rgba(42, 29, 8, 0.22) !important;
+}
+
+/* Legible gentle shadow ONLY for open text floating directly on the transparent photo */
+html[data-ui-theme="light"] .hp-deck-shell section :is(h1, h2, h3, p, a, button, span) {
+  text-shadow: 0 2px 16px rgba(24, 15, 3, 0.56);
+}
+
+/* Clear text shadow inside all solid/frosted bright surfaces and solid gold/badge elements */
+html[data-ui-theme="light"] .hp-deck-shell :is(header, footer, .hsr-glass-plate, .hp-vcb-card, .exp-thumb-item, .exp-feature-meta, .sp-tab, .hsr-btn-gold, .hsr-header-dock, .hsr-btn-ghost, .sp-tag, .hp-on-photo-badge) :is(h1, h2, h3, h4, p, a, button, span, li, input, textarea) {
+  text-shadow: none !important;
+}
+
+/* Frosted white pill buttons, search boxes, tool cells, stat cells */
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  [class*="bg-[#140F05]/8"],
+  [class*="bg-[#120E05]/6"],
+  [class*="bg-[#120E05]/7"],
+  [class*="bg-[#120E05]/8"]
+):not(.hp-on-photo-badge):not(.hp-keep-dark):not(section) {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(196, 138, 0, 0.36) !important;
+  color: #241B08 !important;
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  [class*="bg-[#140F05]/8"],
+  [class*="bg-[#120E05]/6"],
+  [class*="bg-[#120E05]/7"],
+  [class*="bg-[#120E05]/8"]
+):not(.hp-on-photo-badge):not(.hp-keep-dark):not(section) :is(h3, p, span, svg, input) {
+  text-shadow: none !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell [class*="hover:bg-[#231A06]"]:hover {
+  background-color: #FFF8DF !important;
+}
+
+/* Open transparent text stays crisp bright white / champagne / gold (NEVER black!) */
+html[data-ui-theme="light"] .hp-deck-shell section [class*="text-white/8"],
+html[data-ui-theme="light"] .hp-deck-shell section [class*="text-white/9"] {
+  color: rgba(255, 252, 240, 0.94);
+}
+html[data-ui-theme="light"] .hp-deck-shell section [class*="text-white/6"],
+html[data-ui-theme="light"] .hp-deck-shell section [class*="text-white/7"] {
+  color: rgba(255, 248, 224, 0.88);
+}
+
+/* Dark warm-espresso / bronze ink ONLY inside bright frosted white surfaces! */
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  header,
+  footer,
+  .hsr-glass-plate,
+  .exp-thumb-item,
+  [class*="bg-[#140F05]/8"]:not(.hp-on-photo-badge):not(section)
+) [class*="text-white"]:not(.hp-on-photo):not(.hp-on-photo *):not(.hsr-btn-gold):not(.hsr-btn-gold *):not(.hsr-header-dock):not(.hsr-header-dock *):not(.hp-on-photo-badge):not(.hp-on-photo-badge *) {
+  color: #241B08 !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  header,
+  footer,
+  .hsr-glass-plate,
+  .exp-thumb-item,
+  [class*="bg-[#140F05]/8"]:not(.hp-on-photo-badge):not(section)
+) :is([class*="text-white/8"], [class*="text-white/9"]):not(.hp-on-photo):not(.hp-on-photo *) {
+  color: #362910 !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  header,
+  footer,
+  .hsr-glass-plate,
+  .exp-thumb-item,
+  [class*="bg-[#140F05]/8"]:not(.hp-on-photo-badge):not(section)
+) :is([class*="text-white/6"], [class*="text-white/7"]):not(.hp-on-photo):not(.hp-on-photo *) {
+  color: #5E4E2E !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  header,
+  footer,
+  .hsr-glass-plate,
+  .exp-thumb-item,
+  [class*="bg-[#140F05]/8"]:not(.hp-on-photo-badge):not(section)
+) :is([class*="text-white/3"], [class*="text-white/4"], [class*="text-white/5"]):not(.hp-on-photo):not(.hp-on-photo *) {
+  color: #7D6A42 !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(
+  header,
+  footer,
+  .hsr-glass-plate,
+  .exp-thumb-item,
+  [class*="bg-[#140F05]/8"]:not(.hp-on-photo-badge):not(section)
+) :is([class*="text-[#F5C438]"], [class*="text-[#FFF3B8]"], [class*="text-[#F3DF9A]"]):not(.hp-on-photo):not(.hp-on-photo *):not(.hp-on-photo-badge):not(.hp-on-photo-badge *) {
+  color: #9E6800 !important;
+}
+
+/* Soft borders & tinted input backgrounds strictly inside bright white cards */
+html[data-ui-theme="light"] .hp-deck-shell :is(header, footer, .hsr-glass-plate, .exp-thumb-item) :is([class*="border-white/"], [class*="border-[#F3DF9A]/"], [class*="divide-[#F3DF9A]/"]) {
+  border-color: rgba(196, 138, 0, 0.25) !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell .hsr-glass-plate [class*="bg-[#F3DF9A]/"] {
+  background-color: rgba(196, 138, 0, 0.18) !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(header, footer, .hsr-glass-plate) [class*="bg-white/"] {
+  background-color: rgba(245, 196, 56, 0.14) !important;
+}
+
+html[data-ui-theme="light"] .hp-deck-shell :is(.hsr-glass-plate, [class*="bg-[#140F05]/8"]) input::placeholder,
+html[data-ui-theme="light"] .hp-deck-shell :is(.hsr-glass-plate, [class*="bg-[#140F05]/8"]) textarea::placeholder {
+  color: #7D6A42 !important;
+}
+
+/* Right-edge rail nav stays luminous white/gold on the open transparent backdrop */
+html[data-ui-theme="light"] .hp-deck-shell aside[aria-label="Điều hướng phần trang"] span.bg-white\/40 {
+  background-color: rgba(255, 248, 220, 0.65) !important;
+}
+
+/* Preserve crisp high contrast on photo badges & overlays inside Light Mode cards */
+html[data-ui-theme="light"] .hp-on-photo,
+html[data-ui-theme="light"] .hp-on-photo * {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 10px rgba(10, 8, 3, 0.72) !important;
+}
+html[data-ui-theme="light"] .hp-on-photo [class*="text-[#F5C438]"] {
+  color: #F5C438 !important;
+}
+html[data-ui-theme="light"] .hp-on-photo-badge,
+html[data-ui-theme="light"] .hp-on-photo-badge * {
+  background-color: rgba(20, 15, 5, 0.86) !important;
+  color: #F5C438 !important;
+  border-color: rgba(245, 196, 56, 0.7) !important;
+  text-shadow: none !important;
+}
+
+/* Ensure active tabs & primary gold buttons ALWAYS keep dark ink on gold */
+html[data-ui-theme="light"] :is(.hsr-btn-gold, .hsr-header-dock, .sp-tab--active),
+html[data-ui-theme="light"] :is(.hsr-btn-gold, .hsr-header-dock, .sp-tab--active) * {
+  color: #140F04 !important;
+  text-shadow: none !important;
+}
+
+/* Ensure mobile drawer in Light Mode stays crisp white + bronze text */
+html[data-ui-theme="light"] .hp-deck-shell nav[aria-label="Điều hướng di động"] {
+  background-color: #FFFFFF !important;
+  color: #241B08 !important;
+}
+html[data-ui-theme="light"] .hp-deck-shell nav[aria-label="Điều hướng di động"] :is(a, button, span, p) {
+  color: #241B08 !important;
+  text-shadow: none !important;
+}
+html[data-ui-theme="light"] .hp-deck-shell nav[aria-label="Điều hướng di động"] [class*="text-[#F5C438]"] {
+  color: #9E6800 !important;
+}
+
+/* =========================================================
+   VCB-INSPIRED EDITORIAL ARTICLE & CONTRIBUTE TOKENS
+   Native Dual Light (White + Gold) & Dark (Obsidian + Gold)
+   ========================================================= */
+.hp-vcb-card {
+  background: var(--hp-surface);
+  border: 1px solid var(--hp-border);
+  box-shadow: var(--hp-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.hp-vcb-bar {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.hp-vcb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.hp-vcb-table th,
+.hp-vcb-table td {
+  padding: 0.78rem 1rem;
+  border: 1px solid var(--hp-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.hp-vcb-table thead th {
+  background: linear-gradient(105deg, #E8B638 0%, #F5CA4E 55%, #E5A61C 100%);
+  color: #140F04;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.hp-vcb-table tbody tr:nth-child(even) td {
+  background: var(--hp-gold-tint);
+}
+
+.hp-input-themed {
+  background: var(--hp-input-bg);
+  border: 1px solid var(--hp-border);
+  color: var(--hp-ink);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hp-input-themed::placeholder {
+  color: var(--hp-ink-muted);
+}
+
+.hp-input-themed:focus {
+  outline: none;
+  border-color: #F5C438;
+  box-shadow: 0 0 0 2px rgba(245, 196, 56, 0.22);
 }

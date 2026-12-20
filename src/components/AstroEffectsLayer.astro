@@ -1,0 +1,419 @@
+---
+interface Props {
+  initialBg: string;
+  theme?: 'gold' | 'silver-palace';
+  bgIntensity?: 'normal' | 'subtle';
+}
+
+const { initialBg, theme = 'gold', bgIntensity = 'normal' } = Astro.props;
+const isSP = theme === 'silver-palace';
+const isSubtle = bgIntensity === 'subtle';
+
+const strokeOuter = isSP ? 'rgba(225,223,228,0.16)' : 'rgba(245,196,56,0.18)';
+const strokeMid = isSP ? 'rgba(91,130,255,0.22)' : 'rgba(217,155,0,0.2)';
+const strokeInner = isSP ? 'rgba(165,165,169,0.15)' : 'rgba(245,196,56,0.16)';
+const strokeAxis = isSP ? 'rgba(225,223,228,0.08)' : 'rgba(217,155,0,0.12)';
+const strokeDiag = isSP ? 'rgba(91,130,255,0.10)' : 'rgba(245,196,56,0.11)';
+const strokeDiamond = isSP ? 'rgba(110,149,255,0.58)' : 'rgba(217,155,0,0.52)';
+---
+
+<!-- =================================================================
+     ASTRO NATIVE EFFECTS LAYER (SUPPORTS DUAL DARK + LIGHT GOLD THEME)
+     Both Light & Dark themes preserve atmospheric photo opacity on every page
+     ================================================================= -->
+<div
+  id="hp-persistent-bg"
+  data-theme={theme}
+  data-intensity={bgIntensity}
+  aria-hidden="true"
+  transition:persist={`hp-ambient-bg-${theme}-${bgIntensity}`}
+  class={`hp-ambient-root fixed inset-0 z-0 pointer-events-none overflow-hidden ${isSP ? 'bg-[#060916]' : 'bg-[#120E05]'}`}
+>
+  <!-- Crossfading Full-Page Background (Matched Opacity across Light & Dark) -->
+  <div
+    id="hp-bg-stage"
+    class={`hp-ambient-stage absolute -inset-[8%] will-change-transform transition-opacity duration-500 ${
+      isSubtle ? 'opacity-[0.42]' : 'opacity-100'
+    }`}
+  >
+    <img
+      id="hp-bg-img-a"
+      src={initialBg}
+      alt=""
+      loading="eager"
+      decoding="async"
+      class={`absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-out hp-kenburns ${
+        isSP ? 'saturate-[0.55] contrast-[1.06] brightness-[0.82]' : ''
+      }`}
+    />
+    <img
+      id="hp-bg-img-b"
+      src={initialBg}
+      alt=""
+      loading="eager"
+      decoding="async"
+      class={`absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-out ${
+        isSP ? 'saturate-[0.55] contrast-[1.06] brightness-[0.82]' : ''
+      }`}
+    />
+  </div>
+
+  <!-- Dark Mode Atmospheric Scrim -->
+  <div class="hp-scrim-dark absolute inset-0 transition-opacity duration-300">
+    {isSP ? (
+      <>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#060916]/90 via-[#0C1229]/76 to-[#050814]/92" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#060916]/95 via-transparent to-[#0A1026]/65" />
+      </>
+    ) : isSubtle ? (
+      <>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0E0B05]/86 via-[#151006]/74 to-[#0B0803]/88" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0C0903]/88 via-transparent to-[#120E05]/65" />
+      </>
+    ) : (
+      <>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#140F04]/86 via-[#211805]/64 to-[#0F0B03]/84" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0D0902]/92 via-transparent to-[#140F04]/55" />
+      </>
+    )}
+  </div>
+
+  <!-- Light Mode Warm Sunlit Hanoi Gold Veil (Translucent like Dark Mode so White/Gold Text Pops) -->
+  <div class="hp-scrim-light absolute inset-0 transition-opacity duration-300">
+    {isSubtle ? (
+      <>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#33240B]/64 via-[#4D3711]/46 to-[#261B07]/62" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#231906]/68 via-transparent to-[#3E2C0D]/42" />
+      </>
+    ) : (
+      <>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#3B2B0D]/58 via-[#5A4113]/38 to-[#2C2009]/56" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#241A07]/64 via-transparent to-[#47330E]/36" />
+      </>
+    )}
+  </div>
+
+  <!-- Zero-Filter-Cost Radial Aurora Orbs -->
+  <div
+    id="hp-orb-1"
+    class={`hp-aurora-orb ${isSP ? 'sp-orb-cobalt' : 'hp-orb-gold'} absolute -top-44 -right-40 w-[760px] h-[760px] rounded-full ${
+      isSubtle ? 'opacity-35' : ''
+    }`}
+  />
+  <div
+    id="hp-orb-2"
+    class={`hp-aurora-orb ${isSP ? 'sp-orb-indigo' : 'hp-orb-amber'} absolute top-1/4 -left-48 w-[820px] h-[820px] rounded-full ${
+      isSubtle ? 'opacity-30' : ''
+    }`}
+    style="animation-delay: -5s;"
+  />
+  <div
+    id="hp-orb-3"
+    class={`hp-aurora-orb ${isSP ? 'sp-orb-silver' : 'hp-orb-warm'} absolute -bottom-44 right-1/5 w-[700px] h-[700px] rounded-full ${
+      isSubtle ? 'opacity-30' : ''
+    }`}
+    style="animation-delay: -10s;"
+  />
+
+  <!-- Volumetric Diagonal Sunbeam Shafts -->
+  <div class={`astro-sunbeam astro-sunbeam-1 ${isSP ? 'astro-sunbeam--sp' : ''} ${isSubtle ? 'opacity-30' : ''}`} />
+  <div class={`astro-sunbeam astro-sunbeam-2 ${isSP ? 'astro-sunbeam--sp' : ''} ${isSubtle ? 'opacity-30' : ''}`} />
+
+  <!-- Rotating Celestial Astrolabe / Compass SVG -->
+  <div id="hp-astrolabe" class={`astro-astrolabe ${isSubtle ? 'astro-astrolabe--subtle' : ''}`}>
+    <svg viewBox="0 0 800 800" fill="none" class="w-full h-full">
+      <circle cx="400" cy="400" r="360" stroke={strokeOuter} stroke-width="1" stroke-dasharray="3 11" />
+      <circle cx="400" cy="400" r="290" stroke={strokeMid} stroke-width="0.9" />
+      <circle cx="400" cy="400" r="215" stroke={strokeInner} stroke-width="0.8" stroke-dasharray="18 14" />
+      <path d="M400 18 L400 782 M18 400 L782 400" stroke={strokeAxis} stroke-width="0.8" />
+      <path d="M145 145 L655 655 M655 145 L145 655" stroke={strokeDiag} stroke-width="0.8" />
+      <rect x="394" y="104" width="12" height="12" transform="rotate(45 400 110)" stroke={strokeDiamond} stroke-width="1" />
+      <rect x="394" y="684" width="12" height="12" transform="rotate(45 400 690)" stroke={strokeDiamond} stroke-width="1" />
+      <rect x="104" y="394" width="12" height="12" transform="rotate(45 110 400)" stroke={strokeDiamond} stroke-width="1" />
+      <rect x="684" y="394" width="12" height="12" transform="rotate(45 690 400)" stroke={strokeDiamond} stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Pure CSS Shooting Starlight Streaks -->
+  <div class={`astro-meteors ${isSubtle ? 'opacity-35' : ''}`}>
+    <span class={`astro-meteor m1 ${isSP ? 'astro-meteor--sp' : ''}`} />
+    <span class={`astro-meteor m2 ${isSP ? 'astro-meteor--sp' : ''}`} />
+    <span class={`astro-meteor m3 ${isSP ? 'astro-meteor--sp' : ''}`} />
+  </div>
+
+  <!-- Subtle Architectural Grid -->
+  <div class={`absolute inset-0 ${isSP ? 'sp-bg-grid' : 'hp-bg-grid'} ${isSubtle ? 'opacity-45' : ''}`} />
+
+  <!-- Interactive Constellation Canvas -->
+  <canvas
+    id="hp-particle-canvas"
+    data-theme={theme}
+    class={`absolute inset-0 w-full h-full ${isSubtle ? 'opacity-40' : 'opacity-85'}`}
+  ></canvas>
+</div>
+
+<!-- Vertical Warp-Speed Starlight Flash -->
+<div id="hp-warp-layer" aria-hidden="true" class="astro-warp-layer">
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 9%;" />
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 22%;" />
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 38%;" />
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 56%;" />
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 74%;" />
+  <span class={`warp-streak ${isSP ? 'warp-streak--sp' : ''}`} style="left: 89%;" />
+</div>
+
+<!-- Directional Light Sweep -->
+<div id="hp-scroll-sweep" aria-hidden="true" class={`astro-scroll-sweep ${isSP ? 'astro-scroll-sweep--sp' : ''}`}></div>
+
+<!-- Ultra-Subtle Viewport Edge Hairline Ticks -->
+<div id="hp-edge-frame" data-theme={theme} aria-hidden="true" class="hidden md:block fixed inset-4 z-[6] pointer-events-none">
+  <span class={`edge-tick top-0 left-0 border-t border-l ${isSP ? 'edge-tick--sp' : ''}`} />
+  <span class={`edge-tick top-0 right-0 border-t border-r ${isSP ? 'edge-tick--sp' : ''}`} />
+  <span class={`edge-tick bottom-0 left-0 border-b border-l ${isSP ? 'edge-tick--sp' : ''}`} />
+  <span class={`edge-tick bottom-0 right-0 border-b border-r ${isSP ? 'edge-tick--sp' : ''}`} />
+</div>
+
+<!-- Custom Diamond Reticle Cursor (Desktop Fine Pointer Only) -->
+<div id="hp-cursor-ring" data-theme={theme} aria-hidden="true"><span id="hp-cursor-label"></span></div>
+<div id="hp-cursor-dot" data-theme={theme} aria-hidden="true"></div>
+
+<style>
+  .hp-scrim-light {
+    opacity: 0;
+  }
+
+  :global(html[data-ui-theme="light"]) .hp-ambient-root {
+    background-color: #3B2B0D !important;
+  }
+
+  :global(html[data-ui-theme="light"]) .hp-scrim-dark {
+    opacity: 0 !important;
+  }
+
+  :global(html[data-ui-theme="light"]) .hp-scrim-light {
+    opacity: 1 !important;
+  }
+
+  :global(html[data-ui-theme="light"]) .astro-astrolabe {
+    opacity: 0.72;
+  }
+
+  :global(html[data-ui-theme="light"]) #hp-particle-canvas {
+    opacity: 0.78;
+  }
+
+  :global(html[data-ui-theme="light"]) .astro-meteor {
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.92), rgba(245, 196, 56, 0.36), transparent);
+  }
+
+  :global(html[data-ui-theme="light"]) .edge-tick {
+    border-color: rgba(245, 196, 56, 0.45);
+  }
+
+  /* Astro Scoped Visual FX — Zero Layout Cost */
+  .astro-astrolabe {
+    position: absolute;
+    right: -14vw;
+    top: 50%;
+    width: min(86vw, 860px);
+    height: min(86vw, 860px);
+    margin-top: calc(min(86vw, 860px) / -2);
+    opacity: 0.72;
+    animation: astro-spin 88s linear infinite;
+    will-change: transform;
+  }
+
+  .astro-astrolabe--subtle {
+    opacity: 0.24;
+  }
+
+  @keyframes astro-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .astro-sunbeam {
+    position: absolute;
+    top: -30%;
+    width: 34vw;
+    height: 165%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(245, 196, 56, 0.08) 45%,
+      rgba(254, 240, 138, 0.14) 50%,
+      rgba(245, 196, 56, 0.05) 55%,
+      transparent 100%
+    );
+    transform: rotate(22deg);
+    will-change: transform, opacity;
+  }
+
+  .astro-sunbeam--sp {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(30, 53, 152, 0.1) 44%,
+      rgba(225, 223, 228, 0.09) 50%,
+      rgba(59, 102, 245, 0.06) 56%,
+      transparent 100%
+    );
+  }
+
+  .astro-sunbeam-1 {
+    left: 14%;
+    animation: astro-beam-sway 14s ease-in-out infinite;
+  }
+
+  .astro-sunbeam-2 {
+    right: 8%;
+    width: 24vw;
+    animation: astro-beam-sway 18s ease-in-out infinite reverse;
+  }
+
+  @keyframes astro-beam-sway {
+    0%, 100% { transform: rotate(22deg) translate3d(-24px, 0, 0); opacity: 0.5; }
+    50% { transform: rotate(24deg) translate3d(34px, 0, 0); opacity: 0.95; }
+  }
+
+  .astro-meteors {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .astro-meteor {
+    position: absolute;
+    width: 170px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.95), rgba(245, 196, 56, 0.35), transparent);
+    opacity: 0;
+    transform: rotate(-28deg);
+    will-change: transform, opacity;
+  }
+
+  .astro-meteor--sp {
+    background: linear-gradient(90deg, rgba(225, 223, 228, 0.95), rgba(91, 130, 255, 0.48), transparent);
+  }
+
+  .astro-meteor.m1 {
+    top: 16%;
+    left: 65%;
+    animation: astro-shoot 7.5s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+  }
+
+  .astro-meteor.m2 {
+    top: 38%;
+    left: 82%;
+    width: 130px;
+    animation: astro-shoot 9.2s cubic-bezier(0.22, 1, 0.36, 1) 4.4s infinite;
+  }
+
+  .astro-meteor.m3 {
+    top: 10%;
+    left: 38%;
+    width: 150px;
+    animation: astro-shoot 11s cubic-bezier(0.22, 1, 0.36, 1) 7s infinite;
+  }
+
+  @keyframes astro-shoot {
+    0% { transform: translate3d(180px, -95px, 0) rotate(-28deg); opacity: 0; }
+    6% { opacity: 0.95; }
+    18% { transform: translate3d(-420px, 225px, 0) rotate(-28deg); opacity: 0; }
+    100% { transform: translate3d(-420px, 225px, 0) rotate(-28deg); opacity: 0; }
+  }
+
+  .astro-warp-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+
+  .warp-streak {
+    position: absolute;
+    top: -10%;
+    width: 1px;
+    height: 36vh;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(245, 196, 56, 0.85) 50%,
+      transparent 100%
+    );
+    box-shadow: 0 0 10px rgba(245, 196, 56, 0.6);
+  }
+
+  .warp-streak--sp {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(225, 223, 228, 0.9) 50%,
+      transparent 100%
+    );
+    box-shadow: 0 0 12px rgba(91, 130, 255, 0.72);
+  }
+
+  .astro-scroll-sweep {
+    position: fixed;
+    inset: -20%;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 36%,
+      rgba(245, 196, 56, 0.14) 48%,
+      rgba(254, 240, 138, 0.22) 50%,
+      rgba(245, 196, 56, 0.1) 52%,
+      transparent 64%
+    );
+    transform: translate3d(-115%, 0, 0);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .astro-scroll-sweep--sp {
+    background: linear-gradient(
+      115deg,
+      transparent 36%,
+      rgba(30, 53, 152, 0.22) 48%,
+      rgba(225, 223, 228, 0.2) 50%,
+      rgba(91, 130, 255, 0.16) 52%,
+      transparent 64%
+    );
+  }
+
+  .edge-tick {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(245, 196, 56, 0.28);
+    transition: border-color 0.35s ease, transform 0.35s ease;
+  }
+
+  .edge-tick--sp {
+    border-color: rgba(165, 165, 169, 0.34);
+  }
+
+  :global(#hp-edge-frame.is-pulse) .edge-tick {
+    border-color: rgba(245, 196, 56, 0.9);
+    transform: scale(1.25);
+  }
+
+  :global(#hp-edge-frame.is-pulse) .edge-tick--sp {
+    border-color: rgba(110, 149, 255, 0.9);
+    transform: scale(1.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astro-astrolabe,
+    .astro-sunbeam,
+    .astro-meteor {
+      animation: none !important;
+    }
+  }
+</style>

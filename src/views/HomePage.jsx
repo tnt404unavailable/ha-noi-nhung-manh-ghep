@@ -24,7 +24,7 @@ export default function HomePage() {
   const handleHeroSearch = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
-    navigate(trimmed ? `/ban-do?q=${encodeURIComponent(trimmed)}` : '/ban-do');
+    navigate(trimmed ? `/kham-pha?q=${encodeURIComponent(trimmed)}#ban-do-so` : '/kham-pha#ban-do-so');
   };
 
   return (
@@ -113,7 +113,7 @@ export default function HomePage() {
         {/* Large Horizontal Lead Card */}
         <ScrollReveal>
           <Link
-            to="/cau-chuyen"
+            to={`/cau-chuyen/${flagshipStory.id}`}
             className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 border-b border-[#004b3F]"
           >
             <div className="lg:col-span-7 aspect-[16/10] overflow-hidden rounded-none bg-[#F7F7F5]">
@@ -146,7 +146,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10">
           {flagshipStory.slices.map((slice, idx) => (
             <ScrollReveal key={slice.id} delay={Math.min(idx * 50, 240)}>
-              <Link to="/cau-chuyen" className="group block">
+              <Link to={`/cau-chuyen/${flagshipStory.id}`} className="group block">
                 <div className="aspect-[16/10] overflow-hidden rounded-none bg-[#F7F7F5] mb-3.5">
                   <img
                     src={assetUrl(slice.image)}
@@ -288,7 +288,7 @@ export default function HomePage() {
               key={story.id}
               delay={Math.min(((publishedPosts.length + idx) % 3) * 50, 240)}
             >
-              <Link to="/cau-chuyen#cong-dong" className="group block">
+              <Link to={`/cau-chuyen/${encodeURIComponent(story.id)}`} className="group block">
                 <div className="aspect-[16/10] overflow-hidden rounded-none bg-[#F7F7F5] mb-4">
                   <img
                     src={assetUrl(story.image)}

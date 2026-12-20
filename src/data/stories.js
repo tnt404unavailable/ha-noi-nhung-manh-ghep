@@ -5,24 +5,12 @@ export const flagshipStory = {
     'Hành trình vi vu một ngày mùa đông Hà Nội từ sáu giờ sáng bên mặt hồ mù sương đến mười giờ đêm bên bếp than hồng nơi góc phố.',
   author: 'Nhóm biên tập Hanoi Pins',
   publishedAt: '17 Tháng 12, 2026',
+  createdAt: '2026-12-17 08:00:00',
   readTime: '7 phút đọc',
-  coverImage: '/images/stock/hoan-kiem-lake.jpg',
-  audioTracks: [
-    {
-      id: 'morning-street',
-      title: 'Phố sáng mùa đông quanh Hồ Gươm & Bát Đàn',
-      context: 'Ghi âm 06:30 | Tiếng còi xe, tiếng hàng quán buôn bán tấp nập, tiếng gió mùa thổi',
-      duration: '0:12',
-      src: '/audio/tieng-pho-sang-som.wav',
-    },
-    {
-      id: 'winter-afternoon',
-      title: 'Tiếng rao đêm & gió sông Hồng cuối chiều',
-      context: 'Ghi âm 17:15 | Âm thanh hiện trường cầu Long Biên & phố cổ',
-      duration: '0:12',
-      src: '/audio/chieu-dong-long-bien.wav',
-    },
-  ],
+  category: 'Phóng sự nổi bật',
+  location: 'Hoàn Kiếm – Ba Đình – Long Biên, Hà Nội',
+  coverImage: '/images/stock/long-bien-dusk.jpg',
+  coverCaption: 'Chiều cuối năm bên cầu Long Biên và khu phố cổ Hà Nội.',
   videoClip: {
     title: 'Phố phường ngày giáp Tết.',
     caption:
@@ -117,11 +105,15 @@ export const communityStories = [
   {
     id: 'cs-1',
     placeName: 'Quán chè nóng ngõ Chợ Khâm Thiên',
-    location: 'Đống Đa',
+    location: 'Ngõ Chợ Khâm Thiên, Đống Đa, Hà Nội',
+    district: 'Đống Đa',
     date: '15 Th12, 2026',
+    createdAt: '2026-12-15 19:20:00',
     readTime: '3 phút',
     author: 'Minh Anh (Sinh viên năm 3)',
     tag: 'Quán ăn sinh viên',
+    category: 'Đi đâu ăn gì',
+    coords: [21.0186, 105.8384],
     image: '/images/stock/sidewalk-dining.jpg',
     excerpt:
       'Sau buổi hẹn hò đầu tiên ở một quán đồ Tây, anh chở mình về rồi đột nhiên mình đòi ăn chè. Bát chè sắn nóng giữa tháng 12 ấy đã kéo chúng mình lại gần nhau hơn, cũng làm mình yêu Hà Nội hơn.',
@@ -132,11 +124,15 @@ export const communityStories = [
   {
     id: 'cs-2',
     placeName: 'Bậc thềm đá bên hồ Trúc Bạch',
-    location: 'Ba Đình',
+    location: 'Hồ Trúc Bạch, Ba Đình, Hà Nội',
+    district: 'Ba Đình',
     date: '13 Th12, 2026',
+    createdAt: '2026-12-13 17:15:00',
     readTime: '4 phút',
     author: 'Hoàng Nam (Kỹ sư phần mềm)',
     tag: 'Góc ngắm hoàng hôn',
+    category: 'Tâm sự Hà Nội',
+    coords: [21.0454, 105.8406],
     image: '/images/stock/hoan-kiem-lake.jpg',
     excerpt:
       'Mỗi lần công việc quá tải, mình lại chạy xe ra đoạn bậc thềm nhìn sang phía đường Thanh Niên lúc năm giờ chiều, ngồi đó ngắm hết hoàng hôn, để cho gió lộng mặt hồ thổi bay hết những điều đang đè nén trong đầu.',
@@ -147,14 +143,18 @@ export const communityStories = [
   {
     id: 'cs-3',
     placeName: 'Quán cà phê gác xép Trần Quốc Toản',
-    location: 'Hoàn Kiếm',
+    location: 'Phố Trần Quốc Toản, Hoàn Kiếm, Hà Nội',
+    district: 'Hoàn Kiếm',
     date: '11 Th12, 2026',
+    createdAt: '2026-12-11 09:30:00',
     readTime: '4 phút',
     author: 'Thu Hà (Biên tập viên tự do)',
     tag: 'Quán cà phê quen',
+    category: 'Tâm sự Hà Nội',
+    coords: [21.0218, 105.8477],
     image: '/images/stock/hanoi-black-coffee.jpg',
     excerpt:
-      'Quán khá yên tĩnh, không bị ảnh hưởng nhiều bởi tiếng xe ngoài đường, mọi người đến đây cũng đều có ý thức giữ trật tự. Tôi thường chọn một chỗ ngồi quen thuộc, gọi đồ uống rồi bắt đầu làm việc. Có hôm ngồi từ đầu giờ chiều đến tận tối, tôi hoàn thành được kha khá bản thảo. Dần dần, nơi này trở thành địa điểm quen thuộc mỗi khi tôi cần tìm một chỗ yên tĩnh để tập trung.',
+      'Quán khá yên tĩnh, không bị ảnh hưởng nhiều bởi tiếng xe ngoài đường, mọi người đến đây cũng đều có ý thức giữ trật tự. Tôi thường chọn một chỗ ngồi quen thuộc, gọi đồ uống rồi bắt đầu làm việc.',
     fullStory:
       'Cầu thang dẫn lên gác xép hơi dốc và hẹp, vì thế quán ít khi đông khách vãng lai. Tôi thích cái vẻ vắng vẻ ấy, nhất là vào những buổi sáng thứ Tư. Khi ấy, bác chủ quán thường mở hé cánh cửa gỗ, để một chút gió lạnh len qua khe cửa, mang theo cả âm thanh phố xá bên ngoài. Tôi chọn chiếc bàn quen thuộc, gọi một ly nâu nóng rồi thong thả ngồi nhâm nhi. Hơi cà phê ấm quyện trong mùi gỗ cũ, bên ngoài nắng sớm khẽ chạm lên những ô cửa. Có hôm tôi mang theo sách, có hôm lại mở máy tính làm việc, cũng có khi chẳng làm gì, chỉ ngồi nhìn người qua lại dưới phố. Hai tiếng đồng hồ trôi qua thật nhẹ nhàng, không ai giục giã, cũng chẳng có điều gì phải vội. Quán nhỏ ấy cứ thế trở thành một phần quen thuộc của Hà Nội trong tôi, là nơi tôi tìm đến để tận hưởng chút bình yên của riêng mình.',
     reason: 'Không gian giữ được sự tĩnh lặng hiếm hoi giữa những con phố ngày càng ồn ào.',
@@ -162,11 +162,14 @@ export const communityStories = [
   {
     id: 'cs-4',
     placeName: 'Phố đi bộ Hồ Gươm',
-    location: 'Phố đi bộ Hồ Gươm',
+    location: 'Phố đi bộ Hồ Gươm, Hoàn Kiếm, Hà Nội',
+    district: 'Hoàn Kiếm',
     date: '18 Th12, 2026',
+    createdAt: '2026-12-18 16:45:00',
     readTime: '3 phút',
     author: 'Bảo Trâm (Sinh viên năm 2)',
     tag: 'Điểm check-in',
+    category: 'Đi đâu chơi gì',
     coords: [21.0285, 105.8542],
     image: '/images/stock/the-huc-bridge.jpg',
     excerpt:
@@ -179,11 +182,14 @@ export const communityStories = [
   {
     id: 'cs-5',
     placeName: 'Hàng xiên chiên mở đêm trước cổng trường Sư phạm',
-    location: 'Khu vực cổng trường đại học',
+    location: '136 Xuân Thủy, Cầu Giấy, Hà Nội',
+    district: 'Cầu Giấy',
     date: '19 Th12, 2026',
+    createdAt: '2026-12-19 22:10:00',
     readTime: '3 phút',
     author: 'Thanh Hương (Sinh viên)',
     tag: 'Ẩm thực đường phố',
+    category: 'Đi đâu ăn gì',
     coords: [21.0378, 105.7834],
     image: '/images/stock/night-storefronts.jpg',
     excerpt:
@@ -194,3 +200,75 @@ export const communityStories = [
       'Một góc ăn vặt bình dân gắn với đời sống sinh viên, nơi lưu giữ những cuộc trò chuyện và kỷ niệm đặc biệt với Hà Nội.',
   },
 ];
+
+export function flagshipToArticle() {
+  const storyMapPlaces = flagshipStory.chapters.map((ch) => ({
+    id: ch.id,
+    name: ch.placeName,
+    category: 'Phóng sự nổi bật',
+    district: ch.time,
+    coords: ch.coords,
+    image: ch.image,
+    shortStory: ch.title,
+  }));
+
+  return {
+    id: flagshipStory.id,
+    headline: flagshipStory.title,
+    placeName: flagshipStory.title,
+    sapo: flagshipStory.subtitle,
+    story: flagshipStory.chapters.flatMap((ch) => [ch.title, ...ch.paragraphs]).join('\n\n'),
+    chapters: flagshipStory.chapters,
+    videoClip: flagshipStory.videoClip,
+    storyMapPlaces,
+    category: flagshipStory.category || 'Phóng sự nổi bật',
+    subTag: 'Phóng sự đa phương tiện',
+    address: flagshipStory.location,
+    lat: flagshipStory.chapters[0]?.coords?.[0] ?? 21.031,
+    lng: flagshipStory.chapters[0]?.coords?.[1] ?? 105.849,
+    mediaUrl: flagshipStory.coverImage,
+    mediaCaption: flagshipStory.coverCaption,
+    author: flagshipStory.author,
+    createdAt: flagshipStory.createdAt,
+    readTime: flagshipStory.readTime,
+    commentCount: 0,
+    isFlagship: true,
+    isLocalEditorial: true,
+    tags: ['Hà Nội cuối năm', 'Phóng sự nổi bật', 'Hồ Hoàn Kiếm', 'Cầu Long Biên'],
+  };
+}
+
+export function communityStoryToArticle(story) {
+  return {
+    id: story.id,
+    headline: story.placeName,
+    placeName: story.placeName,
+    sapo: story.excerpt,
+    story: story.fullStory,
+    reason: story.reason,
+    category: story.category || 'Tâm sự Hà Nội',
+    subTag: story.tag,
+    address: story.location,
+    lat: Array.isArray(story.coords) ? story.coords[0] : null,
+    lng: Array.isArray(story.coords) ? story.coords[1] : null,
+    mediaUrl: story.image,
+    author: story.author,
+    createdAt: story.createdAt || story.date,
+    readTime: story.readTime,
+    commentCount: 0,
+    isLocalEditorial: true,
+    tags: [story.tag, story.category, story.district || 'Hà Nội'].filter(Boolean),
+  };
+}
+
+export function getLocalEditorialArticles() {
+  return [flagshipToArticle(), ...communityStories.map(communityStoryToArticle)];
+}
+
+export function findLocalArticleById(id) {
+  const needle = String(id || '').trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    getLocalEditorialArticles().find((item) => item.id.toLowerCase() === needle) || null
+  );
+}

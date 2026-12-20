@@ -118,25 +118,25 @@ export default function CommentSection({ postId, onCountChange }) {
       <div>
         <h2
           id="comments-heading"
-          className="font-article-serif text-xl sm:text-2xl font-bold text-[#222222]"
+          className="font-serif-editorial text-xl sm:text-2xl font-bold text-[#1D1D1B]"
         >
           Ý kiến{' '}
-          <span className="font-sans font-normal text-base tabular-nums text-[#757575] ml-1">
+          <span className="font-normal text-base tabular-nums text-[#666660] ml-1">
             ({comments.length})
           </span>
         </h2>
-        <p className="text-xs text-[#757575] mt-1">
+        <p className="text-xs text-[#666660] mt-1">
           Chia sẻ ký ức hoặc góc nhìn văn minh của bạn về nơi này
         </p>
       </div>
 
-      {/* VnExpress-style Comment Box */}
+      {/* Clean Vietcombank-style Comment Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-[2px] border border-[#E5E5E5] bg-[#F7F7F5] p-4 space-y-3"
+        className="rounded-xl border border-[#E2E8E5] bg-[#F4F7F5] p-4 sm:p-5 space-y-3"
       >
         {formError && (
-          <p className="text-xs text-[#D23F3D] bg-white border border-[#D23F3D] rounded-[2px] px-3 py-2">
+          <p className="text-xs text-[#D23F3D] bg-white border border-[#D23F3D] rounded-lg px-3 py-2">
             {formError}
           </p>
         )}
@@ -149,9 +149,9 @@ export default function CommentSection({ postId, onCountChange }) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Chia sẻ ý kiến của bạn..."
-            className="w-full px-3.5 py-2.5 pb-7 rounded-[2px] border border-[#E5E5E5] bg-white text-sm text-[#222222] leading-relaxed focus:outline-none focus:border-[#222222]"
+            className="w-full px-3.5 py-2.5 pb-7 rounded-lg border border-[#E2E8E5] bg-white text-sm text-[#1D1D1B] leading-relaxed focus:outline-none focus:border-[#004b3F]"
           />
-          <span className="absolute bottom-2 right-3 text-[11px] tabular-nums text-[#757575]">
+          <span className="absolute bottom-2 right-3 text-[11px] tabular-nums text-[#666660]">
             {content.length}/600
           </span>
         </div>
@@ -164,20 +164,20 @@ export default function CommentSection({ postId, onCountChange }) {
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="Nickname của bạn (2–40 ký tự)"
-            className="w-full sm:w-64 px-3 py-2 rounded-[2px] border border-[#E5E5E5] bg-white text-sm text-[#222222] focus:outline-none focus:border-[#222222]"
+            className="w-full sm:w-64 px-3.5 py-2 rounded-lg border border-[#E2E8E5] bg-white text-sm text-[#1D1D1B] focus:outline-none focus:border-[#004b3F]"
           />
 
           <button
             type="submit"
             disabled={submitting || cooldown > 0}
-            className="px-5 py-2 rounded-[2px] bg-[#D23F3D] hover:bg-[#B53230] disabled:opacity-55 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+            className="px-5 py-2.5 rounded-lg bg-[#004b3F] hover:bg-[#00382F] disabled:opacity-55 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
           >
             {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             {submitting
               ? 'Đang gửi...'
               : cooldown > 0
               ? `Đợi (${cooldown}s)`
-              : 'Gửi'}
+              : 'Gửi ý kiến'}
           </button>
         </div>
       </form>
@@ -187,7 +187,7 @@ export default function CommentSection({ postId, onCountChange }) {
         <div
           role="tablist"
           aria-label="Sắp xếp ý kiến"
-          className="flex items-center gap-6 border-b border-[#E5E5E5]"
+          className="flex items-center gap-6 border-b border-[#E2E8E5]"
         >
           {[
             { id: 'newest', label: 'Mới nhất' },
@@ -203,8 +203,8 @@ export default function CommentSection({ postId, onCountChange }) {
                 onClick={() => setSortOrder(tab.id)}
                 className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[#D23F3D] border-[#D23F3D]'
-                    : 'text-[#757575] border-transparent hover:text-[#222222]'
+                    ? 'text-[#004b3F] border-[#004b3F]'
+                    : 'text-[#666660] border-transparent hover:text-[#1D1D1B]'
                 }`}
               >
                 {tab.label}
@@ -216,15 +216,15 @@ export default function CommentSection({ postId, onCountChange }) {
 
       {/* Comment List */}
       {loading ? (
-        <p className="text-xs text-[#757575]">Đang tải ý kiến...</p>
+        <p className="text-xs text-[#666660]">Đang tải ý kiến...</p>
       ) : loadError ? (
         <p className="text-xs text-[#D23F3D]">{loadError}</p>
       ) : sortedComments.length === 0 ? (
-        <p className="text-sm text-[#757575] py-3">
+        <p className="text-sm text-[#666660] py-3">
           Chưa có ý kiến nào. Hãy chia sẻ ký ức của bạn về nơi này.
         </p>
       ) : (
-        <div className="divide-y divide-[#E5E5E5]">
+        <div className="divide-y divide-[#E2E8E5]">
           <AnimatePresence initial={false}>
             {sortedComments.map((c) => {
               const initial = (c.nickname || 'Đ').trim().charAt(0).toUpperCase();
@@ -236,19 +236,19 @@ export default function CommentSection({ postId, onCountChange }) {
                   transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
                   className="py-4 flex items-start gap-3"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#F2F1ED] border border-[#E5E5E5] text-[#222222] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-full bg-[#F4F7F5] border border-[#004b3F]/20 text-[#004b3F] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                     {initial}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-sm font-bold text-[#222222]">{c.nickname}</span>
+                      <span className="text-sm font-bold text-[#1D1D1B]">{c.nickname}</span>
                       {c.createdAt && (
-                        <span className="text-[11px] tabular-nums text-[#757575]">
+                        <span className="text-[11px] tabular-nums text-[#666660]">
                           {c.createdAt}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-[15px] text-[#222222] leading-relaxed whitespace-pre-line">
+                    <p className="mt-1 text-sm sm:text-[15px] text-[#222222] leading-relaxed whitespace-pre-line">
                       {c.content}
                     </p>
                   </div>

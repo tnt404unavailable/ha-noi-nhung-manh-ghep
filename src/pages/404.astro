@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import App from '../App.jsx';
+---
+
+<BaseLayout
+  title="HANOI PINS | Mỗi điểm ghim, một câu chuyện."
+  description="Hanoi Pins – Mỗi điểm ghim, một câu chuyện."
+  enableRouter={false}
+>
+  <App client:only="react" />
+</BaseLayout>
