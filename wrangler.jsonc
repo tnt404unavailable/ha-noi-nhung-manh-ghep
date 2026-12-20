@@ -12,5 +12,8 @@
       "binding": "MEDIA_BUCKET",
       "bucket_name": "hanoi-pins-media"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  }
 }

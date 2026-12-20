@@ -1,24 +1,28 @@
-const PUBLISHED_CACHE_KEY = 'hn_cms_published_v1';
-const PUBLISHED_TTL_MS = 60 * 1000; // 60 seconds
+// Hanoi Pins — Unified Cloudflare D1 + R2 Worker API Client
+// Uses same-origin `/api/*` endpoints on Cloudflare Workers by default.
+// Optionally override with `VITE_API_BASE_URL` for local testing against a live Worker.
 
+const PUBLISHED_CACHE_KEY = 'hn_cms_published_v2';
+const PUBLISHED_TTL_MS = 60 * 1000; // 60 seconds
+const ITINERARY_CACHE_PREFIX = 'hn_itinerary_cache_v2:';
+const ITINERARY_TTL_MS = 30 * 60 * 1000;
+
+export function getApiBase() {
+  return String(import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+}
+
+export function getApiUrl(path) {
+  const base = getApiBase();
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+// Kept for backward compatibility with existing callers
 export function getValidatedWebhookUrl() {
-  const raw = (import.meta.env.VITE_SHEETS_WEBHOOK_URL || '').trim();
-  if (!raw) {
-    throw new Error(
-      'Chưa cấu hình VITE_SHEETS_WEBHOOK_URL trong tệp .env.'
-    );
-  }
-  if (!raw.endsWith('/exec')) {
-    throw new Error(
-      'URL VITE_SHEETS_WEBHOOK_URL không hợp lệ: phải kết thúc bằng "/exec" (Google Apps Script Web App).'
-    );
-  }
-  return raw;
+  return getApiUrl('/api/posts');
 }
 
 export function isCmsConfigured() {
-  const raw = (import.meta.env.VITE_SHEETS_WEBHOOK_URL || '').trim();
-  return Boolean(raw && raw.endsWith('/exec'));
+  return true;
 }
 
 export function clearPublishedPostsCache() {
@@ -32,35 +36,16 @@ export function clearPublishedPostsCache() {
 export function normalizeMediaUrl(rawUrl) {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return '';
-  // Convert Google Drive share links: https://drive.google.com/file/d/FILE_ID/view...
+  // Still display Google Drive links nicely if not mirrored yet
   const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (fileMatch && fileMatch[1]) {
     return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
   }
-  // Convert Google Drive open?id=FILE_ID or uc?id=FILE_ID
   const idMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
   if (idMatch && idMatch[1]) {
     return `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
   }
   return trimmed;
-}
-
-async function parseJsonSafely(resp, contextLabel) {
-  const text = await resp.text();
-  if (!text) {
-    throw new Error(`${contextLabel}: Máy chủ trả về phản hồi rỗng (HTTP ${resp.status}).`);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    const isHtml = text.trim().startsWith('<');
-    const preview = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
-    throw new Error(
-      isHtml
-        ? `${contextLabel}: Apps Script trả về trang HTML thay vì JSON (HTTP ${resp.status}). Kiểm tra lại quyền triển khai "Anyone" hoặc URL /exec. (${preview})`
-        : `${contextLabel}: Phản hồi không phải JSON hợp lệ (${preview}).`
-    );
-  }
 }
 
 export function normalizeCmsPost(raw = {}) {
@@ -76,7 +61,7 @@ export function normalizeCmsPost(raw = {}) {
     latNum !== 0 &&
     lngNum !== 0;
 
-  const placeName = String(raw.placeName || '').trim();
+  const placeName = String(raw.placeName || raw.place_name || '').trim();
   const headline = String(raw.headline || '').trim() || placeName;
 
   return {
@@ -85,49 +70,82 @@ export function normalizeCmsPost(raw = {}) {
     sapo: String(raw.sapo || '').trim(),
     placeName,
     address: String(raw.address || '').trim(),
-    category: String(raw.category || 'Góc Hà Nội').trim(),
+    category: String(raw.category || 'Tâm sự Hà Nội').trim(),
     lat: hasValidCoords ? latNum : null,
     lng: hasValidCoords ? lngNum : null,
     story: String(raw.story || '').trim(),
-    mediaUrl: normalizeMediaUrl(raw.mediaUrl),
+    mediaUrl: normalizeMediaUrl(raw.mediaUrl || raw.media_url),
     author: String(raw.author || 'Cộng tác viên').trim(),
     status: String(raw.status || 'Chờ duyệt').trim(),
-    editorNote: String(raw.editorNote || '').trim(),
-    commentCount: Number(raw.commentCount || 0) || 0,
-    createdAt: raw.createdAt || raw.timestamp || '',
-    updatedAt: raw.updatedAt || '',
+    editorNote: String(raw.editorNote || raw.editor_note || '').trim(),
+    commentCount: Number(raw.commentCount || raw.comment_count || 0) || 0,
+    createdAt: raw.createdAt || raw.created_at || '',
+    updatedAt: raw.updatedAt || raw.updated_at || '',
   };
 }
 
 export function normalizeComment(raw = {}) {
   return {
     id: String(raw.id || raw.commentId || '').trim(),
-    postId: String(raw.postId || '').trim(),
+    postId: String(raw.postId || raw.post_id || '').trim(),
     nickname: String(raw.nickname || raw.author || 'Độc giả').trim(),
     content: String(raw.content || '').trim(),
     status: String(raw.status || 'Hiển thị').trim(),
-    createdAt: String(raw.createdAt || raw.timestamp || '').trim(),
+    createdAt: String(raw.createdAt || raw.created_at || '').trim(),
   };
 }
 
 export function normalizeLog(raw = {}) {
   return {
-    id: String(raw.id || raw.logId || '').trim(),
-    timestamp: String(raw.timestamp || raw.createdAt || '').trim(),
-    actor: String(raw.actor || raw.user || 'Quản trị viên').trim(),
+    id: String(raw.id || '').trim(),
+    timestamp: String(raw.timestamp || raw.createdAt || raw.created_at || '').trim(),
+    actor: String(raw.actor || 'Admin').trim(),
     action: String(raw.action || '').trim(),
-    targetId: String(raw.targetId || raw.id || '').trim(),
-    summary: String(raw.summary || raw.title || '').trim(),
-    details: String(raw.details || raw.detail || raw.reason || '').trim(),
+    targetId: String(raw.targetId || raw.target_id || '').trim(),
+    summary: String(raw.summary || '').trim(),
+    details: String(raw.details || '').trim(),
   };
 }
 
-/**
- * GET danh sách bài "Đã lên web" (không custom header để tránh CORS preflight).
- */
-export async function fetchPublishedPosts({ signal, forceRefresh = false } = {}) {
-  const baseUrl = getValidatedWebhookUrl();
+async function parseJson(resp, contextLabel) {
+  const text = await resp.text();
+  if (!text) {
+    throw new Error(`${contextLabel}: Máy chủ trả về phản hồi rỗng (HTTP ${resp.status}).`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `${contextLabel}: Phản hồi không phải JSON hợp lệ (HTTP ${resp.status}). Kiểm tra lại binding Cloudflare D1 (DB).`
+    );
+  }
+}
 
+async function postJson(path, body, contextLabel, { signal, adminKey } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (adminKey) headers['X-Admin-Pin'] = String(adminKey).trim();
+
+  let resp;
+  try {
+    resp = await fetch(getApiUrl(path), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new Error(`${contextLabel}: Không thể kết nối tới máy chủ Cloudflare Worker.`);
+  }
+
+  const data = await parseJson(resp, contextLabel);
+  if (!resp.ok || data?.ok === false) {
+    throw new Error(data?.error || `${contextLabel}: Thao tác thất bại (HTTP ${resp.status}).`);
+  }
+  return data;
+}
+
+export async function fetchPublishedPosts({ signal, forceRefresh = false } = {}) {
   if (!forceRefresh) {
     try {
       const cachedRaw = sessionStorage.getItem(PUBLISHED_CACHE_KEY);
@@ -142,200 +160,137 @@ export async function fetchPublishedPosts({ signal, forceRefresh = false } = {})
     }
   }
 
-  const targetUrl = forceRefresh
-    ? `${baseUrl}?_t=${Date.now()}`
-    : baseUrl;
-
+  const url = forceRefresh ? `${getApiUrl('/api/posts')}?_t=${Date.now()}` : getApiUrl('/api/posts');
   let resp;
   try {
-    resp = await fetch(targetUrl, {
-      method: 'GET',
-      redirect: 'follow',
-      cache: 'no-store',
-      signal,
-    });
+    resp = await fetch(url, { method: 'GET', cache: 'no-store', signal });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;
-    throw new Error('Không thể kết nối tới Google Sheet để tải bài viết công khai.');
+    throw new Error('Không thể kết nối tới cơ sở dữ liệu bài viết.');
   }
 
-  const data = await parseJsonSafely(resp, 'Tải bài viết công khai');
+  const data = await parseJson(resp, 'Tải bài viết công khai');
   if (!resp.ok || data?.ok === false) {
     throw new Error(data?.error || `Lỗi tải bài viết công khai (HTTP ${resp.status}).`);
   }
 
-  const rawList = Array.isArray(data.items)
-    ? data.items
-    : Array.isArray(data.posts)
-    ? data.posts
-    : Array.isArray(data.data)
-    ? data.data
-    : Array.isArray(data)
-    ? data
-    : [];
-
-  const posts = rawList
+  const posts = (Array.isArray(data.items) ? data.items : [])
     .map(normalizeCmsPost)
     .filter((p) => p.id && p.status === 'Đã lên web');
 
   try {
     sessionStorage.setItem(PUBLISHED_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), posts }));
   } catch {
-    // Ignore cache errors
+    // Ignore storage errors
   }
 
   return posts;
 }
 
-/**
- * GET bình luận hiển thị của 1 bài viết (không custom header).
- */
 export async function fetchComments(postId, { signal, forceRefresh = false } = {}) {
-  const baseUrl = getValidatedWebhookUrl();
   if (!postId) return [];
-
-  let targetUrl = `${baseUrl}?type=comments&postId=${encodeURIComponent(postId)}`;
-  if (forceRefresh) {
-    targetUrl += `&_t=${Date.now()}`;
-  }
-
+  const url = `${getApiUrl('/api/comments')}?postId=${encodeURIComponent(postId)}${
+    forceRefresh ? `&_t=${Date.now()}` : ''
+  }`;
   let resp;
   try {
-    resp = await fetch(targetUrl, {
-      method: 'GET',
-      redirect: 'follow',
-      cache: 'no-store',
-      signal,
-    });
+    resp = await fetch(url, { method: 'GET', cache: 'no-store', signal });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;
     throw new Error('Không thể tải bình luận lúc này.');
   }
-
-  const data = await parseJsonSafely(resp, 'Tải bình luận');
+  const data = await parseJson(resp, 'Tải bình luận');
   if (!resp.ok || data?.ok === false) {
-    throw new Error(data?.error || 'Không thể đọc dữ liệu bình luận.');
+    throw new Error(data?.error || `Lỗi tải bình luận (HTTP ${resp.status}).`);
   }
-
-  const rawList = Array.isArray(data.comments)
-    ? data.comments
-    : Array.isArray(data.data)
-    ? data.data
-    : Array.isArray(data)
-    ? data
-    : [];
-
-  return rawList.map(normalizeComment);
-}
-
-async function postAppsScript(payload, contextLabel, { signal } = {}) {
-  const url = getValidatedWebhookUrl();
-  let resp;
-  try {
-    resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
-      body: JSON.stringify(payload),
-      signal,
-    });
-  } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-    throw new Error(`${contextLabel}: Không thể kết nối mạng tới Google Apps Script.`);
-  }
-
-  const data = await parseJsonSafely(resp, contextLabel);
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `${contextLabel} thất bại (HTTP ${resp.status}).`);
-  }
-  return data;
+  return (Array.isArray(data.items) ? data.items : []).map(normalizeComment);
 }
 
 export async function submitComment({ postId, nickname, content }, { signal } = {}) {
-  const data = await postAppsScript(
-    { action: 'add_comment', postId, nickname, content },
+  const data = await postJson(
+    '/api/comments',
+    { postId, nickname, content },
     'Gửi bình luận',
     { signal }
   );
   clearPublishedPostsCache();
-  return {
-    ok: true,
-    comment: normalizeComment(
-      data.comment || {
-        id: data.id || `BL-${Date.now()}`,
-        postId,
-        nickname,
-        content,
-        status: 'Hiển thị',
-        createdAt: data.createdAt || new Date().toLocaleString('vi-VN'),
-      }
-    ),
-  };
+  return data;
 }
 
 export async function fetchAdminData(adminKey, { signal } = {}) {
-  if (!String(adminKey || '').trim()) {
-    throw new Error('Vui lòng nhập mã PIN quản trị.');
-  }
-
-  const data = await postAppsScript(
-    { action: 'list_admin', adminKey: String(adminKey).trim() },
+  const data = await postJson(
+    '/api/admin/data',
+    { adminKey: String(adminKey).trim() },
     'Tải dữ liệu quản trị',
-    { signal }
+    { signal, adminKey }
   );
-
-  const rawItems = Array.isArray(data.items)
-    ? data.items
-    : Array.isArray(data.posts)
-    ? data.posts
-    : Array.isArray(data.rows)
-    ? data.rows
-    : Array.isArray(data.data)
-    ? data.data
-    : [];
-
-  const rawComments = Array.isArray(data.comments) ? data.comments : [];
-  const rawLogs = Array.isArray(data.logs) ? data.logs : [];
-
   return {
-    items: rawItems.map(normalizeCmsPost),
-    comments: rawComments.map(normalizeComment),
-    logs: rawLogs.map(normalizeLog),
+    items: (Array.isArray(data.items) ? data.items : []).map(normalizeCmsPost),
+    comments: (Array.isArray(data.comments) ? data.comments : []).map(normalizeComment),
+    logs: (Array.isArray(data.logs) ? data.logs : []).map(normalizeLog),
   };
 }
 
 export async function updateAdminPost(adminKey, payload, { signal } = {}) {
-  const data = await postAppsScript(
-    { action: 'update_post', adminKey: String(adminKey).trim(), ...payload },
+  const data = await postJson(
+    '/api/admin/posts/update',
+    { adminKey: String(adminKey).trim(), ...payload },
     'Cập nhật bài viết',
-    { signal }
+    { signal, adminKey }
   );
   clearPublishedPostsCache();
   return data;
 }
 
 export async function deleteAdminPost(adminKey, { id, reason = '' }, { signal } = {}) {
-  const data = await postAppsScript(
-    { action: 'delete_post', adminKey: String(adminKey).trim(), id, reason },
+  const data = await postJson(
+    '/api/admin/posts/delete',
+    { adminKey: String(adminKey).trim(), id, reason },
     'Xóa bài viết',
-    { signal }
+    { signal, adminKey }
   );
   clearPublishedPostsCache();
   return data;
 }
 
 export async function moderateAdminComment(adminKey, { commentId, mode }, { signal } = {}) {
-  const data = await postAppsScript(
-    { action: 'moderate_comment', adminKey: String(adminKey).trim(), commentId, mode },
+  const data = await postJson(
+    '/api/admin/comments/moderate',
+    { adminKey: String(adminKey).trim(), commentId, mode },
     'Kiểm duyệt bình luận',
-    { signal }
+    { signal, adminKey }
   );
   clearPublishedPostsCache();
   return data;
 }
 
-const ITINERARY_CACHE_PREFIX = 'hn_itinerary_cache_v1:';
-const ITINERARY_TTL_MS = 30 * 60 * 1000;
+export async function aiReviewPost(adminKey, id, { signal } = {}) {
+  const data = await postJson(
+    '/api/admin/ai-review',
+    { adminKey: String(adminKey).trim(), id },
+    'AI duyệt bài',
+    { signal, adminKey }
+  );
+  clearPublishedPostsCache();
+  return data;
+}
+
+export async function mirrorAdminPostImage(adminKey, { id, mediaUrl }, { signal } = {}) {
+  const data = await postJson(
+    '/api/admin/mirror-image',
+    { adminKey: String(adminKey).trim(), id, mediaUrl },
+    'Đồng bộ ảnh lên R2',
+    { signal, adminKey }
+  );
+  clearPublishedPostsCache();
+  return data;
+}
+
+export function getAdminExportCsvUrl(adminKey) {
+  return `${getApiUrl('/api/admin/export-csv')}?adminKey=${encodeURIComponent(
+    String(adminKey || '').trim()
+  )}`;
+}
 
 function normalizeItinerary(raw = {}) {
   const src = raw.itinerary || raw.result || raw;
@@ -358,38 +313,33 @@ function normalizeItinerary(raw = {}) {
       time: String(s.time || s.timeSlot || '').trim(),
       placeName: String(s.placeName || s.name || '').trim(),
       address: String(s.address || '').trim(),
-      reason: String(s.reason || '').trim(),
-      tip: String(s.tip || '').trim(),
+      reason: String(s.reason || s.description || '').trim(),
+      tip: String(s.tip || s.note || '').trim(),
       lat: hasCoords ? latNum : null,
       lng: hasCoords ? lngNum : null,
-      fromSite: Boolean(s.fromSite),
-      postId: String(s.postId || '').trim(),
+      fromSite: Boolean(s.fromSite && s.postId),
+      postId: s.postId ? String(s.postId).trim() : '',
     };
   });
 
   return {
     title: String(src.title || 'Lộ trình gợi ý tại Hà Nội').trim(),
-    duration: String(src.duration || '').trim(),
-    vibe: String(src.vibe || '').replace(/·/g, '|').trim(),
+    duration: String(src.duration || 'Nửa ngày').trim(),
+    vibe: String(src.vibe || 'Thong thả').trim(),
     summary: String(src.summary || '').trim(),
     stops,
   };
 }
 
-/**
- * Gợi ý lộ trình Hà Nội bằng Gemini API thông qua Apps Script (cache theo từ khóa).
- */
 export async function suggestItinerary(rawQuery, { signal } = {}) {
-  const cleaned = String(rawQuery || '').trim();
-  if (cleaned.length < 3) {
-    throw new Error('Vui lòng nhập mô tả ngắn (tối thiểu 3 ký tự) để tạo lộ trình.');
-  }
+  const query = String(rawQuery || '').trim();
+  if (!query) throw new Error('Vui lòng nhập nhu cầu hành trình.');
 
-  const cacheKey = ITINERARY_CACHE_PREFIX + cleaned.toLowerCase();
+  const cacheKey = `${ITINERARY_CACHE_PREFIX}${query.toLowerCase()}`;
   try {
-    const cachedRaw = sessionStorage.getItem(cacheKey);
-    if (cachedRaw) {
-      const parsed = JSON.parse(cachedRaw);
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
       if (parsed && Date.now() - parsed.savedAt < ITINERARY_TTL_MS && parsed.itinerary) {
         return parsed.itinerary;
       }
@@ -398,47 +348,11 @@ export async function suggestItinerary(rawQuery, { signal } = {}) {
     // Ignore cache errors
   }
 
-  const url = getValidatedWebhookUrl();
-  let resp;
-  try {
-    resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
-      body: JSON.stringify({ action: 'suggest_itinerary', query: cleaned }),
-      signal,
-    });
-  } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-    throw new Error('Mạng yếu hoặc không thể kết nối tới máy chủ tạo lộ trình. Vui lòng thử lại.');
-  }
-
-  if (resp.status === 429) {
-    throw new Error('Hệ thống đang quá tải hoặc hết hạn mức trong phút này. Vui lòng đợi ít phút rồi thử lại.');
-  }
-
-  const data = await parseJsonSafely(resp, 'Gợi ý lộ trình');
-  if (!resp.ok || !data?.ok) {
-    const msg = String(data?.error || '');
-    if (msg.includes('429') || msg.toLowerCase().includes('rate') || msg.toLowerCase().includes('quota')) {
-      throw new Error('Dịch vụ gợi ý lộ trình đang chạm giới hạn truy vấn. Vui lòng thử lại sau ít phút.');
-    }
-    if (msg.toLowerCase().includes('key') || msg.toLowerCase().includes('api_key')) {
-      throw new Error('Chưa cấu hình khóa Gemini API trên Google Apps Script.');
-    }
-    throw new Error(msg || 'Không thể tạo lộ trình lúc này. Vui lòng thử lại.');
-  }
-
+  const data = await postJson('/api/itinerary', { query }, 'Gợi ý lộ trình', { signal });
   const itinerary = normalizeItinerary(data);
-  if (!itinerary.stops.length) {
-    throw new Error('Chưa tìm được điểm dừng phù hợp cho yêu cầu này. Hãy thử mô tả cụ thể hơn.');
-  }
 
   try {
-    sessionStorage.setItem(
-      cacheKey,
-      JSON.stringify({ savedAt: Date.now(), itinerary })
-    );
+    sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), itinerary }));
   } catch {
     // Ignore cache errors
   }

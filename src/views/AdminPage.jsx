@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
+  Download,
   ExternalLink,
   Eye,
   EyeOff,
@@ -13,19 +14,26 @@ import {
   MapPin,
   RefreshCw,
   Search,
+  Sparkles,
   Table2,
   Trash2,
+  UploadCloud,
   X,
 } from 'lucide-react';
 import { EDITORIAL_EASE } from '../lib/motion';
 import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import {
+  aiReviewPost,
   deleteAdminPost,
   fetchAdminData,
+  getAdminExportCsvUrl,
   isCmsConfigured,
+  mirrorAdminPostImage,
   moderateAdminComment,
+  normalizeCmsPost,
   updateAdminPost,
 } from '../services/cmsApi';
+import { isR2MediaUrl, mirrorMediaUrlToR2 } from '../services/mediaUpload';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { usePublishedPosts } from '../hooks/usePublishedPosts';
 import ArticleView from '../components/ArticleView';
@@ -122,6 +130,8 @@ export default function AdminPage() {
   const [saveFeedback, setSaveFeedback] = useState(null);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState('');
+  const [aiReviewing, setAiReviewing] = useState(false);
+  const [mirroringR2, setMirroringR2] = useState(false);
 
   // Delete Post Modal
   const [deleteTarget, setDeleteTarget] = useState(null); // { id, title }
@@ -250,6 +260,67 @@ export default function AdminPage() {
     setSaveFeedback(null);
     setGeoError('');
     setSearchParams({});
+  };
+
+  const handleMirrorToR2 = async () => {
+    if (!draft?.mediaUrl || mirroringR2) return;
+    setMirroringR2(true);
+    setSaveFeedback(null);
+    try {
+      let r2Url = '';
+      try {
+        // Thử qua Worker endpoint trước (nhanh, trực tiếp)
+        const wRes = await mirrorMediaUrlToR2(draft.mediaUrl);
+        if (wRes?.ok && wRes?.url) r2Url = wRes.url;
+      } catch {
+        // Fallback qua Apps Script (hỗ trợ link Google Drive riêng tư bằng DriveApp)
+      }
+      if (!r2Url) {
+        const sRes = await mirrorAdminPostImage(adminKey, {
+          id: draft.id,
+          mediaUrl: draft.mediaUrl,
+        });
+        if (sRes?.ok && sRes?.url) r2Url = sRes.url;
+      }
+      if (!r2Url) {
+        throw new Error('Không thể đẩy ảnh này lên R2. Kiểm tra lại quyền xem của link Google Drive.');
+      }
+      setDraft((prev) => (prev ? { ...prev, mediaUrl: r2Url } : prev));
+      await loadAdminData(adminKey, false);
+      setSheetReloadKey((k) => k + 1);
+      setSaveFeedback({
+        type: 'success',
+        text: `Đã đồng bộ ảnh bài ${draft.id} lên Cloudflare R2.`,
+      });
+    } catch (err) {
+      setSaveFeedback({ type: 'error', text: err.message || 'Đẩy ảnh lên R2 thất bại.' });
+    } finally {
+      setMirroringR2(false);
+    }
+  };
+
+  const handleAiReview = async () => {
+    if (!draft?.id || aiReviewing) return;
+    setAiReviewing(true);
+    setSaveFeedback(null);
+    try {
+      const res = await aiReviewPost(adminKey, draft.id);
+      if (res?.item) {
+        setDraft(normalizeCmsPost(res.item));
+      }
+      await loadAdminData(adminKey, false);
+      setSheetReloadKey((k) => k + 1);
+      const sc = res?.review?.score;
+      const rs = res?.review?.reason;
+      setSaveFeedback({
+        type: 'success',
+        text: `AI đã chấm bài ${draft.id}${sc !== undefined ? `: ${sc}/100` : ''}${rs ? ` — ${rs}` : ''}.`,
+      });
+    } catch (err) {
+      setSaveFeedback({ type: 'error', text: err.message || 'AI duyệt bài thất bại.' });
+    } finally {
+      setAiReviewing(false);
+    }
   };
 
   const handleReGeocode = async () => {
@@ -480,7 +551,7 @@ export default function AdminPage() {
             )}
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D23F3D]">
-                Tòa soạn thử nghiệm | Google Sheet CMS
+                Tòa soạn thử nghiệm | Cloudflare D1 + R2 CMS
               </p>
               <h1 className="font-serif-editorial text-xl font-semibold">
                 {draft && activeTab === 'cms'
@@ -492,9 +563,16 @@ export default function AdminPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-[11px] font-medium px-2.5 py-1 rounded border border-[#004b3F] bg-white text-[#1D1D1B]">
-              Đã nối Sheet | {submissions.length} bài
+              Đã nối D1 | {submissions.length} bài
               {lastSyncedAt ? ` | ${lastSyncedAt}` : ''}
             </span>
+            <a
+              href={getAdminExportCsvUrl(adminKey)}
+              className="px-3.5 py-1.5 rounded border border-[#004b3F] bg-white hover:border-[#1D1D1B] text-xs font-medium inline-flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+              Xuất CSV
+            </a>
             {activeTab !== 'sheet' && (
               <button
                 type="button"
@@ -863,10 +941,47 @@ export default function AdminPage() {
                         {item.id}
                       </td>
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-[#1D1D1B]">
-                          {item.placeName || item.headline}
-                        </p>
-                        <p className="text-xs text-[#666660] truncate max-w-md">{item.address}</p>
+                        <div className="flex items-start gap-3">
+                          {item.mediaUrl ? (
+                            <img
+                              src={item.mediaUrl}
+                              alt=""
+                              loading="lazy"
+                              className="w-14 h-10 object-cover rounded border border-[#E6E6E3] bg-[#F7F7F5] shrink-0"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-14 h-10 rounded border border-dashed border-[#E6E6E3] bg-[#F7F7F5] shrink-0 flex items-center justify-center text-[9px] text-[#666660]">
+                              No img
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#1D1D1B]">
+                              {item.headline || item.placeName}
+                            </p>
+                            <p className="text-xs text-[#666660] truncate max-w-md">{item.address}</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              {item.mediaUrl && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                                    isR2MediaUrl(item.mediaUrl)
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                  }`}
+                                >
+                                  {isR2MediaUrl(item.mediaUrl) ? 'R2' : 'Link ngoài'}
+                                </span>
+                              )}
+                              {item.editorNote && item.editorNote.includes('[AI-REVIEWED]') && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-[#F7F7F5] text-[#1D1D1B] border-[#E6E6E3]">
+                                  AI đã chấm
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 text-xs text-[#1D1D1B] whitespace-nowrap">
                         {item.category}
@@ -942,6 +1057,19 @@ export default function AdminPage() {
                 className="px-3.5 py-2 rounded border border-[#004b3F] bg-white hover:border-[#D23F3D] text-[#D23F3D] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Xóa bài
+              </button>
+              <button
+                type="button"
+                disabled={saving || aiReviewing}
+                onClick={handleAiReview}
+                className="px-3.5 py-2 rounded border border-[#004b3F] bg-[#F7F7F5] hover:bg-[#004b3F] hover:text-white text-[#004b3F] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {aiReviewing ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
+                {aiReviewing ? 'AI đang duyệt...' : 'AI chấm bài'}
               </button>
               <button
                 type="button"
@@ -1101,14 +1229,45 @@ export default function AdminPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Link ảnh / video</label>
-                  <input
-                    type="text"
-                    value={draft.mediaUrl}
-                    onChange={(e) => setDraft({ ...draft, mediaUrl: e.target.value })}
-                    placeholder="https://... hoặc /images/stock/..."
-                    className="w-full px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
-                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs font-semibold">Link ảnh / video</label>
+                    {draft.mediaUrl && (
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                          isR2MediaUrl(draft.mediaUrl)
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        {isR2MediaUrl(draft.mediaUrl) ? 'Đã lưu R2' : 'Link ngoài / Drive'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={draft.mediaUrl}
+                      onChange={(e) => setDraft({ ...draft, mediaUrl: e.target.value })}
+                      placeholder="https://... hoặc link Google Drive..."
+                      className="flex-1 min-w-0 px-3 py-2 rounded border border-[#004b3F] bg-white text-sm focus:outline-none focus:border-[#1D1D1B]"
+                    />
+                    {draft.mediaUrl && !isR2MediaUrl(draft.mediaUrl) && (
+                      <button
+                        type="button"
+                        onClick={handleMirrorToR2}
+                        disabled={mirroringR2}
+                        title="Đẩy ảnh từ URL/Google Drive lên Cloudflare R2"
+                        className="px-2.5 py-2 rounded border border-[#1D1D1B] bg-white hover:bg-[#1D1D1B] hover:text-white text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
+                      >
+                        {mirroringR2 ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <UploadCloud className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        )}
+                        Đẩy R2
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1">Bút danh</label>

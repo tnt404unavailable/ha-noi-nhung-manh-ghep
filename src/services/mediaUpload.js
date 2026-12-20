@@ -117,3 +117,54 @@ export async function uploadMediaToR2(file, { signal } = {}) {
 
   return data;
 }
+
+export function isR2MediaUrl(rawUrl = '') {
+  const s = String(rawUrl || '').trim();
+  return s.includes('/api/media/uploads/');
+}
+
+/**
+ * Mirror any external image/video URL (including Google Drive share links)
+ * straight into Cloudflare R2 via POST /api/mirror-to-r2.
+ */
+export async function mirrorMediaUrlToR2(sourceUrl, { signal } = {}) {
+  const trimmed = String(sourceUrl || '').trim();
+  if (!trimmed) {
+    throw new Error('Không có đường dẫn ảnh để đồng bộ lên R2.');
+  }
+  if (isR2MediaUrl(trimmed)) {
+    return { ok: true, url: trimmed, alreadyOnR2: true };
+  }
+
+  const baseUpload = (import.meta.env.VITE_MEDIA_UPLOAD_URL || '/api/upload').trim();
+  const endpoint = baseUpload.endsWith('/api/upload')
+    ? baseUpload.replace(/\/api\/upload$/, '/api/mirror-to-r2')
+    : '/api/mirror-to-r2';
+
+  let resp;
+  try {
+    resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceUrl: trimmed }),
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new Error('Không thể kết nối tới endpoint đồng bộ ảnh R2.');
+  }
+
+  const text = await resp.text();
+  let data = null;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Endpoint đồng bộ ảnh R2 trả về phản hồi không hợp lệ (HTTP ${resp.status}).`);
+  }
+
+  if (!resp.ok || !data?.ok || !data?.url) {
+    throw new Error(data?.error || `Không thể đẩy ảnh nguồn lên R2 (HTTP ${resp.status}).`);
+  }
+
+  return data;
+}

@@ -20,7 +20,7 @@ import VcbArticleDetail from './VcbArticleDetail';
 import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { submitContributionToSheet } from '../services/sheets';
-import { uploadMediaToR2 } from '../services/mediaUpload';
+import { uploadMediaToR2, mirrorMediaUrlToR2, isR2MediaUrl } from '../services/mediaUpload';
 import { assetUrl } from '../lib/assetUrl';
 
 const LOGO_IMG = '/logo.svg';
@@ -175,6 +175,20 @@ export default function ContributeDeck() {
         setUploadingMedia(false);
         setSubmitting(false);
         return;
+      } finally {
+        setUploadingMedia(false);
+      }
+    } else if (finalMediaUrl && /^https?:\/\//i.test(finalMediaUrl) && !isR2MediaUrl(finalMediaUrl)) {
+      // Automatically mirror pasted Google Drive / external URLs into Cloudflare R2
+      setUploadingMedia(true);
+      try {
+        const mirrored = await mirrorMediaUrlToR2(finalMediaUrl, { signal: controller.signal });
+        if (mirrored?.url) {
+          finalMediaUrl = mirrored.url;
+          setForm((prev) => ({ ...prev, mediaUrl: finalMediaUrl }));
+        }
+      } catch {
+        // Best-effort: keep original URL so Apps Script DriveApp/mirror fallback can handle it
       } finally {
         setUploadingMedia(false);
       }

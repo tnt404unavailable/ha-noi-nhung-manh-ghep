@@ -1,16 +1,13 @@
-import { getValidatedWebhookUrl } from './cmsApi';
+import { getApiUrl } from './cmsApi';
 
 export async function submitContributionToSheet(payload, { signal } = {}) {
-  const url = getValidatedWebhookUrl();
-
   let resp;
   try {
-    resp = await fetch(url, {
+    resp = await fetch(getApiUrl('/api/posts'), {
       method: 'POST',
       headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
+        'Content-Type': 'application/json',
       },
-      redirect: 'follow',
       body: JSON.stringify(payload),
       signal,
     });
@@ -24,11 +21,8 @@ export async function submitContributionToSheet(payload, { signal } = {}) {
   try {
     data = JSON.parse(text);
   } catch {
-    const isHtml = text.trim().startsWith('<');
     throw new Error(
-      isHtml
-        ? `Máy chủ Apps Script trả về trang HTML thay vì JSON (HTTP ${resp.status}). Kiểm tra quyền triển khai "Anyone".`
-        : 'Phản hồi từ máy chủ không phải JSON hợp lệ.'
+      `Máy chủ trả về phản hồi không hợp lệ (HTTP ${resp.status}). Kiểm tra lại cấu hình Cloudflare D1.`
     );
   }
 
