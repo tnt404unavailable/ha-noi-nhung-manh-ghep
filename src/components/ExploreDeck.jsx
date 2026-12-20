@@ -109,6 +109,14 @@ export default function ExploreDeck() {
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [deckProgress, setDeckProgress] = useState(0);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('hp:deck-progress', {
+        detail: { index: activeSlide, total: RAIL_SECTIONS.length },
+      })
+    );
+  }, [activeSlide]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [eatIdx, setEatIdx] = useState(0);
@@ -396,11 +404,6 @@ export default function ExploreDeck() {
 
           {/* Right Slanted Gold Dock */}
           <div className="flex items-stretch">
-            <span className="xl:hidden self-center font-mono-tech text-[11px] font-bold text-[#F3DF9A] mr-2.5">
-              0{activeSlide + 1}
-              <span className="text-white/40">/0{RAIL_SECTIONS.length}</span>
-            </span>
-
             <div className="self-center mr-2.5 sm:mr-3">
               <ThemeToggle />
             </div>
@@ -649,13 +652,13 @@ export default function ExploreDeck() {
           <SwiperSlide>
             <section
               id="exp-hero"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-4 overflow-hidden"
+              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-start md:justify-center pt-[72px] sm:pt-20 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
                 initial={false}
                 animate={activeSlide === 0 ? { opacity: 1, y: 0 } : { opacity: 0.18, y: -18 }}
                 transition={{ duration: 0.52, ease: EASE_CINEMA }}
-                className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-center gap-5 sm:gap-7"
+                className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col justify-start md:justify-center gap-3.5 sm:gap-7"
               >
                 {/* Header Copy */}
                 <div className="max-w-3xl space-y-2">
@@ -703,7 +706,7 @@ export default function ExploreDeck() {
                     data-cursor="ĂN GÌ"
                     className="group text-left hsr-corners hsr-glass-plate hp-spotlight-card border-b-2 border-[#F3DF9A]/28 hover:border-[#F5C438] overflow-hidden flex flex-col justify-between cursor-pointer transition-colors"
                   >
-                    <div className="relative h-[155px] sm:h-[225px] overflow-hidden bg-[#120E05]">
+                    <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
                       <img
                         src={resolveImg(eatPlaces[0]?.image || '/images/stock/pho-beef.jpg')}
                         alt="Đi đâu ăn gì"
@@ -755,7 +758,7 @@ export default function ExploreDeck() {
                     data-cursor="CHƠI GÌ"
                     className="group text-left hsr-corners hsr-glass-plate hp-spotlight-card border-b-2 border-[#F3DF9A]/28 hover:border-[#F5C438] overflow-hidden flex flex-col justify-between cursor-pointer transition-colors"
                   >
-                    <div className="relative h-[155px] sm:h-[225px] overflow-hidden bg-[#120E05]">
+                    <div className="relative h-[124px] sm:h-[225px] overflow-hidden bg-[#120E05]">
                       <img
                         src={resolveImg(playPlaces[0]?.image || '/images/stock/long-bien-dusk.jpg')}
                         alt="Đi đâu chơi gì"
@@ -813,7 +816,7 @@ export default function ExploreDeck() {
           <SwiperSlide>
             <section
               id="exp-eat"
-              className="h-[100dvh] w-full bg-[#120E05]/36 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-4 overflow-hidden"
+              className="h-[100dvh] w-full bg-[#120E05]/36 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
                 initial={false}
@@ -1022,7 +1025,7 @@ export default function ExploreDeck() {
           <SwiperSlide>
             <section
               id="exp-play"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-4 overflow-hidden"
+              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
                 initial={false}

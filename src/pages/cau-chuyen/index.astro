@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AstroEffectsLayer from '../../components/AstroEffectsLayer.astro';
+import DeckProgressBar from '../../components/DeckProgressBar.astro';
 import StoriesDeck from '../../components/StoriesDeck.jsx';
 
 const baseRaw = import.meta.env.BASE_URL || '/';
@@ -17,6 +18,9 @@ const INITIAL_BG = href('/images/stock/long-bien-dusk.jpg');
 >
   <!-- Astro-Native Scoped Effects Layer synced with Landing Page Hanoi Gold Palette -->
   <AstroEffectsLayer initialBg={INITIAL_BG} theme="gold" />
+
+  <!-- Astro-Native Mini Progress Column (replaces '01/03' dock text on mobile/tablet) -->
+  <DeckProgressBar total={3} />
 
   <!-- Swiper 14 Full-Viewport Vertical Magazine Deck (Sóng Trẻ List + Inline Reader + Dark-Gold UI) -->
   <StoriesDeck client:load />

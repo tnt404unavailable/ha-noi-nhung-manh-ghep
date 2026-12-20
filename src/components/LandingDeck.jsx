@@ -423,6 +423,14 @@ export default function LandingDeck() {
   const swiperRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [deckProgress, setDeckProgress] = useState(0);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('hp:deck-progress', {
+        detail: { index: activeSlide, total: HUD_SECTIONS.length },
+      })
+    );
+  }, [activeSlide]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Slide 1: Hero state
@@ -676,11 +684,6 @@ export default function LandingDeck() {
 
           {/* Right: HSR Iconic Flush Slanted Gold Dock ("Gửi gắm câu chuyện") */}
           <div className="flex items-stretch">
-            <span className="xl:hidden self-center font-mono-tech text-[11px] font-bold text-[#F3DF9A] mr-2.5">
-              0{activeSlide + 1}
-              <span className="text-white/40">/0{HUD_SECTIONS.length}</span>
-            </span>
-
             <div className="self-center mr-2.5 sm:mr-3">
               <ThemeToggle />
             </div>

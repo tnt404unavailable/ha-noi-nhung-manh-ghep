@@ -104,6 +104,14 @@ export default function StoriesDeck() {
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [deckProgress, setDeckProgress] = useState(0);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('hp:deck-progress', {
+        detail: { index: activeSlide, total: RAIL_SECTIONS.length },
+      })
+    );
+  }, [activeSlide]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [cmsPosts, setCmsPosts] = useState([]);
@@ -444,11 +452,6 @@ export default function StoriesDeck() {
 
           {/* Right Slanted Gold Dock */}
           <div className="flex items-stretch">
-            <span className="xl:hidden self-center font-mono-tech text-[11px] font-bold text-[#F3DF9A] mr-2.5">
-              0{activeSlide + 1}
-              <span className="text-white/40">/0{RAIL_SECTIONS.length}</span>
-            </span>
-
             <div className="self-center mr-2.5 sm:mr-3">
               <ThemeToggle />
             </div>
@@ -711,7 +714,7 @@ export default function StoriesDeck() {
           <SwiperSlide>
             <section
               id="st-frontpage"
-              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-4 overflow-hidden"
+              className="h-[100dvh] w-full bg-transparent text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
                 initial={false}
@@ -900,7 +903,7 @@ export default function StoriesDeck() {
           <SwiperSlide>
             <section
               id="st-list"
-              className="h-[100dvh] w-full bg-[#120E05]/38 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-4 overflow-hidden"
+              className="h-[100dvh] w-full bg-[#120E05]/38 text-white flex flex-col justify-center pt-16 sm:pt-18 pb-[max(14px,env(safe-area-inset-bottom))] sm:pb-4 overflow-hidden"
             >
               <motion.div
                 initial={false}

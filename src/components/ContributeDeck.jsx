@@ -20,6 +20,7 @@ import VcbArticleDetail from './VcbArticleDetail';
 import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { submitContributionToSheet } from '../services/sheets';
+import { uploadMediaToR2 } from '../services/mediaUpload';
 import { assetUrl } from '../lib/assetUrl';
 
 const LOGO_IMG = '/logo.svg';
@@ -69,6 +70,8 @@ export default function ContributeDeck() {
     coords: null,
   });
   const [mediaPreview, setMediaPreview] = useState('');
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
@@ -97,9 +100,14 @@ export default function ContributeDeck() {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (mediaPreview && mediaPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(mediaPreview);
+    }
     const url = URL.createObjectURL(file);
+    setSelectedFile(file);
     setMediaPreview(url);
-    setForm((prev) => ({ ...prev, mediaUrl: file.name }));
+    setForm((prev) => ({ ...prev, mediaUrl: '' }));
+    setError('');
   };
 
   const handleGeocodeAddress = async () => {
@@ -154,6 +162,24 @@ export default function ContributeDeck() {
     setError('');
     setSubmitting(true);
 
+    let finalMediaUrl = form.mediaUrl.trim();
+    if (selectedFile) {
+      setUploadingMedia(true);
+      try {
+        const uploaded = await uploadMediaToR2(selectedFile, { signal: controller.signal });
+        finalMediaUrl = uploaded.url;
+        setForm((prev) => ({ ...prev, mediaUrl: finalMediaUrl }));
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        setError(err.message || 'Không thể tải ảnh lên Cloudflare R2. Vui lòng thử lại.');
+        setUploadingMedia(false);
+        setSubmitting(false);
+        return;
+      } finally {
+        setUploadingMedia(false);
+      }
+    }
+
     const payload = {
       placeName: form.placeName.trim(),
       address: form.address.trim(),
@@ -161,7 +187,7 @@ export default function ContributeDeck() {
       lat: form.coords?.lat ?? '',
       lng: form.coords?.lon ?? '',
       story: form.story.trim(),
-      mediaUrl: form.mediaUrl.trim(),
+      mediaUrl: finalMediaUrl,
       author: form.authorName.trim(),
       consent: Boolean(form.agreed),
     };
@@ -170,10 +196,12 @@ export default function ContributeDeck() {
       const res = await submitContributionToSheet(payload, { signal: controller.signal });
       setSubmittedItem({
         ...form,
+        mediaUrl: finalMediaUrl,
         receiptId: res.id || 'MG-001',
-        mediaPreview,
+        mediaPreview: finalMediaUrl || mediaPreview,
         submittedAt: new Date().toLocaleString('vi-VN'),
       });
+      setSelectedFile(null);
     } catch (err) {
       if (err?.name === 'AbortError') return;
       setError(err.message || 'Không thể gửi câu chuyện lúc này. Vui lòng thử lại.');
@@ -183,7 +211,12 @@ export default function ContributeDeck() {
   };
 
   const resetForm = () => {
+    if (mediaPreview && mediaPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(mediaPreview);
+    }
     setSubmittedItem(null);
+    setSelectedFile(null);
+    setUploadingMedia(false);
     setMediaPreview('');
     setGeoPin(null);
     setViewMode('edit');
@@ -765,11 +798,44 @@ export default function ContributeDeck() {
                           <input
                             type="text"
                             value={form.mediaUrl}
-                            onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (selectedFile) {
+                                setSelectedFile(null);
+                                if (mediaPreview && mediaPreview.startsWith('blob:')) {
+                                  URL.revokeObjectURL(mediaPreview);
+                                }
+                                setMediaPreview('');
+                              }
+                              setForm({ ...form, mediaUrl: val });
+                            }}
                             placeholder="Hoặc dán liên kết Google Drive / URL ảnh..."
                             className="hp-input-themed flex-1 px-3.5 py-2.5 text-sm"
                           />
                         </div>
+                        {selectedFile && (
+                          <div
+                            className="mt-2 flex items-center justify-between gap-2 text-xs"
+                            style={{ color: 'var(--hp-ink-secondary)' }}
+                          >
+                            <span className="truncate">
+                              Sẽ tải lên Cloudflare R2: <strong style={{ color: 'var(--hp-ink)' }}>{selectedFile.name}</strong>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedFile(null);
+                                if (mediaPreview && mediaPreview.startsWith('blob:')) {
+                                  URL.revokeObjectURL(mediaPreview);
+                                }
+                                setMediaPreview('');
+                              }}
+                              className="text-[#E5A400] hover:underline shrink-0 cursor-pointer"
+                            >
+                              Bỏ tệp
+                            </button>
+                          </div>
+                        )}
                         {mediaPreview && (
                           <img
                             src={mediaPreview}
@@ -828,7 +894,13 @@ export default function ContributeDeck() {
                           ) : (
                             <PenLine className="w-4 h-4" strokeWidth={2.3} />
                           )}
-                          <span>{submitting ? 'Đang gửi...' : 'Gửi gắm câu chuyện'}</span>
+                          <span>
+                            {uploadingMedia
+                              ? 'Đang tải ảnh lên R2...'
+                              : submitting
+                              ? 'Đang gửi...'
+                              : 'Gửi gắm câu chuyện'}
+                          </span>
                           {!submitting && <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />}
                         </button>
                       </div>

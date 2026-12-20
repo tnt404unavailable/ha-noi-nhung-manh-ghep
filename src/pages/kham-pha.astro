@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AstroEffectsLayer from '../components/AstroEffectsLayer.astro';
+import DeckProgressBar from '../components/DeckProgressBar.astro';
 import ExploreDeck from '../components/ExploreDeck.jsx';
 
 const baseRaw = import.meta.env.BASE_URL || '/';
@@ -17,6 +18,9 @@ const INITIAL_BG = href('/images/stock/pho-beef.jpg');
 >
   <!-- Astro-Native Scoped Effects Layer synced with Landing Page Hanoi Gold Palette -->
   <AstroEffectsLayer initialBg={INITIAL_BG} theme="gold" />
+
+  <!-- Astro-Native Mini Progress Column (replaces '01/04' dock text on mobile/tablet) -->
+  <DeckProgressBar total={4} />
 
   <!-- Swiper 14 Full-Viewport Vertical Deck: Ăn gì & Chơi gì -->
   <ExploreDeck client:load />
