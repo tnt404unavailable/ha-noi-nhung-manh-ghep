@@ -694,7 +694,7 @@ export default function LandingDeck() {
               style={{ viewTransitionName: 'hp-cta-dock' }}
               className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
             >
-              <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
+              
               <span>Gửi gắm câu chuyện</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </a>
@@ -964,7 +964,7 @@ export default function LandingDeck() {
                         transition={{ duration: 0.44, ease: EASE_CINEMA }}
                       >
                         <p className="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] hp-gradient-text-warm mb-2.5 sm:mb-3">
-                          <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
+                          
                           {currentHero.kicker}
                         </p>
 
@@ -1169,7 +1169,7 @@ export default function LandingDeck() {
                     aria-label="Cuộn sang trang tiếp theo"
                     className="inline-flex items-center gap-2.5 text-[10px] font-mono-tech uppercase tracking-[0.22em] text-white/65 hover:text-[#F5C438] transition-colors cursor-pointer"
                   >
-                    <span className="w-2 h-2 border-r border-b border-[#F5C438] hp-scroll-cue-diamond inline-block" />
+                    
                     <span>Cuộn xuống</span>
                   </button>
                 </div>
@@ -1981,7 +1981,7 @@ export default function LandingDeck() {
               >
                 <div className="max-w-3xl space-y-2.5 sm:space-y-4">
                   <p className="inline-flex items-center gap-2.5 font-mono-tech text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#F5C438]">
-                    <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
+                    
                     Hành trình vẫn tiếp nối
                   </p>
                   <h2 className="font-serif-editorial text-[clamp(1.45rem,4.6vw,3.1rem)] font-extrabold tracking-[-0.03em] leading-[1.1] text-white">

@@ -392,7 +392,6 @@ export default function VcbArticleDetail({
                     style={{ viewTransitionName: 'hp-cta-dock' }}
                     className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
                   >
-                    <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
                     <span>Gửi gắm câu chuyện</span>
                     <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
                   </a>

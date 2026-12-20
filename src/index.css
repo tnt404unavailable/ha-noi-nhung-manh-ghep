@@ -363,34 +363,8 @@
 
 .hsr-corners::before,
 .hsr-corners::after {
-  content: '';
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 4;
-  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
-}
-
-.hsr-corners::before {
-  top: 0;
-  left: 0;
-  border-top: 1.5px solid rgba(245, 196, 56, 0.65);
-  border-left: 1.5px solid rgba(245, 196, 56, 0.65);
-}
-
-.hsr-corners::after {
-  bottom: 0;
-  right: 0;
-  border-bottom: 1.5px solid rgba(245, 196, 56, 0.65);
-  border-right: 1.5px solid rgba(245, 196, 56, 0.65);
-}
-
-.hsr-corners:hover::before,
-.hsr-corners:hover::after {
-  width: 20px;
-  height: 20px;
-  border-color: #F5C438;
+  display: none !important;
+  content: none !important;
 }
 
 /* HSR Open Glass Surface (No Border Box Soup — only subtle top/bottom hairline) */
@@ -404,38 +378,13 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* HSR Hairline Gold Accent Rule with Diamond Tip */
-.hsr-rule {
-  position: relative;
-  height: 1px;
-  width: 92px;
-  background: linear-gradient(90deg, #F5C438 0%, rgba(243, 223, 154, 0.45) 70%, transparent 100%);
-  transform-origin: left center;
-}
-
-.hsr-rule::before {
-  display: none;
-}
-
-.hsr-rule-center {
-  position: relative;
-  height: 1px;
-  width: 140px;
-  margin-left: auto;
-  margin-right: auto;
-  background: linear-gradient(90deg, transparent 0%, #F5C438 45%, #F5C438 55%, transparent 100%);
-  transform-origin: center center;
-}
-
-.hsr-rule-center::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  background: #FEF08A;
-  transform: translate(-50%, -50%) rotate(45deg);
+/* Decorative accent rules, corner brackets & diamond tips hidden for clean UI */
+.hsr-rule,
+.hsr-rule::before,
+.hsr-rule-center,
+.hsr-rule-center::before,
+.hp-scroll-cue-diamond {
+  display: none !important;
 }
 
 /* =========================================================

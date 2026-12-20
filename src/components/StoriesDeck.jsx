@@ -512,7 +512,7 @@ export default function StoriesDeck() {
               style={{ viewTransitionName: 'hp-cta-dock' }}
               className="hsr-header-dock hp-shimmer-btn hidden sm:inline-flex items-center gap-2.5 pl-8 pr-6 sm:pr-8 text-xs font-extrabold uppercase tracking-[0.12em]"
             >
-              <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
+              
               <span>Gửi gắm câu chuyện</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </a>
@@ -881,7 +881,7 @@ export default function StoriesDeck() {
                   <div className="lg:col-span-5 flex flex-col justify-between hsr-corners hsr-glass-plate border-t-2 border-[#F5C438] p-3.5 sm:p-4">
                     <div className="flex items-center justify-between pb-2.5 border-b border-[#F3DF9A]/20">
                       <span className="inline-flex items-center gap-2 font-mono-tech text-xs font-extrabold uppercase tracking-[0.14em] text-[#F5C438]">
-                        <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
+                        
                         Bài viết mới nhất
                       </span>
                       <button
@@ -985,9 +985,6 @@ export default function StoriesDeck() {
                             isAct ? 'sp-tab--active' : ''
                           }`}
                         >
-                          {isAct && (
-                            <span className="w-1.5 h-1.5 bg-[#140F04] rounded-full inline-block" />
-                          )}
                           <span>{tab}</span>
                         </button>
                       );
@@ -1261,7 +1258,7 @@ export default function StoriesDeck() {
                   <div className="hsr-corners hsr-glass-plate hp-spotlight-card p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div className="max-w-2xl space-y-2.5">
                       <p className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#F5C438]">
-                        <span className="w-1.5 h-1.5 bg-[#F5C438] rounded-full inline-block" />
+                        
                         Cộng đồng cùng kể chuyện
                       </p>
                       <h2 className="font-serif-editorial text-2xl sm:text-3xl font-extrabold text-white leading-tight">

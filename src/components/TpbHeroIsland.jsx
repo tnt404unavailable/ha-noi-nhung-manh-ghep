@@ -333,7 +333,6 @@ export default function TpbHeroIsland() {
             className="group inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.2em] text-white/65 hover:text-[#FDE047] transition-colors cursor-pointer"
           >
             <span className="w-4 h-6 rounded-full border border-[#FDE047]/45 flex justify-center pt-1">
-              <span className="w-1 h-1.5 rounded-full bg-[#F5B800] hp-scroll-cue-dot" />
             </span>
             <span>Cuộn xuống</span>
           </button>
