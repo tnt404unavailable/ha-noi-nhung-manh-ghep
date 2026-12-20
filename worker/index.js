@@ -1014,10 +1014,52 @@ export default {
       return jsonResponse({ ok: false, error: `Admin endpoint không tồn tại: ${url.pathname}` }, 404, request);
     }
 
-    // Fallback to static Astro build in ./dist (with subdomain routing for m.hanoipins.io.vn -> /m/*)
+    // Fallback to static Astro build in ./dist (with mobile auto-redirect + m.hanoipins.io.vn routing)
     if (env.ASSETS) {
-      const isMobileHost = url.hostname === 'm.hanoipins.io.vn';
       const isPageMethod = request.method === 'GET' || request.method === 'HEAD';
+      const normalizedPath = url.pathname.replace(/\/+$/, '') || '/';
+      const MOBILE_ROUTES = new Set(['/', '/kham-pha', '/cau-chuyen', '/dong-gop']);
+      const isMainHost = url.hostname === 'hanoipins.io.vn' || url.hostname === 'www.hanoipins.io.vn';
+      const isMobileHost = url.hostname === 'm.hanoipins.io.vn';
+
+      // Auto-redirect phone users from hanoipins.io.vn -> m.hanoipins.io.vn
+      if (isMainHost && isPageMethod && MOBILE_ROUTES.has(normalizedPath)) {
+        const isStoryDetailQuery = normalizedPath === '/cau-chuyen' && url.searchParams.has('bai');
+        const isPlaceDetailQuery = normalizedPath === '/kham-pha' && url.searchParams.has('place');
+        const viewParam = url.searchParams.get('view');
+        const cookieHeader = request.headers.get('Cookie') || '';
+        const prefersDesktop = /(?:^|;\s*)hp_view=desktop(?:;|$)/.test(cookieHeader);
+        const ua = request.headers.get('User-Agent') || '';
+        const isPhoneUa = /Android.*Mobile|iPhone|iPod|IEMobile|Opera Mini|BlackBerry|webOS/i.test(ua);
+
+        if (viewParam === 'desktop') {
+          const cleanUrl = new URL(url.toString());
+          cleanUrl.searchParams.delete('view');
+          const res = await env.ASSETS.fetch(new Request(cleanUrl.toString(), request));
+          const headers = new Headers(res.headers);
+          headers.append('Set-Cookie', 'hp_view=desktop; Path=/; Max-Age=604800; SameSite=Lax; Secure');
+          return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+        }
+
+        if (
+          !isStoryDetailQuery &&
+          !isPlaceDetailQuery &&
+          (viewParam === 'mobile' || (isPhoneUa && !prefersDesktop))
+        ) {
+          const targetUrl = new URL(`https://m.hanoipins.io.vn${url.pathname}${url.search}`);
+          targetUrl.searchParams.delete('view');
+          const headers = new Headers({
+            Location: targetUrl.toString(),
+            Vary: 'User-Agent, Cookie',
+            'Cache-Control': 'private, no-store',
+          });
+          if (viewParam === 'mobile') {
+            headers.append('Set-Cookie', 'hp_view=; Path=/; Max-Age=0; SameSite=Lax; Secure');
+          }
+          return new Response(null, { status: 302, headers });
+        }
+      }
+
       const isStaticAssetPath =
         url.pathname.startsWith('/_astro/') ||
         url.pathname.startsWith('/images/') ||

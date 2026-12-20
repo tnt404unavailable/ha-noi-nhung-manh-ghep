@@ -116,6 +116,16 @@ const navItems = [
 
       <main class="hp-m-main hp-m-fade">
         <slot />
+        <p class="text-center text-[11px] m-0 pt-4 pb-1" style="color: var(--m-ink-muted);">
+          Hanoi Pins Lite ·
+          <a
+            href={`https://hanoipins.io.vn${canonicalPath}${canonicalPath.includes('?') ? '&' : '?'}view=desktop`}
+            class="underline font-semibold"
+            style="color: var(--m-accent-text);"
+          >
+            Xem bản máy tính
+          </a>
+        </p>
       </main>
 
       <nav class="hp-m-bottom-nav" aria-label="Điều hướng chính">
