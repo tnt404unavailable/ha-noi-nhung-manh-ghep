@@ -266,9 +266,9 @@ const serializePlaces = JSON.stringify(
       const detDlg = document.getElementById('sp-m-detail-dlg') as HTMLDialogElement | null;
 
       const params = new URLSearchParams(window.location.search);
-      const cp = params.get('cat');
-      if (cp === 'eat') activeCat = 'Đi đâu ăn gì';
-      else if (cp === 'play') activeCat = 'Đi đâu chơi gì';
+      const cp = (params.get('cat') || '').trim().toLowerCase();
+      if (cp === 'eat' || cp === 'an-gi' || cp.includes('ăn')) activeCat = 'Đi đâu ăn gì';
+      else if (cp === 'play' || cp === 'choi-gi' || cp.includes('chơi') || cp === 'đi đâu') activeCat = 'Đi đâu chơi gì';
       const qp = params.get('q');
       if (qp && searchInput) searchInput.value = qp;
 
@@ -327,15 +327,19 @@ const serializePlaces = JSON.stringify(
           renderStage(current, activeIndex, filtered.length);
         }
 
-        // Sliding window of 5 circular avatar thumbnails (fast DOM + 8x fewer image decodes!)
+        // True infinite circular window of 5 thumbnails centered on activeIndex
         avatarsEl.innerHTML = '';
         const winSize = 5;
-        let start = 0;
-        let slice = filtered.map((p, i) => ({ p, i }));
-        if (filtered.length > winSize) {
-          start = Math.max(0, activeIndex - Math.floor(winSize / 2));
-          if (start + winSize > filtered.length) start = filtered.length - winSize;
-          slice = filtered.slice(start, start + winSize).map((p, offset) => ({ p, i: start + offset }));
+        const len = filtered.length;
+        const slice: Array<{ p: PlaceItem; i: number }> = [];
+        if (len <= winSize) {
+          filtered.forEach((p, i) => slice.push({ p, i }));
+        } else {
+          const half = Math.floor(winSize / 2);
+          for (let offset = -half; offset <= half; offset++) {
+            const idx = (activeIndex + offset + len) % len;
+            slice.push({ p: filtered[idx], i: idx });
+          }
         }
         slice.forEach(({ p, i }) => {
           const btn = document.createElement('button');
@@ -350,6 +354,11 @@ const serializePlaces = JSON.stringify(
           im.height = 48;
           im.decoding = 'async';
           im.loading = i === activeIndex ? 'eager' : 'lazy';
+          im.onerror = () => {
+            if (im.dataset.fb) return;
+            im.dataset.fb = '1';
+            im.src = '/images/stock/hanoi-old-quarter.webp';
+          };
           btn.appendChild(im);
           btn.addEventListener('click', () => {
             activeIndex = i;

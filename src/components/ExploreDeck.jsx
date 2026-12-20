@@ -12,6 +12,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Pause,
   Play,
   Search,
   Sparkles,
@@ -124,6 +125,9 @@ export default function ExploreDeck() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedPlaceSlug, setSelectedPlaceSlug] = useState(null);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [autoPlayEnabled, setAutoPlayEnabled] = useState(true);
+  const [isStageHovered, setIsStageHovered] = useState(false);
+  const [autoTick, setAutoTick] = useState(0);
   const stageTopRef = useRef(null);
 
   useEffect(() => {
@@ -188,15 +192,51 @@ export default function ExploreDeck() {
   const safeIdx = groupPlaces.length > 0 ? Math.min(activeIndex, groupPlaces.length - 1) : 0;
   const activePlace = groupPlaces[safeIdx] || allPlaces[0] || null;
 
-  // Read URL ?place= / ?cat= on mount
+  // Read URL ?place= / ?cat= on mount (supports both English & Vietnamese params like ?cat=Đi đâu ăn gì)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const cat = (params.get('cat') || '').toLowerCase();
-    if (cat === 'eat' || cat === 'an-gi') setActiveGroup('eat');
-    else if (cat === 'play' || cat === 'choi-gi') setActiveGroup('play');
+    const cat = (params.get('cat') || '').trim().toLowerCase();
+    if (cat === 'eat' || cat === 'an-gi' || cat.includes('ăn')) {
+      setActiveGroup('eat');
+    } else if (cat === 'play' || cat === 'choi-gi' || cat.includes('chơi') || cat === 'đi đâu') {
+      setActiveGroup('play');
+    } else if (cat === 'all' || cat.includes('tất cả')) {
+      setActiveGroup('all');
+    }
     const placeParam = params.get('place');
     if (placeParam) setSelectedPlaceSlug(placeParam);
   }, []);
+
+  // PC Auto-Play: smoothly loop through places every 5.5s (pauses on hover, map mode, drawer/gallery, or hidden tab)
+  useEffect(() => {
+    if (
+      isMobileViewport ||
+      !autoPlayEnabled ||
+      isStageHovered ||
+      stageMode === 'map' ||
+      drawerOpen ||
+      galleryOpen ||
+      selectedPlaceSlug ||
+      groupPlaces.length <= 1
+    ) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveIndex((prev) => (prev + 1) % groupPlaces.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [
+    isMobileViewport,
+    autoPlayEnabled,
+    isStageHovered,
+    stageMode,
+    drawerOpen,
+    galleryOpen,
+    selectedPlaceSlug,
+    groupPlaces.length,
+    autoTick,
+  ]);
 
   // Crossfade persistent atmospheric background photo with active place
   useEffect(() => {
@@ -241,17 +281,27 @@ export default function ExploreDeck() {
   const handleSelectGroup = useCallback((groupKey) => {
     setActiveGroup(groupKey);
     setActiveIndex(0);
+    setAutoTick((t) => t + 1);
     setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (groupKey === 'eat') url.searchParams.set('cat', 'Đi đâu ăn gì');
+      else if (groupKey === 'play') url.searchParams.set('cat', 'Đi đâu chơi gì');
+      else url.searchParams.delete('cat');
+      window.history.replaceState({}, '', url.pathname + url.search);
+    }
   }, []);
 
   const handlePrev = useCallback(() => {
     if (!groupPlaces.length) return;
     setActiveIndex((i) => (i - 1 + groupPlaces.length) % groupPlaces.length);
+    setAutoTick((t) => t + 1);
   }, [groupPlaces.length]);
 
   const handleNext = useCallback(() => {
     if (!groupPlaces.length) return;
     setActiveIndex((i) => (i + 1) % groupPlaces.length);
+    setAutoTick((t) => t + 1);
   }, [groupPlaces.length]);
 
   const handleJumpToPlace = useCallback(
@@ -275,20 +325,20 @@ export default function ExploreDeck() {
     [groupPlaces, allPlaces, isMobileViewport]
   );
 
-  // Sliding window of circular avatar thumbnails (Silver Palace rail!)
+  // True infinite circular window of 5 thumbnails centered on active item
   const avatarWindow = useMemo(() => {
     const len = groupPlaces.length;
+    if (len === 0) return [];
     if (len <= DESKTOP_WINDOW_SIZE) {
-      return groupPlaces.map((p, i) => ({ place: p, index: i }));
+      return groupPlaces.map((p, i) => ({ place: p, index: i, slotKey: `${p.id}-${i}` }));
     }
     const half = Math.floor(DESKTOP_WINDOW_SIZE / 2);
-    let start = safeIdx - half;
-    if (start < 0) start = 0;
-    if (start + DESKTOP_WINDOW_SIZE > len) start = len - DESKTOP_WINDOW_SIZE;
-    return groupPlaces.slice(start, start + DESKTOP_WINDOW_SIZE).map((p, offset) => ({
-      place: p,
-      index: start + offset,
-    }));
+    const result = [];
+    for (let offset = -half; offset <= half; offset++) {
+      const idx = (safeIdx + offset + len) % len;
+      result.push({ place: groupPlaces[idx], index: idx, slotKey: `${groupPlaces[idx].id}-${idx}` });
+    }
+    return result;
   }, [groupPlaces, safeIdx]);
 
   // Article detail view when user clicks "Đọc chi tiết"
@@ -462,7 +512,7 @@ export default function ExploreDeck() {
            ================================================================= */}
         <main
           ref={stageTopRef}
-          className="relative z-10 w-full md:h-[100dvh] md:overflow-hidden flex flex-col justify-center pt-[72px] md:pt-16 pb-6 md:pb-4"
+          className="relative z-10 w-full md:min-h-[100dvh] flex flex-col justify-center pt-[72px] md:pt-20 pb-8 md:pb-8"
         >
           <div className="max-w-[1380px] mx-auto w-full px-4 sm:px-8 lg:px-12">
             {/* Compact Group Bar (quick access on mobile & desktop) */}
@@ -494,32 +544,48 @@ export default function ExploreDeck() {
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(true);
-                  setGalleryOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#120E05]/70 border border-[#F5C438]/45 text-[#F5C438] hover:bg-[#F5C438] hover:text-[#140F04] transition-colors cursor-pointer"
-              >
-                <Grid3X3 className="w-3.5 h-3.5" />
-                <span>Thư viện nhóm ({groupPlaces.length})</span>
-              </button>
+              <div className="flex items-center gap-2">
+                {!isMobileViewport && groupPlaces.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setAutoPlayEnabled((v) => !v)}
+                    title={autoPlayEnabled ? 'Tạm dừng tự động chuyển' : 'Bật tự động chuyển cảnh'}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+                      autoPlayEnabled
+                        ? 'bg-[#120E05]/70 border-[#F5C438]/55 text-[#F5C438] hover:bg-[#F5C438] hover:text-[#140F04]'
+                        : 'bg-[#120E05]/60 border-white/25 text-white/75 hover:border-[#F5C438]/60 hover:text-white'
+                    }`}
+                  >
+                    {autoPlayEnabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    <span>{autoPlayEnabled ? 'Tự chạy' : 'Đã dừng'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(true);
+                    setGalleryOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#120E05]/70 border border-[#F5C438]/45 text-[#F5C438] hover:bg-[#F5C438] hover:text-[#140F04] transition-colors cursor-pointer"
+                >
+                  <Grid3X3 className="w-3.5 h-3.5" />
+                  <span>Thư viện nhóm ({groupPlaces.length})</span>
+                </button>
+              </div>
             </div>
 
             {activePlace && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                 {/* LEFT INFO PANEL (Silver Palace Roles Information Column) */}
-                <div className="lg:col-span-6 order-2 lg:order-1 flex flex-col gap-4 relative">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activePlace.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.34, ease: EASE_CINEMA }}
-                      className="space-y-3.5"
-                    >
+                <div className="lg:col-span-6 order-2 lg:order-1 flex flex-col gap-4 relative min-w-0">
+                  <motion.div
+                    key={`${activeGroup}-${activePlace.id}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.34, ease: EASE_CINEMA }}
+                    className="space-y-3.5"
+                  >
                       {/* Ghosted Oversized Watermark Title behind headline */}
                       <div className="relative">
                         <span
@@ -528,7 +594,7 @@ export default function ExploreDeck() {
                         >
                           {activePlace.district || activePlace.category}
                         </span>
-                        <h1 className="relative text-2xl sm:text-4xl xl:text-[42px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white">
+                        <h1 className="relative text-2xl sm:text-4xl xl:text-[40px] font-extrabold leading-[1.14] tracking-[-0.03em] text-white lg:line-clamp-2">
                           {activePlace.name}
                         </h1>
                       </div>
@@ -547,16 +613,16 @@ export default function ExploreDeck() {
                         </span>
                       </div>
 
-                      {/* Bold Pull-Quote (matches Silver Palace quote typography) */}
+                      {/* Bold Pull-Quote (clamped cleanly on desktop so UI never jumps) */}
                       {activePlace.shortStory && (
-                        <blockquote className="text-sm sm:text-[17px] font-bold leading-[1.55] text-[#FFF3B8] border-l-2 border-[#F5C438] pl-3.5">
+                        <blockquote className="text-sm sm:text-[16px] font-bold leading-[1.55] text-[#FFF3B8] border-l-2 border-[#F5C438] pl-3.5 lg:line-clamp-3">
                           “{activePlace.shortStory}”
                         </blockquote>
                       )}
 
                       {/* Full Editorial Note */}
                       {activePlace.fullNote && activePlace.fullNote !== activePlace.shortStory && (
-                        <p className="text-xs sm:text-sm leading-[1.7] text-white/82 max-w-xl">
+                        <p className="text-xs sm:text-sm leading-[1.68] text-white/82 max-w-xl lg:line-clamp-3">
                           {activePlace.fullNote}
                         </p>
                       )}
@@ -607,11 +673,14 @@ export default function ExploreDeck() {
                         )}
                       </div>
                     </motion.div>
-                  </AnimatePresence>
 
-                  {/* SILVER PALACE CIRCULAR THUMBNAIL SELECTOR RAIL (< [●][●][●][●][●] >) */}
+                  {/* SILVER PALACE CIRCULAR THUMBNAIL SELECTOR RAIL (Infinite Loop) */}
                   <div className="pt-2 flex items-center">
-                    <div className="inline-flex items-center gap-2 sm:gap-2.5 px-2.5 py-2 rounded-full bg-[#120E05]/78 backdrop-blur-md border border-[#F3DF9A]/30 shadow-xl max-w-full">
+                    <div
+                      onMouseEnter={() => setIsStageHovered(true)}
+                      onMouseLeave={() => setIsStageHovered(false)}
+                      className="inline-flex items-center gap-2 sm:gap-2.5 px-2.5 py-2 rounded-full bg-[#120E05]/78 backdrop-blur-md border border-[#F3DF9A]/30 shadow-xl max-w-full"
+                    >
                       <button
                         type="button"
                         onClick={handlePrev}
@@ -622,13 +691,16 @@ export default function ExploreDeck() {
                       </button>
 
                       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-0.5">
-                        {avatarWindow.map(({ place, index }) => {
+                        {avatarWindow.map(({ place, index, slotKey }) => {
                           const isAct = index === safeIdx;
                           return (
                             <button
-                              key={place.id}
+                              key={slotKey}
                               type="button"
-                              onClick={() => setActiveIndex(index)}
+                              onClick={() => {
+                                setActiveIndex(index);
+                                setAutoTick((t) => t + 1);
+                              }}
                               title={place.name}
                               aria-label={`Xem ${place.name}`}
                               className={`relative w-11 h-11 sm:w-14 sm:h-14 rounded-full p-0.5 shrink-0 transition-all duration-200 cursor-pointer ${
@@ -642,6 +714,11 @@ export default function ExploreDeck() {
                                 alt={place.name}
                                 loading={isAct ? 'eager' : 'lazy'}
                                 decoding="async"
+                                onError={(e) => {
+                                  if (e.currentTarget.dataset.fb) return;
+                                  e.currentTarget.dataset.fb = '1';
+                                  e.currentTarget.src = assetUrl(DEFAULT_FALLBACK_IMG);
+                                }}
                                 className="w-full h-full rounded-full object-cover"
                               />
                             </button>
@@ -664,66 +741,67 @@ export default function ExploreDeck() {
                 {/* RIGHT FOCAL STAGE: PHOTO OR INLINE MAP (with Silver Palace Vertical Mode Toggle Pill) */}
                 <div className="lg:col-span-6 order-1 lg:order-2 relative flex items-center gap-3">
                   <div className="flex-1 relative rounded-2xl overflow-hidden border border-[#F3DF9A]/25 bg-[#120E05]/70 shadow-2xl aspect-[16/11] sm:aspect-[16/10] lg:aspect-[5/4] lg:max-h-[64dvh]">
-                    <AnimatePresence mode="wait">
-                      {stageMode === 'photo' ? (
-                        <motion.div
-                          key={`photo-${activePlace.id}`}
-                          initial={{ opacity: 0, scale: 1.03 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.98 }}
-                          transition={{ duration: 0.4, ease: EASE_CINEMA }}
-                          className="absolute inset-0"
-                        >
-                          <img
-                            src={resolveImg(activePlace.image, activePlace.category)}
-                            alt={activePlace.name}
-                            loading="eager"
-                            className="w-full h-full object-cover"
-                          />
-                          {(activePlace.hasVideo || isVideoMediaUrl(activePlace.mediaUrl)) && (
-                            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#120E05]/84 border border-[#F5C438]/60 text-[#F5C438] text-[10px] font-extrabold uppercase tracking-wider">
-                              <Play className="w-3 h-3 fill-[#F5C438]" />
-                              <span>Video trong bài</span>
+                    {stageMode === 'photo' ? (
+                      <motion.div
+                        key={`photo-${activeGroup}-${activePlace.id}`}
+                        initial={{ opacity: 0.2, scale: 1.02 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.36, ease: EASE_CINEMA }}
+                        className="absolute inset-0"
+                      >
+                        <img
+                          src={resolveImg(activePlace.image, activePlace.category)}
+                          alt={activePlace.name}
+                          loading="eager"
+                          onError={(e) => {
+                            if (e.currentTarget.dataset.fb) return;
+                            e.currentTarget.dataset.fb = '1';
+                            e.currentTarget.src = assetUrl(DEFAULT_FALLBACK_IMG);
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                        {(activePlace.hasVideo || isVideoMediaUrl(activePlace.mediaUrl)) && (
+                          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#120E05]/84 border border-[#F5C438]/60 text-[#F5C438] text-[10px] font-extrabold uppercase tracking-wider">
+                            <Play className="w-3 h-3 fill-[#F5C438]" />
+                            <span>Video trong bài</span>
+                          </span>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#120E05]/85 to-transparent pointer-events-none" />
+                        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] text-white/85">
+                          <span className="truncate font-semibold">{activePlace.name}</span>
+                          {activePlace.photoCredit && (
+                            <span className="truncate text-white/65 hidden sm:inline">
+                              {activePlace.photoCredit}
                             </span>
                           )}
-                          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#120E05]/85 to-transparent pointer-events-none" />
-                          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] text-white/85">
-                            <span className="truncate font-semibold">{activePlace.name}</span>
-                            {activePlace.photoCredit && (
-                              <span className="truncate text-white/65 hidden sm:inline">
-                                {activePlace.photoCredit}
-                              </span>
-                            )}
-                          </div>
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key="map-stage"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.25 }}
-                          className="absolute inset-0"
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="map-stage"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.22 }}
+                        className="absolute inset-0"
+                      >
+                        <Suspense
+                          fallback={
+                            <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-[#F3DF9A]/80">
+                              Đang tải bản đồ...
+                            </div>
+                          }
                         >
-                          <Suspense
-                            fallback={
-                              <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-[#F3DF9A]/80">
-                                Đang tải bản đồ...
-                              </div>
-                            }
-                          >
-                            <HanoiMap
-                              places={groupPlaces}
-                              activePlaceId={activePlace.id}
-                              focusCoords={activeCoords}
-                              mode="full"
-                              heightClass="h-full"
-                              onSelectPlace={(p) => handleJumpToPlace(p, false)}
-                            />
-                          </Suspense>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <HanoiMap
+                            places={groupPlaces}
+                            activePlaceId={activePlace.id}
+                            focusCoords={activeCoords}
+                            mode="full"
+                            heightClass="h-full"
+                            onSelectPlace={(p) => handleJumpToPlace(p, false)}
+                          />
+                        </Suspense>
+                      </motion.div>
+                    )}
                   </div>
 
                   {/* VERTICAL MODE TOGGLE PILL (exact Silver Palace 2D pill interaction) */}
