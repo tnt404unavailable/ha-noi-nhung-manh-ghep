@@ -26,6 +26,7 @@ import ThemeToggle from './ThemeToggle';
 import { getLocalEditorialArticles } from '../data/stories';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
+import { isVideoMediaUrl, resolveCardImage } from '../lib/mediaHelpers';
 
 const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
 const LOGO_IMG = '/logo.svg';
@@ -178,11 +179,13 @@ export default function VcbArticleDetail({
     return [];
   }, [article]);
 
-  // Sync ambient background image with current article cover
+  // Sync ambient background image with current article cover (never pass video URL to <img>)
   useEffect(() => {
     if (previewMode || !article?.mediaUrl) return;
     window.dispatchEvent(
-      new CustomEvent('hp:hero-slide', { detail: { image: resolveImg(article.mediaUrl) } })
+      new CustomEvent('hp:hero-slide', {
+        detail: { image: resolveCardImage(article.mediaUrl, article.category) },
+      })
     );
   }, [article, previewMode]);
 
@@ -755,22 +758,33 @@ export default function VcbArticleDetail({
                       </p>
                     )}
 
-                    {/* Cover Visual */}
+                    {/* Cover Visual (real video player only inside the opened article!) */}
                     {article.mediaUrl && (
                       <figure
                         className="border overflow-hidden"
                         style={{ borderColor: 'var(--hp-border)' }}
                       >
-                        <img
-                          src={resolveImg(article.mediaUrl)}
-                          alt={article.headline || article.placeName}
-                          onError={(e) => {
-                            if (e.currentTarget.dataset.fallback) return;
-                            e.currentTarget.dataset.fallback = 'true';
-                            e.currentTarget.src = assetUrl(DEFAULT_FALLBACK_IMG);
-                          }}
-                          className="w-full max-h-[500px] object-cover"
-                        />
+                        {isVideoMediaUrl(article.mediaUrl) ? (
+                          <video
+                            src={resolveImg(article.mediaUrl)}
+                            poster={resolveCardImage(article.mediaUrl, article.category)}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="w-full max-h-[540px] bg-black object-contain"
+                          />
+                        ) : (
+                          <img
+                            src={resolveImg(article.mediaUrl)}
+                            alt={article.headline || article.placeName}
+                            onError={(e) => {
+                              if (e.currentTarget.dataset.fallback) return;
+                              e.currentTarget.dataset.fallback = 'true';
+                              e.currentTarget.src = assetUrl(DEFAULT_FALLBACK_IMG);
+                            }}
+                            className="w-full max-h-[500px] object-cover"
+                          />
+                        )}
                         {(article.mediaCaption || article.address) && (
                           <figcaption
                             className="px-4 py-2.5 text-xs italic border-t flex items-center gap-2"
@@ -1107,7 +1121,7 @@ export default function VcbArticleDetail({
                       >
                         <div className="relative aspect-[16/10] overflow-hidden bg-[#120E05]">
                           <img
-                            src={resolveImg(rel.mediaUrl)}
+                            src={resolveCardImage(rel.mediaUrl, rel.category)}
                             alt={rel.headline || rel.placeName}
                             loading="lazy"
                             onError={(e) => {

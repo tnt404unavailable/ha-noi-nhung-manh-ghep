@@ -12,6 +12,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Play,
   Search,
   Sparkles,
   Utensils,
@@ -21,6 +22,7 @@ import {
 import { matchesCategoryFilter, places } from '../data/places';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
+import { isVideoMediaUrl, resolveCardImage } from '../lib/mediaHelpers';
 import ThemeToggle from './ThemeToggle';
 import VcbArticleDetail from './VcbArticleDetail';
 
@@ -44,13 +46,15 @@ function withBase(path) {
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-function resolveImg(url) {
-  if (!url) return assetUrl(DEFAULT_FALLBACK_IMG);
-  return assetUrl(url);
+function resolveImg(url, category) {
+  return resolveCardImage(url, category);
 }
 
 function cmsPostToPlace(post) {
   const isEat = matchesCategoryFilter(post.category, 'Đi đâu ăn gì');
+  const category = isEat ? 'Đi đâu ăn gì' : 'Đi đâu chơi gì';
+  const rawMedia = post.mediaUrl || '';
+  const hasVideo = isVideoMediaUrl(rawMedia);
   const lat = Number(post.lat);
   const lng = Number(post.lng);
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
@@ -58,7 +62,7 @@ function cmsPostToPlace(post) {
     id: post.id,
     slug: post.id,
     name: post.placeName || post.headline,
-    category: isEat ? 'Đi đâu ăn gì' : 'Đi đâu chơi gì',
+    category,
     district: post.district || 'Hà Nội',
     address: post.address || 'Hà Nội',
     spaceOrPrice: post.author ? `Đóng góp: ${post.author}` : 'Đóng góp cộng đồng',
@@ -67,8 +71,11 @@ function cmsPostToPlace(post) {
     date: post.createdAt || '16 Th12, 2026',
     readTime: post.readTime || '3 phút đọc',
     author: post.author || 'Cộng tác viên Hanoi Pins',
-    image: post.mediaUrl || DEFAULT_FALLBACK_IMG,
-    photoCredit: post.author ? `Ảnh: ${post.author}` : '',
+    // Symbolic photo only on Explore cards/thumbnails; real video opens inside the article!
+    image: hasVideo ? resolveCardImage(rawMedia, category) : rawMedia || DEFAULT_FALLBACK_IMG,
+    mediaUrl: rawMedia || DEFAULT_FALLBACK_IMG,
+    hasVideo,
+    photoCredit: hasVideo ? 'Bài có video · Mở bài để xem' : post.author ? `Ảnh: ${post.author}` : '',
     shortStory: post.sapo || (post.story ? `${post.story.slice(0, 180)}...` : ''),
     fullNote: post.story || '',
     commentCount: Number(post.commentCount) || 0,
@@ -97,7 +104,7 @@ function placeToArticle(place) {
     spaceOrPrice: place.spaceOrPrice || '',
     lat: Number.isFinite(lat) ? lat : 21.0285,
     lng: Number.isFinite(lng) ? lng : 105.8542,
-    mediaUrl: place.image || DEFAULT_FALLBACK_IMG,
+    mediaUrl: place.mediaUrl || place.image || DEFAULT_FALLBACK_IMG,
     mediaCaption: place.address || place.name,
     author: place.author || 'Nhóm biên tập Hanoi Pins',
     createdAt: place.date || '16 Th12, 2026',
@@ -193,11 +200,13 @@ export default function ExploreDeck() {
 
   // Crossfade persistent atmospheric background photo with active place
   useEffect(() => {
-    if (!activePlace?.image) return;
+    if (!activePlace) return;
     window.dispatchEvent(
-      new CustomEvent('hp:hero-slide', { detail: { image: resolveImg(activePlace.image) } })
+      new CustomEvent('hp:hero-slide', {
+        detail: { image: resolveImg(activePlace.image, activePlace.category) },
+      })
     );
-  }, [activePlace?.image]);
+  }, [activePlace?.image, activePlace?.category]);
 
   // Update Astro mini progress bar
   useEffect(() => {
@@ -622,7 +631,7 @@ export default function ExploreDeck() {
                               }`}
                             >
                               <img
-                                src={resolveImg(place.image)}
+                                src={resolveImg(place.image, place.category)}
                                 alt={place.name}
                                 loading="eager"
                                 className="w-full h-full rounded-full object-cover"
@@ -658,11 +667,17 @@ export default function ExploreDeck() {
                           className="absolute inset-0"
                         >
                           <img
-                            src={resolveImg(activePlace.image)}
+                            src={resolveImg(activePlace.image, activePlace.category)}
                             alt={activePlace.name}
                             loading="eager"
                             className="w-full h-full object-cover"
                           />
+                          {(activePlace.hasVideo || isVideoMediaUrl(activePlace.mediaUrl)) && (
+                            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#120E05]/84 border border-[#F5C438]/60 text-[#F5C438] text-[10px] font-extrabold uppercase tracking-wider">
+                              <Play className="w-3 h-3 fill-[#F5C438]" />
+                              <span>Video trong bài</span>
+                            </span>
+                          )}
                           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#120E05]/85 to-transparent pointer-events-none" />
                           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] text-white/85">
                             <span className="truncate font-semibold">{activePlace.name}</span>
@@ -772,7 +787,7 @@ export default function ExploreDeck() {
                   }`}
                 >
                   <img
-                    src={resolveImg(p.image)}
+                    src={resolveImg(p.image, p.category)}
                     alt={p.name}
                     loading="lazy"
                     className="w-20 h-20 rounded-lg object-cover shrink-0"
@@ -888,11 +903,17 @@ export default function ExploreDeck() {
                               }`}
                             >
                               <img
-                                src={resolveImg(p.image)}
+                                src={resolveImg(p.image, p.category)}
                                 alt={p.name}
                                 loading="lazy"
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
+                              {(p.hasVideo || isVideoMediaUrl(p.mediaUrl)) && (
+                                <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#120E05]/84 border border-[#F5C438]/60 text-[#F5C438] text-[9px] font-extrabold uppercase">
+                                  <Play className="w-2.5 h-2.5 fill-[#F5C438]" />
+                                  Video
+                                </span>
+                              )}
                               <div className="absolute inset-0 bg-gradient-to-t from-[#120E05]/92 via-[#120E05]/25 to-transparent" />
                               <div className="absolute inset-x-0 bottom-0 p-3">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#F5C438]">

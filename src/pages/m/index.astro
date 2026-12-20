@@ -222,10 +222,10 @@ const latestStories = communityStories.slice(0, 3);
           a.className = 'hp-m-card flex gap-3 p-2.5 no-underline items-center';
           a.style.color = 'var(--m-ink)';
           const isVideo = /\.(mp4|mov|webm|m4v|3gp|ogv)(\?|$)/i.test(item.mediaUrl || '');
-          const thumbHtml =
-            item.mediaUrl && !isVideo
-              ? `<img src="${item.mediaUrl.replace(/"/g, '&quot;')}" alt="" width="72" height="72" loading="lazy" class="w-[72px] h-[72px] rounded-lg object-cover shrink-0" />`
-              : `<div class="w-[72px] h-[72px] rounded-lg shrink-0 flex items-center justify-center text-[11px] font-bold" style="background: var(--m-surface); color: var(--m-accent-text); border: 1px solid var(--m-border);">${isVideo ? 'VIDEO' : 'MỚI'}</div>`;
+          const isEat = String(item.category || '').toLowerCase().includes('ăn');
+          const symbolicThumb = isEat ? '/images/stock/pho-beef.webp' : '/images/stock/hanoi-old-quarter.webp';
+          const thumbSrc = item.mediaUrl && !isVideo ? item.mediaUrl : symbolicThumb;
+          const thumbHtml = `<div class="relative w-[72px] h-[72px] rounded-lg overflow-hidden shrink-0"><img src="${thumbSrc.replace(/"/g, '&quot;')}" alt="" width="72" height="72" loading="lazy" class="w-full h-full object-cover" />${isVideo ? '<span style="position:absolute;bottom:3px;right:3px;background:rgba(18,14,5,0.85);color:#F5C438;font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;">VIDEO</span>' : ''}</div>`;
           const safeTitle = String(item.headline || item.placeName || 'Điểm ghim mới')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
