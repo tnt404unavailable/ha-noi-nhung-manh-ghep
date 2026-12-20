@@ -11,8 +11,9 @@ const isSubtle = bgIntensity === 'subtle';
 ---
 
 <!-- =================================================================
-     CLEAN ATMOSPHERIC PHOTO BACKDROP (NO GRIDS, NO STARS, NO DIAMONDS)
-     Supports Dual Dark + Light Hanoi Gold Theme
+     FULL-SCREEN PHOTO BACKDROP + CINEMATIC FRAME EFFECTS
+     (NO background grid, NO stars, NO stray diamonds)
+     Mobile (<768px): GPU-safe static crisp backdrop, zero blur lag
      ================================================================= -->
 <div
   id="hp-persistent-bg"
@@ -22,11 +23,11 @@ const isSubtle = bgIntensity === 'subtle';
   transition:persist={`hp-ambient-bg-${theme}-${bgIntensity}`}
   class={`hp-ambient-root fixed inset-0 z-0 pointer-events-none overflow-hidden ${isSP ? 'bg-[#060916]' : 'bg-[#120E05]'}`}
 >
-  <!-- Crossfading Full-Page Background -->
+  <!-- Full-Screen Crossfading Hanoi Photo Stage -->
   <div
     id="hp-bg-stage"
-    class={`hp-ambient-stage absolute -inset-[4%] will-change-transform transition-opacity duration-500 ${
-      isSubtle ? 'opacity-[0.42]' : 'opacity-100'
+    class={`hp-ambient-stage absolute inset-0 transition-opacity duration-500 ${
+      isSubtle ? 'opacity-[0.52]' : 'opacity-100'
     }`}
   >
     <img
@@ -34,76 +35,96 @@ const isSubtle = bgIntensity === 'subtle';
       src={initialBg}
       alt=""
       loading="eager"
+      fetchpriority="high"
       decoding="async"
-      class={`absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-700 ease-out hp-kenburns ${
-        isSP ? 'saturate-[0.55] contrast-[1.06] brightness-[0.82]' : ''
+      class={`absolute inset-0 w-full h-full object-cover object-center opacity-100 transition-opacity duration-700 ease-out hp-kenburns ${
+        isSP ? 'saturate-[0.65] contrast-[1.06] brightness-[0.86]' : 'brightness-[0.92] contrast-[1.04]'
       }`}
     />
     <img
       id="hp-bg-img-b"
       src={initialBg}
       alt=""
-      loading="eager"
+      loading="lazy"
       decoding="async"
-      class={`absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 ease-out ${
-        isSP ? 'saturate-[0.55] contrast-[1.06] brightness-[0.82]' : ''
+      class={`absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out ${
+        isSP ? 'saturate-[0.65] contrast-[1.06] brightness-[0.86]' : 'brightness-[0.92] contrast-[1.04]'
       }`}
     />
   </div>
 
-  <!-- Dark Mode Atmospheric Scrim -->
+  <!-- Dark Mode Scrim (balanced so full-screen photo stays vivid & text readable) -->
   <div class="hp-scrim-dark absolute inset-0 transition-opacity duration-300">
     {isSP ? (
       <>
-        <div class="absolute inset-0 bg-gradient-to-br from-[#060916]/90 via-[#0C1229]/78 to-[#050814]/92" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#060916]/95 via-transparent to-[#0A1026]/65" />
+        <div class="absolute inset-0 bg-gradient-to-br from-[#060916]/76 via-[#0C1229]/54 to-[#050814]/78" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#060916]/86 via-transparent to-[#0A1026]/52" />
       </>
     ) : isSubtle ? (
       <>
-        <div class="absolute inset-0 bg-gradient-to-br from-[#0E0B05]/86 via-[#151006]/76 to-[#0B0803]/88" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0C0903]/88 via-transparent to-[#120E05]/65" />
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0E0B05]/72 via-[#151006]/56 to-[#0B0803]/76" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0C0903]/80 via-transparent to-[#120E05]/48" />
       </>
     ) : (
       <>
-        <div class="absolute inset-0 bg-gradient-to-br from-[#140F04]/86 via-[#211805]/68 to-[#0F0B03]/86" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0D0902]/92 via-transparent to-[#140F04]/55" />
+        <div class="absolute inset-0 bg-gradient-to-br from-[#140F04]/68 via-[#211805]/44 to-[#0F0B03]/70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0D0902]/82 via-transparent to-[#140F04]/42" />
       </>
     )}
   </div>
 
-  <!-- Light Mode Warm Sunlit Hanoi Gold Veil -->
+  <!-- Light Mode Warm Sunlit Hanoi Gold Veil (Photo stays rich & full-screen) -->
   <div class="hp-scrim-light absolute inset-0 transition-opacity duration-300">
     {isSubtle ? (
       <>
-        <div class="absolute inset-0 bg-gradient-to-br from-[#33240B]/64 via-[#4D3711]/48 to-[#261B07]/64" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#231906]/68 via-transparent to-[#3E2C0D]/44" />
+        <div class="absolute inset-0 bg-gradient-to-br from-[#33240B]/52 via-[#4D3711]/34 to-[#261B07]/54" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#231906]/58 via-transparent to-[#3E2C0D]/32" />
       </>
     ) : (
       <>
-        <div class="absolute inset-0 bg-gradient-to-br from-[#3B2B0D]/60 via-[#5A4113]/42 to-[#2C2009]/60" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#241A07]/66 via-transparent to-[#47330E]/38" />
+        <div class="absolute inset-0 bg-gradient-to-br from-[#3B2B0D]/46 via-[#5A4113]/26 to-[#2C2009]/48" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#241A07]/54 via-transparent to-[#47330E]/28" />
       </>
     )}
   </div>
 
-  <!-- Soft Ambient Glow Orbs (Pure CSS, Zero Sharp Shapes) -->
+  <!-- Soft Ambient Vignette Frame (focuses eye cleanly on the center) -->
+  <div
+    class="absolute inset-0"
+    style="box-shadow: inset 0 0 120px rgba(14, 10, 4, 0.52);"
+  ></div>
+
+  <!-- Subtle Aurora Glow Orbs (Desktop only — hidden on mobile for smooth 60fps) -->
   <div
     id="hp-orb-1"
-    class={`hp-aurora-orb ${isSP ? 'sp-orb-cobalt' : 'hp-orb-gold'} absolute -top-44 -right-40 w-[720px] h-[720px] rounded-full ${
-      isSubtle ? 'opacity-28' : 'opacity-70'
+    class={`hidden md:block hp-aurora-orb ${isSP ? 'sp-orb-cobalt' : 'hp-orb-gold'} absolute -top-44 -right-40 w-[680px] h-[680px] rounded-full ${
+      isSubtle ? 'opacity-22' : 'opacity-45'
     }`}
   />
   <div
     id="hp-orb-2"
-    class={`hp-aurora-orb ${isSP ? 'sp-orb-indigo' : 'hp-orb-amber'} absolute top-1/4 -left-48 w-[760px] h-[760px] rounded-full ${
-      isSubtle ? 'opacity-24' : 'opacity-65'
+    class={`hidden md:block hp-aurora-orb ${isSP ? 'sp-orb-indigo' : 'hp-orb-amber'} absolute top-1/4 -left-48 w-[720px] h-[720px] rounded-full ${
+      isSubtle ? 'opacity-20' : 'opacity-42'
     }`}
     style="animation-delay: -5s;"
   />
 </div>
 
-<!-- Soft Directional Light Sweep (for smooth desktop transitions) -->
-<div id="hp-scroll-sweep" aria-hidden="true" class={`astro-scroll-sweep ${isSP ? 'astro-scroll-sweep--sp' : ''}`}></div>
+<!-- Cinematic Viewport Frame Effect (Outer + Inner Double Frame with Animated Light Sheen) -->
+<div
+  id="hp-cinema-frame"
+  aria-hidden="true"
+  class={`hp-cinema-frame fixed inset-2.5 sm:inset-4 z-[6] pointer-events-none ${isSP ? 'hp-cinema-frame--sp' : ''}`}
+>
+  <span class="hp-frame-rail hp-frame-rail--top"></span>
+  <span class="hp-frame-rail hp-frame-rail--bottom"></span>
+  <span class="hp-frame-rail hp-frame-rail--left"></span>
+  <span class="hp-frame-rail hp-frame-rail--right"></span>
+  <div class="hp-frame-inner"></div>
+</div>
+
+<!-- Desktop-Only Soft Directional Light Sweep -->
+<div id="hp-scroll-sweep" aria-hidden="true" class={`hidden md:block astro-scroll-sweep ${isSP ? 'astro-scroll-sweep--sp' : ''}`}></div>
 
 <style>
   .hp-scrim-light {
@@ -122,6 +143,96 @@ const isSubtle = bgIntensity === 'subtle';
     opacity: 1 !important;
   }
 
+  /* =========================================================
+     CINEMATIC VIEWPORT DOUBLE FRAME (Desktop animated rails,
+     Mobile lightweight static hairline)
+     ========================================================= */
+  .hp-cinema-frame {
+    border: 1px solid rgba(245, 196, 56, 0.28);
+    box-shadow:
+      inset 0 0 0 1px rgba(254, 240, 138, 0.08),
+      0 0 28px rgba(18, 14, 5, 0.22);
+    overflow: hidden;
+  }
+
+  .hp-cinema-frame--sp {
+    border-color: rgba(165, 165, 169, 0.3);
+  }
+
+  .hp-frame-inner {
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(245, 196, 56, 0.12);
+    pointer-events: none;
+  }
+
+  .hp-cinema-frame--sp .hp-frame-inner {
+    border-color: rgba(110, 149, 255, 0.14);
+  }
+
+  .hp-frame-rail {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.78;
+  }
+
+  .hp-frame-rail--top,
+  .hp-frame-rail--bottom {
+    left: -35%;
+    width: 35%;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent 0%, #F5C438 50%, #FEF08A 70%, transparent 100%);
+  }
+
+  .hp-frame-rail--top {
+    top: -1px;
+    animation: hpFrameRunX 9s linear infinite;
+  }
+
+  .hp-frame-rail--bottom {
+    bottom: -1px;
+    animation: hpFrameRunXReverse 11s linear infinite;
+  }
+
+  .hp-frame-rail--left,
+  .hp-frame-rail--right {
+    top: -35%;
+    height: 35%;
+    width: 1.5px;
+    background: linear-gradient(180deg, transparent 0%, #F5C438 50%, #FEF08A 70%, transparent 100%);
+  }
+
+  .hp-frame-rail--left {
+    left: -1px;
+    animation: hpFrameRunYReverse 12s linear infinite;
+  }
+
+  .hp-frame-rail--right {
+    right: -1px;
+    animation: hpFrameRunY 10s linear infinite;
+  }
+
+  @keyframes hpFrameRunX {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(386%, 0, 0); }
+  }
+  @keyframes hpFrameRunXReverse {
+    0% { transform: translate3d(386%, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes hpFrameRunY {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(0, 386%, 0); }
+  }
+  @keyframes hpFrameRunYReverse {
+    0% { transform: translate3d(0, 386%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  :global(html[data-ui-theme="light"]) .hp-cinema-frame {
+    border-color: rgba(245, 196, 56, 0.42);
+  }
+
   .astro-scroll-sweep {
     position: fixed;
     inset: -20%;
@@ -137,7 +248,6 @@ const isSubtle = bgIntensity === 'subtle';
     );
     transform: translate3d(-115%, 0, 0);
     opacity: 0;
-    will-change: transform, opacity;
   }
 
   .astro-scroll-sweep--sp {
@@ -151,9 +261,32 @@ const isSubtle = bgIntensity === 'subtle';
     );
   }
 
+  /* =========================================================
+     MOBILE 60FPS OPTIMIZATION:
+     Disable fullscreen kenburns, rail shimmer, and heavy shadows
+     ========================================================= */
   @media (max-width: 767px) {
-    .hp-aurora-orb {
-      opacity: 0.35 !important;
+    .hp-kenburns {
+      animation: none !important;
+      transform: none !important;
+    }
+    .hp-frame-rail {
+      display: none !important;
+    }
+    .hp-cinema-frame {
+      inset: 6px;
+      border-color: rgba(245, 196, 56, 0.24);
+      box-shadow: none;
+    }
+    .hp-frame-inner {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hp-kenburns,
+    .hp-frame-rail {
+      animation: none !important;
     }
   }
 </style>
