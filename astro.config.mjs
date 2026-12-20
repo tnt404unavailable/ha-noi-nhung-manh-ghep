@@ -7,6 +7,7 @@ const GOGODUK_TARGET = `https://${GOGODUK_HOST}`;
 
 export default defineConfig({
   output: 'static',
+  site: process.env.SITE_URL || 'https://hanoipins.io.vn',
   base: process.env.GITHUB_ACTIONS ? '/ha-noi-nhung-manh-ghep' : '/',
   trailingSlash: 'ignore',
   compressHTML: true,
