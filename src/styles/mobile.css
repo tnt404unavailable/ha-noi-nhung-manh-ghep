@@ -228,6 +228,11 @@ body {
   overflow: hidden;
 }
 
+#sp-m-list > article {
+  content-visibility: auto;
+  contain-intrinsic-size: 102px;
+}
+
 .hp-m-surface {
   background-color: var(--m-surface);
   border: 1px solid var(--m-border);

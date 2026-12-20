@@ -24,8 +24,8 @@ import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
 import { isVideoMediaUrl, resolveCardImage } from '../lib/mediaHelpers';
 import ThemeToggle from './ThemeToggle';
-import VcbArticleDetail from './VcbArticleDetail';
 
+const VcbArticleDetail = lazy(() => import('./VcbArticleDetail'));
 const HanoiMap = lazy(() => import('./HanoiMap'));
 
 const DEFAULT_FALLBACK_IMG = '/images/stock/hanoi-old-quarter.webp';
@@ -302,15 +302,23 @@ export default function ExploreDeck() {
   if (selectedPlaceObj) {
     return (
       <MotionConfig reducedMotion="user">
-        <VcbArticleDetail
-          article={placeToArticle(selectedPlaceObj)}
-          onBack={() => {
-            setSelectedPlaceSlug(null);
-            const url = new URL(window.location.href);
-            url.searchParams.delete('place');
-            window.history.replaceState({}, '', url.pathname + url.search);
-          }}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-[100dvh] flex items-center justify-center text-sm font-semibold text-[#F5C438]">
+              Đang mở bài viết...
+            </div>
+          }
+        >
+          <VcbArticleDetail
+            article={placeToArticle(selectedPlaceObj)}
+            onBack={() => {
+              setSelectedPlaceSlug(null);
+              const url = new URL(window.location.href);
+              url.searchParams.delete('place');
+              window.history.replaceState({}, '', url.pathname + url.search);
+            }}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -633,7 +641,8 @@ export default function ExploreDeck() {
                               <img
                                 src={resolveImg(place.image, place.category)}
                                 alt={place.name}
-                                loading="eager"
+                                loading={isAct ? 'eager' : 'lazy'}
+                                decoding="async"
                                 className="w-full h-full rounded-full object-cover"
                               />
                             </button>

@@ -268,21 +268,24 @@ export default function StoriesDeck() {
     }
   }, []);
 
-  // Unlock viewport scroll when reading an article (?bai=...), lock for deck mode
+  // Unlock viewport scroll when reading an article (?bai=...) OR on mobile viewport
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('hp-landing-lock', !selectedArticle);
+      document.documentElement.classList.toggle(
+        'hp-landing-lock',
+        !selectedArticle && !isMobileViewport
+      );
     }
     const sw = swiperRef.current;
     if (!sw) return;
-    if (selectedArticle || mobileMenuOpen) {
+    if (selectedArticle || mobileMenuOpen || isMobileViewport) {
       sw.mousewheel?.disable();
       sw.keyboard?.disable();
     } else {
       sw.mousewheel?.enable();
       sw.keyboard?.enable();
     }
-  }, [selectedArticle, mobileMenuOpen]);
+  }, [selectedArticle, mobileMenuOpen, isMobileViewport]);
 
   // Escape key closes inline reader
   useEffect(() => {
