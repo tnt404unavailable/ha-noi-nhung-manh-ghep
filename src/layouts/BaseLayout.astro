@@ -24,7 +24,7 @@ const baseRaw = import.meta.env.BASE_URL || '/';
 const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
 const LOGO_FAVICON = `${base}/favicon.svg`;
 const siteOrigin = (Astro.site ? Astro.site.toString() : 'https://hanoipins.io.vn').replace(/\/+$/, '');
-const OG_IMAGE_PATH = ogImage || `${base}/images/og-banner.jpg?v=2`;
+const OG_IMAGE_PATH = ogImage || `${base}/images/og-banner.jpg?v=3`;
 const OG_IMAGE_URL = /^https?:\/\//i.test(OG_IMAGE_PATH)
   ? OG_IMAGE_PATH
   : `${siteOrigin}${OG_IMAGE_PATH.startsWith('/') ? OG_IMAGE_PATH : `/${OG_IMAGE_PATH}`}`;

@@ -72,6 +72,11 @@ async function compressImageIfNeeded(file) {
   });
 }
 
+export function isVideoMediaUrl(rawUrl = '') {
+  const clean = String(rawUrl || '').split('?')[0].toLowerCase();
+  return /\.(mp4|mov|webm|m4v|3gp|ogv)$/.test(clean);
+}
+
 /**
  * Upload an image or video directly to the Cloudflare Worker + R2 endpoint.
  * Uses relative `/api/upload` by default (same-origin on Cloudflare Workers).
@@ -81,8 +86,17 @@ export async function uploadMediaToR2(file, { signal } = {}) {
     throw new Error('Không có tệp để tải lên.');
   }
 
+  const isVideo =
+    String(file.type || '').startsWith('video/') || isVideoMediaUrl(file.name || '');
+  const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error(
+      `Tệp "${file.name}" vượt quá giới hạn ${isVideo ? '50 MB (video)' : '10 MB (ảnh)'}.`
+    );
+  }
+
   const endpoint = (import.meta.env.VITE_MEDIA_UPLOAD_URL || '/api/upload').trim();
-  const readyFile = await compressImageIfNeeded(file);
+  const readyFile = isVideo ? file : await compressImageIfNeeded(file);
 
   const formData = new FormData();
   formData.append('file', readyFile);

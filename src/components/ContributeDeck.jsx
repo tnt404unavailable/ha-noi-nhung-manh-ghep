@@ -20,7 +20,12 @@ import VcbArticleDetail from './VcbArticleDetail';
 import { CONTRIBUTE_CATEGORIES } from '../data/places';
 import { geocodeFirstHanoiMatch } from '../services/gogoduk';
 import { submitContributionToSheet } from '../services/sheets';
-import { uploadMediaToR2, mirrorMediaUrlToR2, isR2MediaUrl } from '../services/mediaUpload';
+import {
+  uploadMediaToR2,
+  mirrorMediaUrlToR2,
+  isR2MediaUrl,
+  isVideoMediaUrl,
+} from '../services/mediaUpload';
 import { assetUrl } from '../lib/assetUrl';
 
 const LOGO_IMG = '/logo.svg';
@@ -99,7 +104,15 @@ export default function ContributeDeck() {
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    const isVideo =
+      String(file.type || '').startsWith('video/') || isVideoMediaUrl(file.name || '');
+    const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setError(`Tệp "${file.name}" vượt quá giới hạn ${isVideo ? '50 MB cho video' : '10 MB cho ảnh'}.`);
+      return;
+    }
     if (mediaPreview && mediaPreview.startsWith('blob:')) {
       URL.revokeObjectURL(mediaPreview);
     }
@@ -801,10 +814,10 @@ export default function ContributeDeck() {
                         <div className="flex flex-col sm:flex-row gap-2.5">
                           <label className="hsr-btn-ghost inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider cursor-pointer shrink-0">
                             <Upload className="w-4 h-4 text-[#F5C438]" strokeWidth={2} />
-                            <span>Chọn tệp ảnh</span>
+                            <span>Chọn ảnh / video</span>
                             <input
                               type="file"
-                              accept="image/*,video/*"
+                              accept="image/*,video/*,.mov,.mp4,.webm,.m4v,.3gp"
                               onChange={handleFileChange}
                               className="hidden"
                             />
@@ -851,12 +864,27 @@ export default function ContributeDeck() {
                           </div>
                         )}
                         {mediaPreview && (
-                          <img
-                            src={mediaPreview}
-                            alt="Xem trước ảnh đóng góp"
-                            className="mt-3 w-full h-44 object-cover border"
-                            style={{ borderColor: 'var(--hp-border)' }}
-                          />
+                          (selectedFile &&
+                            (String(selectedFile.type || '').startsWith('video/') ||
+                              isVideoMediaUrl(selectedFile.name || ''))) ||
+                          isVideoMediaUrl(form.mediaUrl) ? (
+                            <video
+                              src={mediaPreview}
+                              controls
+                              playsInline
+                              muted
+                              preload="metadata"
+                              className="mt-3 w-full max-h-64 bg-black border"
+                              style={{ borderColor: 'var(--hp-border)' }}
+                            />
+                          ) : (
+                            <img
+                              src={mediaPreview}
+                              alt="Xem trước ảnh đóng góp"
+                              className="mt-3 w-full h-44 object-cover border"
+                              style={{ borderColor: 'var(--hp-border)' }}
+                            />
+                          )
                         )}
                       </div>
 

@@ -12,7 +12,7 @@
  */
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
 const ALLOWED_TYPES = {
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',
@@ -22,6 +22,10 @@ const ALLOWED_TYPES = {
   'image/avif': 'avif',
   'video/mp4': 'mp4',
   'video/webm': 'webm',
+  'video/quicktime': 'mov',
+  'video/x-m4v': 'mp4',
+  'video/3gpp': '3gp',
+  'video/ogg': 'ogv',
 };
 
 const VALID_STATUSES = ['Chờ duyệt', 'Đã xác minh', 'Đã lên web', 'Từ chối'];
@@ -107,8 +111,11 @@ function guessMimeFromExt(pathname = '') {
   if (lower.endsWith('.webp')) return 'image/webp';
   if (lower.endsWith('.gif')) return 'image/gif';
   if (lower.endsWith('.avif')) return 'image/avif';
-  if (lower.endsWith('.mp4')) return 'video/mp4';
+  if (lower.endsWith('.mp4') || lower.endsWith('.m4v')) return 'video/mp4';
+  if (lower.endsWith('.mov')) return 'video/quicktime';
   if (lower.endsWith('.webm')) return 'video/webm';
+  if (lower.endsWith('.3gp')) return 'video/3gpp';
+  if (lower.endsWith('.ogv')) return 'video/ogg';
   return '';
 }
 
@@ -474,11 +481,17 @@ export default {
       if (!file || typeof file === 'string') {
         return jsonResponse({ ok: false, error: 'Không tìm thấy tệp ảnh/video.' }, 400, request);
       }
-      const mimeType = String(file.type || '').split(';')[0].trim().toLowerCase();
+      let mimeType = String(file.type || '').split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_TYPES[mimeType]) {
+        const guessed = guessMimeFromExt(file.name || '');
+        if (guessed && ALLOWED_TYPES[guessed]) {
+          mimeType = guessed;
+        }
+      }
       const ext = ALLOWED_TYPES[mimeType];
       if (!ext) {
         return jsonResponse(
-          { ok: false, error: 'Chỉ chấp nhận JPG, PNG, WebP, GIF, AVIF, MP4 hoặc WebM.' },
+          { ok: false, error: 'Chỉ chấp nhận ảnh (JPG, PNG, WebP, GIF, AVIF) hoặc video (MP4, MOV, WebM, 3GP).' },
           415,
           request
         );
@@ -486,7 +499,7 @@ export default {
       const maxBytes = mimeType.startsWith('video/') ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
       if (file.size > maxBytes) {
         return jsonResponse(
-          { ok: false, error: `Tệp vượt quá giới hạn ${mimeType.startsWith('video/') ? 25 : 10} MB.` },
+          { ok: false, error: `Tệp vượt quá giới hạn ${mimeType.startsWith('video/') ? 50 : 10} MB.` },
           413,
           request
         );
@@ -535,11 +548,43 @@ export default {
       if (!key || key.includes('..') || !key.startsWith('uploads/')) {
         return new Response('Not Found', { status: 404 });
       }
+      const rangeHeader = request.headers.get('Range');
+      if (rangeHeader) {
+        const meta = await env.MEDIA_BUCKET.head(key);
+        if (!meta) return new Response('Not Found', { status: 404 });
+        const totalSize = meta.size;
+        const m = rangeHeader.match(/bytes=(\d*)-(\d*)/);
+        if (m) {
+          const start = m[1] === '' ? 0 : parseInt(m[1], 10);
+          const end = m[2] === '' ? totalSize - 1 : Math.min(totalSize - 1, parseInt(m[2], 10));
+          if (start >= 0 && start <= end && start < totalSize) {
+            const length = end - start + 1;
+            const part = await env.MEDIA_BUCKET.get(key, { range: { offset: start, length } });
+            if (part) {
+              const headers = new Headers();
+              part.writeHttpMetadata(headers);
+              headers.set('ETag', part.httpEtag);
+              headers.set('Accept-Ranges', 'bytes');
+              headers.set('Content-Range', `bytes ${start}-${end}/${totalSize}`);
+              headers.set('Content-Length', String(length));
+              headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+              headers.set('Access-Control-Allow-Origin', '*');
+              return new Response(request.method === 'HEAD' ? null : part.body, {
+                status: 206,
+                headers,
+              });
+            }
+          }
+        }
+      }
+
       const object = await env.MEDIA_BUCKET.get(key);
       if (!object) return new Response('Not Found', { status: 404 });
       const headers = new Headers();
       object.writeHttpMetadata(headers);
       headers.set('ETag', object.httpEtag);
+      headers.set('Accept-Ranges', 'bytes');
+      headers.set('Content-Length', String(object.size));
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       headers.set('Access-Control-Allow-Origin', '*');
       return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers });
