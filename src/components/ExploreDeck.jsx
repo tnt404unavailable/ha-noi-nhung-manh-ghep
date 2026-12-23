@@ -318,11 +318,12 @@ export default function ExploreDeck() {
         setGalleryOpen(false);
         setDrawerOpen(false);
       }
-      if (isMobileViewport && stageTopRef.current) {
+      setAutoTick((t) => t + 1);
+      if (typeof window !== 'undefined' && window.scrollY > 120) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [groupPlaces, allPlaces, isMobileViewport]
+    [groupPlaces, allPlaces]
   );
 
   // True infinite circular window of 5 thumbnails centered on active item
@@ -838,23 +839,23 @@ export default function ExploreDeck() {
         </main>
 
         {/* =================================================================
-            MOBILE SMOOTH SCROLL GALLERY LIST (No Swiper Snap, Silky Reveal)
+            SMOOTH SCROLLABLE PLACES LIST (Desktop & Mobile)
            ================================================================= */}
-        <section className="md:hidden relative z-10 px-4 pb-16 pt-2">
-          <div className="flex items-center justify-between mb-3 pt-4 border-t border-[#F3DF9A]/20">
-            <h2 className="text-base font-extrabold text-white">
+        <section className="relative z-10 max-w-[1380px] mx-auto w-full px-4 sm:px-8 lg:px-12 pb-16 pt-2">
+          <div className="flex items-center justify-between mb-4 pt-5 border-t border-[#F3DF9A]/20">
+            <h2 className="text-base sm:text-lg font-extrabold text-white">
               Tất cả trong nhóm ({groupPlaces.length})
             </h2>
             <button
               type="button"
               onClick={() => setStageMode((m) => (m === 'photo' ? 'map' : 'photo'))}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#F5C438]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F5C438] cursor-pointer hover:underline"
             >
               {stageMode === 'photo' ? <MapIcon className="w-3.5 h-3.5" /> : <ImageIcon className="w-3.5 h-3.5" />}
-              <span>{stageMode === 'photo' ? 'Bản đồ' : 'Xem ảnh'}</span>
+              <span>{stageMode === 'photo' ? 'Xem bản đồ' : 'Xem ảnh'}</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {groupPlaces.map((p, idx) => {
               const isAct = idx === safeIdx;
               return (
