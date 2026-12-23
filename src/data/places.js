@@ -422,7 +422,7 @@ export const places = [
     readTime: '2 phút đọc',
     bestTime: '16:00 – 21:30',
     image: '/images/wikimedia/nem-chua-ran.webp',
-    photoCredit: 'Ảnh: Wikimedia Commons (CC BY 3.0)',
+    photoCredit: 'Ảnh: Hanoi Pins',
     shortStory:
       'Con ngõ nhỏ rực sáng mỗi chiều tối bởi những chảo dầu nóng rán nem chua giòn bên ngoài, dai mềm bên trong chấm tương ớt cay nồng.',
     fullNote:

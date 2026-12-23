@@ -96,17 +96,28 @@ export default function VcbArticleDetail({
   const [cmsPosts, setCmsPosts] = useState([]);
   const [HanoiMapComp, setHanoiMapComp] = useState(null);
 
-  // Lazy-load Leaflet map only on client (safe for Astro SSR)
+  // Defer loading Leaflet map until browser is idle so article text & cover paint instantly
   useEffect(() => {
-    if (previewMode) return undefined;
+    if (previewMode || typeof window === 'undefined') return undefined;
     let active = true;
-    import('./HanoiMap')
-      .then((mod) => {
-        if (active && mod?.default) setHanoiMapComp(() => mod.default);
-      })
-      .catch(() => {});
+    let timerId = null;
+    let idleId = null;
+    const loadMap = () => {
+      import('./HanoiMap')
+        .then((mod) => {
+          if (active && mod?.default) setHanoiMapComp(() => mod.default);
+        })
+        .catch(() => {});
+    };
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(loadMap, { timeout: 1200 });
+    } else {
+      timerId = window.setTimeout(loadMap, 450);
+    }
     return () => {
       active = false;
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) window.clearTimeout(timerId);
     };
   }, [previewMode]);
 

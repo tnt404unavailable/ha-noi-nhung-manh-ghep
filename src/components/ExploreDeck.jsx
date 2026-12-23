@@ -651,6 +651,8 @@ export default function ExploreDeck() {
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <button
                           type="button"
+                          onMouseEnter={() => import('./VcbArticleDetail')}
+                          onFocus={() => import('./VcbArticleDetail')}
                           onClick={() => setSelectedPlaceSlug(activePlace.slug || activePlace.id)}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F5C438] hover:bg-[#FEF08A] text-[#140F04] text-xs font-extrabold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                         >

@@ -27,7 +27,7 @@ const initialBg = article?.mediaUrl?.startsWith('http')
   : href(article?.mediaUrl || '/images/stock/long-bien-dusk.webp');
 ---
 
-<BaseLayout title={title} description={description} lockViewport={false}>
+<BaseLayout title={title} description={description} lockViewport={false} preloadImage={initialBg}>
   <AstroEffectsLayer initialBg={initialBg} theme="gold" bgIntensity="subtle" />
   <VcbArticleDetail
     client:load
@@ -36,68 +36,3 @@ const initialBg = article?.mediaUrl?.startsWith('http')
     allArticles={allArticles}
   />
 </BaseLayout>
-
-<script>
-  import gsap from 'gsap';
-
-  let cleanups: Array<() => void> = [];
-
-  function initArticleCursor() {
-    cleanups.forEach((fn) => fn());
-    cleanups = [];
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (reducedMotion || !isFinePointer) return;
-
-    const ring = document.getElementById('hp-cursor-ring');
-    const dot = document.getElementById('hp-cursor-dot');
-    const label = document.getElementById('hp-cursor-label');
-    if (!ring || !dot) return;
-
-    const rx = gsap.quickTo(ring, 'x', { duration: 0.22, ease: 'power3.out' });
-    const ry = gsap.quickTo(ring, 'y', { duration: 0.22, ease: 'power3.out' });
-    const dx = gsap.quickTo(dot, 'x', { duration: 0.06, ease: 'power2.out' });
-    const dy = gsap.quickTo(dot, 'y', { duration: 0.06, ease: 'power2.out' });
-
-    let visible = false;
-    const onMove = (e: MouseEvent) => {
-      if (!visible) {
-        ring.style.opacity = '1';
-        dot.style.opacity = '1';
-        visible = true;
-      }
-      rx(e.clientX);
-      ry(e.clientY);
-      dx(e.clientX);
-      dy(e.clientY);
-
-      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor]');
-      if (target) {
-        ring.classList.add('is-hovering');
-        if (label) label.textContent = target.dataset.cursor || '';
-      } else {
-        ring.classList.remove('is-hovering');
-        if (label) label.textContent = '';
-      }
-    };
-    const onLeave = () => {
-      ring.style.opacity = '0';
-      dot.style.opacity = '0';
-      visible = false;
-    };
-
-    window.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
-    cleanups.push(() => {
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
-    });
-  }
-
-  document.addEventListener('astro:page-load', initArticleCursor);
-  document.addEventListener('astro:before-swap', () => {
-    cleanups.forEach((fn) => fn());
-    cleanups = [];
-  });
-</script>
