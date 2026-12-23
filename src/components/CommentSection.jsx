@@ -118,14 +118,18 @@ export default function CommentSection({ postId, onCountChange }) {
       <div>
         <h2
           id="comments-heading"
-          className="font-serif-editorial text-xl sm:text-2xl font-bold text-[#1D1D1B]"
+          className="font-serif-editorial text-xl sm:text-2xl font-bold"
+          style={{ color: 'var(--hp-ink)' }}
         >
           Ý kiến{' '}
-          <span className="font-normal text-base tabular-nums text-[#666660] ml-1">
+          <span
+            className="font-normal text-base tabular-nums ml-1"
+            style={{ color: 'var(--hp-ink-muted)' }}
+          >
             ({comments.length})
           </span>
         </h2>
-        <p className="text-xs text-[#666660] mt-1">
+        <p className="text-xs mt-1" style={{ color: 'var(--hp-ink-muted)' }}>
           Chia sẻ ký ức hoặc góc nhìn văn minh của bạn về nơi này
         </p>
       </div>
@@ -133,10 +137,14 @@ export default function CommentSection({ postId, onCountChange }) {
       {/* Clean Vietcombank-style Comment Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-[#E2E8E5] bg-[#F4F7F5] p-4 sm:p-5 space-y-3"
+        className="border p-4 sm:p-5 space-y-3"
+        style={{
+          borderColor: 'var(--hp-border)',
+          backgroundColor: 'var(--hp-surface-soft)',
+        }}
       >
         {formError && (
-          <p className="text-xs text-[#D23F3D] bg-white border border-[#D23F3D] rounded-lg px-3 py-2">
+          <p className="text-xs text-[#D23F3D] border border-[#D23F3D] px-3 py-2" style={{ backgroundColor: 'var(--hp-surface)' }}>
             {formError}
           </p>
         )}
@@ -149,9 +157,17 @@ export default function CommentSection({ postId, onCountChange }) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Chia sẻ ý kiến của bạn..."
-            className="w-full px-3.5 py-2.5 pb-7 rounded-lg border border-[#E2E8E5] bg-white text-sm text-[#1D1D1B] leading-relaxed focus:outline-none focus:border-[#004b3F]"
+            className="w-full px-3.5 py-2.5 pb-7 border text-sm leading-relaxed focus:outline-none focus:border-[#F5C438]"
+            style={{
+              borderColor: 'var(--hp-border)',
+              backgroundColor: 'var(--hp-surface)',
+              color: 'var(--hp-ink)',
+            }}
           />
-          <span className="absolute bottom-2 right-3 text-[11px] tabular-nums text-[#666660]">
+          <span
+            className="absolute bottom-2 right-3 text-[11px] tabular-nums"
+            style={{ color: 'var(--hp-ink-muted)' }}
+          >
             {content.length}/600
           </span>
         </div>
@@ -164,13 +180,18 @@ export default function CommentSection({ postId, onCountChange }) {
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="Nickname của bạn (2–40 ký tự)"
-            className="w-full sm:w-64 px-3.5 py-2 rounded-lg border border-[#E2E8E5] bg-white text-sm text-[#1D1D1B] focus:outline-none focus:border-[#004b3F]"
+            className="w-full sm:w-64 px-3.5 py-2 border text-sm focus:outline-none focus:border-[#F5C438]"
+            style={{
+              borderColor: 'var(--hp-border)',
+              backgroundColor: 'var(--hp-surface)',
+              color: 'var(--hp-ink)',
+            }}
           />
 
           <button
             type="submit"
             disabled={submitting || cooldown > 0}
-            className="px-5 py-2.5 rounded-lg bg-[#004b3F] hover:bg-[#00382F] disabled:opacity-55 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+            className="px-5 py-2.5 bg-[#F5C438] hover:bg-[#FEF08A] disabled:opacity-55 text-[#140F04] text-xs font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
           >
             {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             {submitting
@@ -187,7 +208,8 @@ export default function CommentSection({ postId, onCountChange }) {
         <div
           role="tablist"
           aria-label="Sắp xếp ý kiến"
-          className="flex items-center gap-6 border-b border-[#E2E8E5]"
+          className="flex items-center gap-6 border-b"
+          style={{ borderColor: 'var(--hp-border)' }}
         >
           {[
             { id: 'newest', label: 'Mới nhất' },
@@ -201,11 +223,10 @@ export default function CommentSection({ postId, onCountChange }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSortOrder(tab.id)}
-                className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-                  isActive
-                    ? 'text-[#004b3F] border-[#004b3F]'
-                    : 'text-[#666660] border-transparent hover:text-[#1D1D1B]'
+                className={`pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  isActive ? 'border-[#F5C438]' : 'border-transparent'
                 }`}
+                style={{ color: isActive ? 'var(--hp-gold-deep)' : 'var(--hp-ink-muted)' }}
               >
                 {tab.label}
               </button>
@@ -216,15 +237,17 @@ export default function CommentSection({ postId, onCountChange }) {
 
       {/* Comment List */}
       {loading ? (
-        <p className="text-xs text-[#666660]">Đang tải ý kiến...</p>
+        <p className="text-xs" style={{ color: 'var(--hp-ink-muted)' }}>
+          Đang tải ý kiến...
+        </p>
       ) : loadError ? (
         <p className="text-xs text-[#D23F3D]">{loadError}</p>
       ) : sortedComments.length === 0 ? (
-        <p className="text-sm text-[#666660] py-3">
+        <p className="text-sm py-3" style={{ color: 'var(--hp-ink-muted)' }}>
           Chưa có ý kiến nào. Hãy chia sẻ ký ức của bạn về nơi này.
         </p>
       ) : (
-        <div className="divide-y divide-[#E2E8E5]">
+        <div className="divide-y" style={{ borderColor: 'var(--hp-border)' }}>
           <AnimatePresence initial={false}>
             {sortedComments.map((c) => {
               const initial = (c.nickname || 'Đ').trim().charAt(0).toUpperCase();
@@ -235,20 +258,36 @@ export default function CommentSection({ postId, onCountChange }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
                   className="py-4 flex items-start gap-3"
+                  style={{ borderColor: 'var(--hp-border)' }}
                 >
-                  <div className="w-9 h-9 rounded-full bg-[#F4F7F5] border border-[#004b3F]/20 text-[#004b3F] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <div
+                    className="w-9 h-9 rounded-full border text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
+                    style={{
+                      backgroundColor: 'var(--hp-gold-tint)',
+                      borderColor: 'var(--hp-border)',
+                      color: 'var(--hp-gold-deep)',
+                    }}
+                  >
                     {initial}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-sm font-bold text-[#1D1D1B]">{c.nickname}</span>
+                      <span className="text-sm font-bold" style={{ color: 'var(--hp-ink)' }}>
+                        {c.nickname}
+                      </span>
                       {c.createdAt && (
-                        <span className="text-[11px] tabular-nums text-[#666660]">
+                        <span
+                          className="text-[11px] tabular-nums"
+                          style={{ color: 'var(--hp-ink-muted)' }}
+                        >
                           {c.createdAt}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm sm:text-[15px] text-[#222222] leading-relaxed whitespace-pre-line">
+                    <p
+                      className="mt-1 text-sm sm:text-[15px] leading-relaxed whitespace-pre-line"
+                      style={{ color: 'var(--hp-ink-secondary)' }}
+                    >
                       {c.content}
                     </p>
                   </div>

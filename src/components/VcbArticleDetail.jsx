@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import CommentSection from './CommentSection';
 import { getLocalEditorialArticles } from '../data/stories';
 import { fetchPublishedPosts, isCmsConfigured } from '../services/cmsApi';
 import { assetUrl } from '../lib/assetUrl';
@@ -940,6 +941,16 @@ export default function VcbArticleDetail({
                       </span>
                     ))}
                   </div>
+
+                  {/* Reader Comments Section (live D1 /api/comments) */}
+                  {!previewMode && article?.id && (
+                    <div
+                      className="pt-6 border-t"
+                      style={{ borderColor: 'var(--hp-border)' }}
+                    >
+                      <CommentSection postId={article.id} />
+                    </div>
+                  )}
                 </div>
               </motion.article>
 
