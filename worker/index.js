@@ -175,6 +175,14 @@ async function ensureSchema(db) {
   schemaReady = true;
 }
 
+function normalizePublicMediaUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  return s
+    .replace(/^http:\/\/hanoipins\.io\.vn\//i, 'https://hanoipins.io.vn/')
+    .replace(/^http:\/\/www\.hanoipins\.io\.vn\//i, 'https://hanoipins.io.vn/');
+}
+
 function rowToPost(row, commentCount = 0) {
   return {
     id: row.id,
@@ -186,7 +194,7 @@ function rowToPost(row, commentCount = 0) {
     lat: row.lat === null || row.lat === undefined ? null : Number(row.lat),
     lng: row.lng === null || row.lng === undefined ? null : Number(row.lng),
     story: row.story || '',
-    mediaUrl: row.media_url || '',
+    mediaUrl: normalizePublicMediaUrl(row.media_url || ''),
     author: row.author || 'Cộng tác viên',
     status: row.status || 'Chờ duyệt',
     editorNote: row.editor_note || '',
@@ -1180,6 +1188,27 @@ export default {
         const mobileRes = await env.ASSETS.fetch(new Request(mobileUrl.toString(), request));
         if (mobileRes.status < 400) {
           return mobileRes;
+        }
+      }
+
+      // Dynamic D1 article permalink support: /cau-chuyen/MG-008 -> /cau-chuyen/?bai=MG-008
+      if (isPageMethod && /^\/cau-chuyen\/[^/]+\/?$/i.test(url.pathname)) {
+        const assetRes = await env.ASSETS.fetch(request);
+        if (assetRes.status < 400) {
+          return assetRes;
+        }
+        const slug = decodeURIComponent(
+          url.pathname.replace(/^\/cau-chuyen\//i, '').replace(/\/+$/, '')
+        ).trim();
+        if (slug) {
+          const redirectTarget = new URL(`/cau-chuyen/?bai=${encodeURIComponent(slug)}`, url.origin);
+          return new Response(null, {
+            status: 302,
+            headers: {
+              Location: redirectTarget.toString(),
+              'Cache-Control': 'no-store',
+            },
+          });
         }
       }
 

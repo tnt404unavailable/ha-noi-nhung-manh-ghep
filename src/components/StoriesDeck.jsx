@@ -196,7 +196,10 @@ export default function StoriesDeck() {
   const localEditorial = useMemo(() => getLocalEditorialArticles(), []);
   const allArticles = useMemo(() => {
     const map = new Map();
-    [...localEditorial, ...cmsPosts].forEach((item) => {
+    const flagships = localEditorial.filter((a) => a.isFlagship);
+    const othersLocal = localEditorial.filter((a) => !a.isFlagship);
+    // Show Flagship first, then newest live D1 community posts (MG-xxx), then static editorial stories
+    [...flagships, ...cmsPosts, ...othersLocal].forEach((item) => {
       if (item?.id) map.set(String(item.id), item);
     });
     return Array.from(map.values());

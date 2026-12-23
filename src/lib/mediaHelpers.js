@@ -28,7 +28,10 @@ export function getSymbolicImageForCategory(category) {
  * Never passes a video URL into <img src=...>; falls back to a symbolic Hanoi photo.
  */
 export function resolveCardImage(url, category) {
-  const s = String(url || '').trim();
+  const s = String(url || '')
+    .trim()
+    .replace(/^http:\/\/hanoipins\.io\.vn\//i, 'https://hanoipins.io.vn/')
+    .replace(/^http:\/\/www\.hanoipins\.io\.vn\//i, 'https://hanoipins.io.vn/');
   if (!s || isVideoMediaUrl(s)) {
     return getSymbolicImageForCategory(category);
   }

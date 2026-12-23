@@ -523,6 +523,81 @@ const serializePlaces = JSON.stringify(
       }
 
       renderAll();
+
+      // Sync live published D1 posts (MG-xxx) into mobile Explore automatically
+      fetch('/api/posts', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const items = Array.isArray(data?.items) ? data.items : [];
+          if (!items.length) return;
+          const listContainer = document.getElementById('sp-m-list');
+          const videoRe = /\.(mp4|mov|webm|m4v|3gp|ogv)(\?|#|$)/i;
+          const existingIds = new Set(allPlaces.map((p) => p.id));
+          const additions: PlaceItem[] = [];
+
+          for (const item of items) {
+            if (!item?.id || existingIds.has(item.id)) continue;
+            const catRaw = String(item.category || '').toLowerCase();
+            const isEat = catRaw.includes('ăn');
+            const category = isEat ? 'Đi đâu ăn gì' : 'Đi đâu chơi gì';
+            const rawMedia = String(item.mediaUrl || '')
+              .trim()
+              .replace(/^http:\/\/hanoipins\.io\.vn\//i, 'https://hanoipins.io.vn/');
+            const hasVideo = videoRe.test(rawMedia);
+            const fallbackImg = isEat
+              ? '/images/stock/pho-beef.webp'
+              : '/images/stock/hanoi-old-quarter.webp';
+            const cardImg = !rawMedia || hasVideo ? fallbackImg : rawMedia;
+            const placeObj: PlaceItem = {
+              id: item.id,
+              name: item.placeName || item.headline || item.id,
+              category,
+              district: 'Cộng đồng',
+              address: item.address || 'Hà Nội',
+              spaceOrPrice: item.author ? `Đóng góp: ${item.author}` : 'Đóng góp cộng đồng',
+              bestTime: 'Tự do',
+              image: cardImg,
+              photoCredit: hasVideo ? 'Bài có video · Mở bài để xem' : item.author ? `Ảnh: ${item.author}` : '',
+              shortStory: item.sapo || (item.story ? String(item.story).slice(0, 180) : ''),
+              fullNote: item.story || '',
+              mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                item.address || `${item.placeName || ''}, Hà Nội`
+              )}`,
+            };
+            additions.push(placeObj);
+
+            if (listContainer) {
+              const card = document.createElement('article');
+              card.className = 'hp-m-card hp-m-reveal is-in flex gap-3 p-2.5 cursor-pointer';
+              card.dataset.listId = placeObj.id;
+              card.dataset.cat = placeObj.category;
+              card.dataset.q = `${placeObj.name} ${placeObj.address} ${placeObj.shortStory}`.toLowerCase();
+              const esc = (v: unknown) =>
+                String(v || '')
+                  .replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;');
+              card.innerHTML = `<img src="${cardImg.replace(/"/g, '&quot;')}" alt="" width="80" height="80" loading="lazy" decoding="async" class="w-[80px] h-[80px] rounded-lg object-cover shrink-0" style="background: var(--m-surface);" /><div class="min-w-0 flex-1"><p class="text-[10px] font-bold uppercase tracking-[0.06em] m-0" style="color: var(--m-accent-text);">${esc(placeObj.category)} · ${esc(placeObj.id)}</p><h3 class="text-[14px] font-extrabold leading-snug m-0 mt-0.5 hp-m-line-clamp-2">${esc(placeObj.name)}</h3><p class="text-[11.5px] m-0 mt-1" style="color: var(--m-ink-muted);">${esc(placeObj.spaceOrPrice)}</p></div>`;
+              card.addEventListener('click', () => {
+                const filtered = getFiltered();
+                const idx = filtered.findIndex((p) => p.id === placeObj.id);
+                if (idx >= 0) {
+                  activeIndex = idx;
+                  renderAll();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              });
+              listContainer.prepend(card);
+              listCards.unshift(card);
+            }
+          }
+
+          if (additions.length) {
+            allPlaces.unshift(...additions);
+            renderAll();
+          }
+        })
+        .catch(() => {});
     }
 
     document.addEventListener('astro:page-load', initMobileSpotlight);
